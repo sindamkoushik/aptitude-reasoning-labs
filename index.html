@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aptitude &amp; Reasoning Virtual Labs</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --apt: #2563eb;
+      --apt-soft: #eff6ff;
+      --rea: #7c3aed;
+      --rea-soft: #f5f3ff;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b0764 100%);
+      color: #fff;
+      padding: 44px 20px 52px;
+      text-align: center;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 auto;
+      max-width: 680px;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+    }
+    .container {
+      max-width: 1180px;
+      margin: -28px auto 60px;
+      padding: 0 20px;
+    }
+    .guide-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .guide-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: #0f172a;
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .guide-step strong { display: block; font-size: 0.95rem; }
+    .guide-step span { font-size: 0.85rem; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+    .tab-btn .count {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .tab-btn.active[data-tab="aptitude"] {
+      background: var(--apt);
+      border-color: var(--apt);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .tab-btn.active[data-tab="aptitude"] .count {
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+    }
+    .tab-btn.active[data-tab="reasoning"] {
+      background: var(--rea);
+      border-color: var(--rea);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+    }
+    .tab-btn.active[data-tab="reasoning"] .count {
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+    }
+    #search {
+      flex: 1 1 260px;
+      max-width: 360px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--surface);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+    }
+    .aptitude-card:hover { border-color: var(--apt); }
+    .reasoning-card:hover { border-color: var(--rea); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-box svg { width: 24px; height: 24px; }
+    .aptitude-card .icon-box { background: var(--apt-soft); color: var(--apt); }
+    .reasoning-card .icon-box { background: var(--rea-soft); color: var(--rea); }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .card h3 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+      font-size: 0.8rem;
+    }
+    .file-hint {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 175px;
+    }
+    .launch { font-weight: 700; }
+    .aptitude-card .launch { color: var(--apt); }
+    .reasoning-card .launch { color: var(--rea); }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>Interactive Aptitude &amp; Reasoning Virtual Labs</h1>
+    <p>Visual, step-by-step interactive simulators for quantitative aptitude and logical reasoning mastery.</p>
+  </header>
+
+  <main class="container">
+    <section class="guide-box" aria-label="How to use this site">
+      <div class="guide-step">
+        <span class="step-num">1</span>
+        <div>
+          <strong>Choose a Lab Category</strong>
+          <span>Switch between Aptitude Virtual Labs and Reasoning Virtual Labs using the tabs below.</span>
+        </div>
+      </div>
+      <div class="guide-step">
+        <span class="step-num">2</span>
+        <div>
+          <strong>Pick or Search a Topic</strong>
+          <span>Click any simulation card or use the search bar to filter topics instantly.</span>
+        </div>
+      </div>
+      <div class="guide-step">
+        <span class="step-num">3</span>
+        <div>
+          <strong>Interact &amp; Return Anytime</strong>
+          <span>Adjust sliders and parameters inside each lab, then click &ldquo;Back to Portal&rdquo; at the bottom right.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="aptitude" onclick="switchTab('aptitude')">
+          Aptitude Virtual Labs <span class="count">20</span>
+        </button>
+        <button class="tab-btn" data-tab="reasoning" onclick="switchTab('reasoning')">
+          Reasoning Virtual Labs <span class="count">25</span>
+        </button>
+      </div>
+      <input type="text" id="search" placeholder="Search topic in active tab..." onkeyup="filterCards()">
+    </div>
+
+    <section id="panel-aptitude" class="panel active">
+      <div class="grid">
+      <a href="aptitude_master_lab_advanced_probability_simulation_visualization_laboratory.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+          <span class="badge">LAB 01</span>
+        </div>
+        <h3>APTITUDE MASTER LAB — Advanced Probability Simulation &amp; Visualization Laboratory</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_advanced_probability_simulation_visualization_laboratory.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_advanced_sequences_series_simulation_laboratory.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M4 14l4-8 4 8 4-10 4 10"/></svg></div>
+          <span class="badge">LAB 02</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Advanced Sequences &amp; Series Simulation Laboratory</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_advanced_sequences_series_simulation_laboratory.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_complete_algebra_simulator_unit_12.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M4 14l4-8 4 8 4-10 4 10"/></svg></div>
+          <span class="badge">LAB 03</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Complete Algebra Simulator (Unit 12)</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_complete_algebra_simulator_unit_12.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_complete_geometry_simulator_english.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 22 20 2 20"/><circle cx="12" cy="14" r="3"/></svg></div>
+          <span class="badge">LAB 04</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Complete Geometry Simulator (English &amp; తెలుగు)</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_complete_geometry_simulator_english.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_complete_mensuration_2d_simulator_en.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <span class="badge">LAB 05</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Complete Mensuration 2D Simulator (EN / తెలుగు)</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_complete_mensuration_2d_simulator_en.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_complete_mensuration_3d_simulator.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <span class="badge">LAB 06</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Complete Mensuration 3D Simulator</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_complete_mensuration_3d_simulator.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_complete_permutation_combination_simulator.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+          <span class="badge">LAB 07</span>
+        </div>
+        <h3>Aptitude Master Lab – Complete Permutation &amp; Combination Simulator</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_complete_permutation_combination_simulator.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_mixtures_and_alligation_simulator.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg></div>
+          <span class="badge">LAB 08</span>
+        </div>
+        <h3>Aptitude Master Lab – Mixtures and Alligation Simulator</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_mixtures_and_alligation_simulator.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_number_system_fast_calculation_simulator.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M4 14l4-8 4 8 4-10 4 10"/></svg></div>
+          <span class="badge">LAB 09</span>
+        </div>
+        <h3>Aptitude Master Lab — Number System & Fast Calculation Simulator</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_number_system_fast_calculation_simulator.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_problems_on_ages_simulator_unit_11.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+          <span class="badge">LAB 10</span>
+        </div>
+        <h3>Aptitude Master Lab — Problems on Ages Simulator (Unit 11)</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_problems_on_ages_simulator_unit_11.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="percentage_master_lab_interactive_mathematics_simulation_competitive_exam_trainer (1).html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <span class="badge">LAB 11</span>
+        </div>
+        <h3>Percentage Master Lab — Interactive Mathematics Simulation & Competitive Exam Trainer</h3>
+        <div class="card-footer">
+          <span class="file-hint">percentage_master_lab_interactive_mathematics_simulation_competitive_exam_trainer (1).html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="percentage_master_lab_interactive_mathematics_simulation_competitive_exam_trainer.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <span class="badge">LAB 12</span>
+        </div>
+        <h3>Percentage Master Lab — Interactive Mathematics Simulation &amp; Competitive Exam Trainer</h3>
+        <div class="card-footer">
+          <span class="file-hint">percentage_master_lab_interactive_mathematics_simulation_competitive_exam_trainer.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="simplification_approximation_master_lab_bilingual_offline_exam_trainer.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+          <span class="badge">LAB 13</span>
+        </div>
+        <h3>Simplification &amp; Approximation Master Lab — Bilingual Offline Exam Trainer</h3>
+        <div class="card-footer">
+          <span class="file-hint">simplification_approximation_master_lab_bilingual_offline_exam_trainer.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_20_statistics_basic_mathematics_aptitude_master_lab_en.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <span class="badge">LAB 14</span>
+        </div>
+        <h3>Unit 20: Statistics &amp; Basic Mathematics — Aptitude Master Lab (EN / తెలుగు)</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_20_statistics_basic_mathematics_aptitude_master_lab_en.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_4_ratio_and_proportion_complete_aptitude_learning_simulation_lab.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <span class="badge">LAB 15</span>
+        </div>
+        <h3>Unit 4: Ratio and Proportion – Complete Aptitude Learning &amp; Simulation Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_4_ratio_and_proportion_complete_aptitude_learning_simulation_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_5_average_complete_aptitude_learning_simulation_lab.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <span class="badge">LAB 16</span>
+        </div>
+        <h3>UNIT 5: AVERAGE – Complete Aptitude Learning &amp; Simulation Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_5_average_complete_aptitude_learning_simulation_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_6_profit_loss_and_discount_complete_aptitude_learning_simulation_lab.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <span class="badge">LAB 17</span>
+        </div>
+        <h3>Unit 6: Profit, Loss and Discount – Complete Aptitude Learning &amp; Simulation Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_6_profit_loss_and_discount_complete_aptitude_learning_simulation_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_7_simple_interest_compound_interest_complete_aptitude_learning_simulation_lab.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+          <span class="badge">LAB 18</span>
+        </div>
+        <h3>Unit 7: Simple Interest &amp; Compound Interest — Complete Aptitude Learning &amp; Simulation Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_7_simple_interest_compound_interest_complete_aptitude_learning_simulation_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_8_time_and_work_learning_simulation_lab.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+          <span class="badge">LAB 19</span>
+        </div>
+        <h3>UNIT 8 – TIME AND WORK | Complete Aptitude Learning & Simulation Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_8_time_and_work_learning_simulation_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_9_time_speed_and_distance_complete_aptitude_learning_simulation_lab.html" class="card aptitude-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+          <span class="badge">LAB 20</span>
+        </div>
+        <h3>UNIT 9: TIME, SPEED AND DISTANCE — Complete Aptitude Learning &amp; Simulation Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_9_time_speed_and_distance_complete_aptitude_learning_simulation_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      </div>
+    </section>
+
+    <section id="panel-reasoning" class="panel">
+      <div class="grid">
+      <a href="aptitude_master_lab_calendar_intelligence_unit_35_calendar.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+          <span class="badge">LAB 01</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – CALENDAR INTELLIGENCE | Unit 35: Calendar</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_calendar_intelligence_unit_35_calendar.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_complete_data_interpretation_data_analysis_simulator.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <span class="badge">LAB 02</span>
+        </div>
+        <h3>Aptitude Master Lab — Complete Data Interpretation &amp; Data Analysis Simulator</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_complete_data_interpretation_data_analysis_simulator.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_figure_based_reasoning_simulator_unit_38.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 03</span>
+        </div>
+        <h3>Aptitude Master Lab – Figure-Based Reasoning Simulator (Unit 38)</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_figure_based_reasoning_simulator_unit_38.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_inequality_intelligence_unit_31_inequalities.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 04</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – INEQUALITY INTELLIGENCE | Unit 31: Inequalities</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_inequality_intelligence_unit_31_inequalities.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_paper_folding_cutting_simulator_unit_39.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 05</span>
+        </div>
+        <h3>Aptitude Master Lab – Paper Folding &amp; Cutting Simulator (Unit 39)</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_paper_folding_cutting_simulator_unit_39.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_puzzle_intelligence_unit_29_puzzles.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="4" r="2" fill="currentColor"/><circle cx="20" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="20" r="2" fill="currentColor"/><circle cx="4" cy="12" r="2" fill="currentColor"/></svg></div>
+          <span class="badge">LAB 06</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – PUZZLE INTELLIGENCE | Unit 29 – Puzzles</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_puzzle_intelligence_unit_29_puzzles.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_23_analogy_advanced_visual_logical_reasoning.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h4M9 17h6"/></svg></div>
+          <span class="badge">LAB 07</span>
+        </div>
+        <h3>Aptitude Master Lab — Unit 23: Analogy | Advanced Visual Logical Reasoning</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_23_analogy_advanced_visual_logical_reasoning.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_24_classification_odd_one_out.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 08</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Unit 24: Classification &amp; Odd One Out</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_24_classification_odd_one_out.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_25_blood_relations.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a5 5 0 0 1 10 0v1M14 20v-1a4 4 0 0 1 7 0v1"/></svg></div>
+          <span class="badge">LAB 09</span>
+        </div>
+        <h3>APTITUDE MASTER LAB — Unit 25: Blood Relations</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_25_blood_relations.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_26_direction_and_distance.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+          <span class="badge">LAB 10</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – UNIT 26: DIRECTION AND DISTANCE</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_26_direction_and_distance.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_27_ranking_and_order.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 11</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Unit 27: Ranking and Order</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_27_ranking_and_order.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_28_seating_arrangement.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="4" r="2" fill="currentColor"/><circle cx="20" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="20" r="2" fill="currentColor"/><circle cx="4" cy="12" r="2" fill="currentColor"/></svg></div>
+          <span class="badge">LAB 12</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – UNIT 28: SEATING ARRANGEMENT</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_28_seating_arrangement.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_30_syllogism_intelligence.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h4M9 17h6"/></svg></div>
+          <span class="badge">LAB 13</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – UNIT 30: SYLLOGISM INTELLIGENCE</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_30_syllogism_intelligence.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_32_statement_based_reasoning_intelligence.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <span class="badge">LAB 14</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Unit 32: Statement-Based Reasoning Intelligence</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_32_statement_based_reasoning_intelligence.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_33_logical_deduction_intelligence.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h4M9 17h6"/></svg></div>
+          <span class="badge">LAB 15</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Unit 33: Logical Deduction Intelligence</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_33_logical_deduction_intelligence.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_34_input_output_intelligence.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 16</span>
+        </div>
+        <h3>APTITUDE MASTER LAB – Unit 34: Input-Output Intelligence</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_34_input_output_intelligence.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_37_complete_data_sufficiency_simulator.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <span class="badge">LAB 17</span>
+        </div>
+        <h3>Aptitude Master Lab — Unit 37: Complete Data Sufficiency Simulator</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_37_complete_data_sufficiency_simulator.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_40_mirror_water_images_simulator.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 18</span>
+        </div>
+        <h3>Aptitude Master Lab – Unit 40: Mirror &amp; Water Images Simulator</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_40_mirror_water_images_simulator.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="aptitude_master_lab_unit_41_cubes_and_dice_reasoning_simulator.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+          <span class="badge">LAB 19</span>
+        </div>
+        <h3>Aptitude Master Lab – Unit 41: Cubes and Dice Reasoning Simulator</h3>
+        <div class="card-footer">
+          <span class="file-hint">aptitude_master_lab_unit_41_cubes_and_dice_reasoning_simulator.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="clock_master_lab_3d_reasoning_simulator_unit_36_clock.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+          <span class="badge">LAB 20</span>
+        </div>
+        <h3>CLOCK MASTER LAB – 3D REASONING SIMULATOR (Unit 36 – Clock)</h3>
+        <div class="card-footer">
+          <span class="file-hint">clock_master_lab_3d_reasoning_simulator_unit_36_clock.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_21_coding_and_decoding_advanced_reasoning_simulation_laboratory.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h4M9 17h6"/></svg></div>
+          <span class="badge">LAB 21</span>
+        </div>
+        <h3>Unit 21: Coding and Decoding — Advanced Reasoning Simulation Laboratory</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_21_coding_and_decoding_advanced_reasoning_simulation_laboratory.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_22_series_sequences.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M4 14l4-8 4 8 4-10 4 10"/></svg></div>
+          <span class="badge">LAB 22</span>
+        </div>
+        <h3>Unit 22: Series &amp; Sequences</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_22_series_sequences.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_42_spatial_visualisation_advanced_aptitude_virtual_lab.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 23</span>
+        </div>
+        <h3>Unit 42: Spatial Visualisation – Advanced Aptitude Virtual Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_42_spatial_visualisation_advanced_aptitude_virtual_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_43_other_figure_reasoning_advanced_aptitude_virtual_lab.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v3h-7v-3C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+          <span class="badge">LAB 24</span>
+        </div>
+        <h3>Unit 43: Other Figure Reasoning — Advanced Aptitude Virtual Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_43_other_figure_reasoning_advanced_aptitude_virtual_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      <a href="unit_44_tables_data_interpretation_and_data_analysis_virtual_lab.html" class="card reasoning-card">
+        <div class="card-top">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <span class="badge">LAB 25</span>
+        </div>
+        <h3>Unit 44 – Tables | Data Interpretation and Data Analysis Virtual Lab</h3>
+        <div class="card-footer">
+          <span class="file-hint">unit_44_tables_data_interpretation_and_data_analysis_virtual_lab.html</span>
+          <span class="launch">Launch &rarr;</span>
+        </div>
+      </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+      filterCards();
+    }
+    function filterCards() {
+      const q = document.getElementById('search').value.toLowerCase();
+      document.querySelectorAll('.panel.active .card').forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

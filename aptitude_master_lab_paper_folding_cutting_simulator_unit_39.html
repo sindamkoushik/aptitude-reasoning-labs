@@ -1,0 +1,3817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aptitude Master Lab – Paper Folding &amp; Cutting Simulator (Unit 39)</title>
+<style>
+:root {
+  --bg-deep: #070d19;
+  --bg-navy: #0d1629;
+  --bg-card: #131f38;
+  --bg-card-hover: #1a2947;
+  --bg-elevated: #1e2f52;
+  --border: #25385e;
+  --border-light: #324a78;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --blue: #3b82f6;
+  --blue-dark: #2563eb;
+  --cyan: #06b6d4;
+  --cyan-glow: rgba(6, 182, 212, 0.2);
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --purple: #a855f7;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", "Gautami", "Vani", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+button { cursor: pointer; border: none; background: none; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+
+/* TOP NAVBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #091122 0%, #101e3a 55%, #0c1930 100%);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 14px rgba(0,0,0,0.4);
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo {
+  width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 16px; color: #fff;
+  box-shadow: 0 0 14px var(--cyan-glow);
+}
+.brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; color: #fff; white-space: nowrap; }
+.brand-sub { font-size: 11px; color: var(--cyan); font-weight: 500; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lang-toggle {
+  display: flex; background: var(--bg-deep); border: 1px solid var(--border-light);
+  border-radius: 20px; padding: 2px;
+}
+.lang-btn {
+  padding: 4px 12px; border-radius: 18px; font-size: 12px; font-weight: 600;
+  color: var(--text-muted); transition: all 0.2s;
+}
+.lang-btn.active {
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: #fff; box-shadow: 0 2px 8px rgba(6,182,212,0.35);
+}
+.top-btn {
+  padding: 6px 11px; border-radius: var(--radius-sm);
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--text-main); font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px; transition: 0.18s;
+}
+.top-btn:hover { background: var(--bg-elevated); border-color: var(--cyan); }
+.top-btn.verified { border-color: var(--emerald); color: var(--emerald); }
+.menu-toggle { display: none; }
+
+/* APP SHELL */
+.app-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 288px;
+  min-height: calc(100vh - 57px);
+}
+.app-shell.no-right { grid-template-columns: 248px minmax(0, 1fr); }
+
+/* LEFT SIDEBAR */
+.sidebar-left {
+  background: var(--bg-navy);
+  border-right: 1px solid var(--border);
+  padding: 12px 10px;
+  overflow-y: auto;
+  max-height: calc(100vh - 57px);
+  position: sticky; top: 57px;
+}
+.nav-group-title {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-dim); font-weight: 700; padding: 10px 10px 5px;
+}
+.nav-item {
+  width: 100%; text-align: left;
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; margin-bottom: 2px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted); font-size: 12.5px; font-weight: 500;
+  transition: all 0.15s; border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--bg-card); color: #fff; }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(59,130,246,0.22), rgba(6,182,212,0.12));
+  border-color: rgba(6,182,212,0.45); color: #fff; font-weight: 600;
+}
+.nav-badge {
+  margin-left: auto; font-size: 10px; padding: 1px 6px; border-radius: 10px;
+  background: rgba(16,185,129,0.18); color: var(--emerald); font-weight: 700;
+}
+.nav-num {
+  width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0;
+  background: var(--bg-card); color: var(--cyan);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+}
+.nav-item.active .nav-num { background: var(--cyan); color: #07101f; }
+
+/* MAIN WORKSPACE */
+.main-content {
+  padding: 16px;
+  overflow-y: auto;
+  min-width: 0;
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+/* RIGHT SIDEBAR */
+.sidebar-right {
+  background: var(--bg-navy);
+  border-left: 1px solid var(--border);
+  padding: 14px 12px;
+  overflow-y: auto;
+  max-height: calc(100vh - 57px);
+  position: sticky; top: 57px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* CARDS & COMMON UI */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px; flex-wrap: wrap;
+}
+.card-title { font-size: 14px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 7px; }
+.pill {
+  font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px;
+  background: rgba(59,130,246,0.18); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35);
+}
+.pill.cyan { background: rgba(6,182,212,0.16); color: #67e8f9; border-color: rgba(6,182,212,0.35); }
+.pill.emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+.pill.amber { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+.pill.rose { background: rgba(244,63,94,0.16); color: #fda4af; border-color: rgba(244,63,94,0.35); }
+
+.btn {
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.16s; border: 1px solid var(--border-light);
+  background: var(--bg-elevated); color: #fff;
+}
+.btn:hover { background: #273d68; border-color: var(--cyan); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  border-color: var(--blue); color: #fff;
+}
+.btn-primary:hover { filter: brightness(1.12); }
+.btn-cyan {
+  background: linear-gradient(135deg, #0891b2, #06b6d4);
+  border-color: var(--cyan); color: #05111f; font-weight: 700;
+}
+.btn-cyan:hover { filter: brightness(1.1); }
+.btn-emerald { background: rgba(16,185,129,0.2); border-color: var(--emerald); color: #6ee7b7; }
+.btn-emerald:hover { background: rgba(16,185,129,0.32); }
+.btn-rose { background: rgba(244,63,94,0.18); border-color: var(--rose); color: #fda4af; }
+.btn-rose:hover { background: rgba(244,63,94,0.3); }
+.btn-amber { background: rgba(245,158,11,0.18); border-color: var(--amber); color: #fcd34d; }
+.btn-sm { padding: 4px 9px; font-size: 11.5px; }
+.btn.active-tool {
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: #fff; border-color: #fff; box-shadow: 0 0 12px var(--cyan-glow);
+}
+
+.controls-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.input-field, .select-field {
+  background: var(--bg-deep); border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); padding: 6px 9px;
+  color: #fff; font-size: 12.5px; outline: none;
+}
+.input-field:focus, .select-field:focus { border-color: var(--cyan); }
+.slider-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+
+/* DUAL STAGE VIEWPORT */
+.dual-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.stage-box {
+  background: radial-gradient(circle at 50% 45%, #162440 0%, #0a1222 100%);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  position: relative;
+}
+.stage-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 12px; font-weight: 700; color: var(--cyan);
+}
+.svg-wrap {
+  width: 100%; aspect-ratio: 4 / 3; min-height: 250px; max-height: 410px;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 24px),
+              repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 24px);
+  border-radius: 8px; border: 1px solid rgba(50,74,120,0.6);
+  position: relative; overflow: hidden; touch-action: none;
+}
+.svg-wrap svg { width: 100%; height: 100%; display: block; user-select: none; }
+.stage-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 11px; color: var(--text-muted); flex-wrap: wrap;
+}
+
+/* INSPECTOR WIDGETS */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-mini {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 8px 10px;
+}
+.stat-label { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.stat-val { font-size: 17px; font-weight: 800; color: #fff; margin-top: 2px; }
+.stat-val.cyan { color: var(--cyan); }
+.stat-val.emerald { color: var(--emerald); }
+.stat-val.amber { color: var(--amber); }
+
+.history-list { display: flex; flex-direction: column; gap: 5px; max-height: 185px; overflow-y: auto; }
+.history-item {
+  background: var(--bg-deep); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 6px 8px;
+  font-size: 11.5px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.history-item.active-step { border-color: var(--cyan); background: rgba(6,182,212,0.1); }
+
+/* DASHBOARD GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+.kpi-card {
+  background: linear-gradient(145deg, var(--bg-card), #0f1b33);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 13px;
+}
+.kpi-card .kpi-num { font-size: 24px; font-weight: 800; color: var(--cyan); margin: 4px 0 2px; }
+.kpi-card .kpi-lbl { font-size: 11.5px; color: var(--text-muted); }
+
+.mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.mod-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px; cursor: pointer;
+  transition: all 0.18s; display: flex; flex-direction: column; gap: 6px;
+}
+.mod-card:hover { border-color: var(--cyan); transform: translateY(-2px); background: var(--bg-card-hover); }
+.mod-card-title { font-size: 13px; font-weight: 700; color: #fff; }
+.mod-card-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+
+/* CONCEPT / EXPLANATION BOXES */
+.explain-box {
+  background: linear-gradient(135deg, rgba(30,47,82,0.65), rgba(13,22,41,0.9));
+  border: 1px solid var(--border-light); border-left: 3px solid var(--cyan);
+  border-radius: var(--radius-sm); padding: 11px 13px; font-size: 12.5px;
+}
+.explain-box h4 { font-size: 13px; color: var(--cyan); margin-bottom: 5px; }
+.step-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+}
+.step-card {
+  min-width: 120px; background: var(--bg-deep); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 7px; text-align: center; cursor: pointer;
+  flex-shrink: 0; transition: 0.15s;
+}
+.step-card.active { border-color: var(--cyan); background: rgba(6,182,212,0.12); }
+.step-card svg { width: 96px; height: 74px; display: block; margin: 0 auto 4px; }
+.step-card-lbl { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+
+/* SHORTCUT / EXAMPLE CARDS */
+.shortcut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+.shortcut-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 13px; display: flex; flex-direction: column; gap: 7px;
+}
+.shortcut-card h3 { font-size: 13.5px; color: var(--cyan); }
+.sc-row { font-size: 12px; color: var(--text-main); }
+.sc-row strong { color: #93c5fd; }
+.sc-warn { font-size: 11.5px; color: #fcd34d; background: rgba(245,158,11,0.1); padding: 6px 8px; border-radius: 5px; }
+
+/* PATTERN COMPARISON GRID */
+.pattern-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+.pattern-opt {
+  background: var(--bg-deep); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 10px; text-align: center;
+  cursor: pointer; transition: 0.18s;
+}
+.pattern-opt:hover { border-color: var(--cyan); }
+.pattern-opt.correct { border-color: var(--emerald); background: rgba(16,185,129,0.1); }
+.pattern-opt.wrong { border-color: var(--rose); background: rgba(244,63,94,0.08); }
+.pattern-opt svg { width: 100%; height: 130px; display: block; }
+
+/* TABLES */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th, .data-table td {
+  padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left;
+}
+.data-table th { background: var(--bg-deep); color: var(--cyan); font-weight: 700; }
+
+/* TOAST & MODAL */
+.toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 999;
+  background: #10203e; border: 1px solid var(--cyan); color: #fff;
+  padding: 10px 16px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  font-size: 12.5px; font-weight: 600; opacity: 0; transform: translateY(12px);
+  pointer-events: none; transition: all 0.25s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(4,9,18,0.78); z-index: 500;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: 12px; max-width: 560px; width: 100%; max-height: 85vh;
+  overflow-y: auto; padding: 18px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+}
+
+/* LAYER INSPECTOR TOOLTIP */
+.layer-badge-box {
+  background: rgba(7,13,25,0.92); border: 1px solid var(--cyan);
+  border-radius: 6px; padding: 7px 10px; font-size: 11.5px;
+}
+
+/* ANIMATIONS */
+@keyframes pulseCrease { 0%,100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.45; } }
+.crease-anim { animation: pulseCrease 1.6s infinite; }
+
+/* RESPONSIVE */
+@media (max-width: 1180px) {
+  .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
+  .sidebar-right {
+    position: static; max-height: none; border-left: none; border-top: 1px solid var(--border);
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 860px) {
+  .menu-toggle { display: inline-flex; }
+  .app-shell, .app-shell.no-right { grid-template-columns: 1fr; }
+  .sidebar-left {
+    display: none; position: fixed; top: 57px; left: 0; bottom: 0; width: 260px;
+    z-index: 200; box-shadow: 8px 0 32px rgba(0,0,0,0.65);
+  }
+  .sidebar-left.mobile-open { display: block; }
+  .dual-stage { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <button class="top-btn menu-toggle" id="btnMenuToggle" aria-label="Menu">☰</button>
+    <div class="brand-logo">U39</div>
+    <div>
+      <div class="brand-title" data-i18n="appTitle">APTITUDE MASTER LAB – PAPER FOLDING &amp; CUTTING</div>
+      <div class="brand-sub" data-i18n="appSub">Unit 39 • Interactive Spatial Reasoning Simulator • 100% Offline</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button class="lang-btn active" id="btnLangEn" data-lang="en">English</button>
+      <button class="lang-btn" id="btnLangTe" data-lang="te">తెలుగు</button>
+    </div>
+    <button class="top-btn verified" id="btnRunTests" title="Run Mathematical Geometry Verification">✓ <span id="testBadgeText">10/10</span></button>
+    <button class="top-btn" id="btnFullscreen" data-i18n="fullscreen">⛶ Fullscreen</button>
+    <button class="top-btn" id="btnSettings" data-i18n="settings">⚙ Settings</button>
+    <button class="top-btn" id="btnGlobalReset" data-i18n="reset">↺ Reset</button>
+  </div>
+</header>
+
+<div class="app-shell" id="appShell">
+  <aside class="sidebar-left" id="sidebarLeft"></aside>
+  <main class="main-content" id="mainContent"></main>
+  <aside class="sidebar-right" id="sidebarRight"></aside>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+(function() {
+'use strict';
+
+/* ============================================================================
+   1. BILINGUAL I18N SYSTEM (ENGLISH & TELUGU)
+   ============================================================================ */
+const I18N = {
+  en: {
+    appTitle: "APTITUDE MASTER LAB – PAPER FOLDING & CUTTING",
+    appSub: "Unit 39 • Interactive Spatial Reasoning Simulator • 100% Offline",
+    fullscreen: "⛶ Fullscreen",
+    settings: "⚙ Settings",
+    reset: "↺ Reset",
+    navCore: "CORE LEARNING MODULES",
+    navLabs: "CUTTING & ANALYSIS LABS",
+    navExam: "EXAM MASTERY & ANALYTICS",
+    foldedView: "Folded Paper (Interactive)",
+    unfoldedView: "Unfolded Paper (Live Exact Result)",
+    layers: "Material Layers",
+    folds: "Folds",
+    internalHoles: "Internal Holes",
+    edgeCuts: "Edge Cut-outs",
+    totalOpenings: "Total Openings",
+    naiveFormula: "Naive 2ⁿ Trap",
+    dimensions: "Dimensions",
+    foldHistory: "Fold & Cut History",
+    symmetryInfo: "Symmetry & Geometry",
+    relevantShortcuts: "Relevant Exam Shortcuts",
+    stepExplanation: "Step-by-Step Visual Explanation",
+    foldLeftRight: "Fold Left → Right",
+    foldRightLeft: "Fold Right → Left",
+    foldTopBottom: "Fold Top → Bottom",
+    foldBottomTop: "Fold Bottom → Top",
+    foldDiagTLBR: "Fold Diagonal (TL → BR)",
+    foldDiagTRBL: "Fold Diagonal (TR → BL)",
+    unfoldOne: "Unfold 1 Step",
+    unfoldAll: "Unfold All",
+    refoldAll: "Re-Fold All",
+    undo: "↶ Undo",
+    redo: "↷ Redo",
+    clearCuts: "Clear Cuts",
+    exportPng: "⬇ Export PNG",
+    saveNotebook: "★ Bookmark",
+    playAnim: "▶ Play Sequence",
+    pauseAnim: "⏸ Pause",
+    speed: "Speed",
+    frontSide: "Front Surface",
+    backSide: "Back Surface",
+    clickToCut: "Click/drag on folded paper to cut or punch",
+    hoverInspect: "Hover folded paper to inspect layers",
+    noFoldsYet: "No folds yet — flat sheet",
+    noCutsYet: "No cuts or punches yet",
+    modules: {
+      dashboard: "Dashboard",
+      m1: "1. Folding Fundamentals",
+      m2: "2. Basic Paper Folding",
+      m3: "3. Horizontal Folding",
+      m4: "4. Vertical Folding",
+      m5: "5. Diagonal Folding",
+      m6: "6. Multiple Folding",
+      m7: "7. Paper Cutting Lab",
+      m8: "8. Hole Punching Lab",
+      m9: "9. Unfolding Patterns",
+      m10: "10. Symmetrical Cutting",
+      m11: "11. Pattern Identification",
+      m12: "12. Complex Multi-Fold Lab",
+      editor: "13. Paper Construction Editor",
+      shortcuts: "14. Exam Shortcut Library",
+      rules: "15. Rule Reference",
+      examples: "16. Worked Examples",
+      speed: "17. Visual Speed Training",
+      analytics: "18. Progress Analytics",
+      notebook: "19. Mistake & Revision Notebook"
+    },
+    modDesc: {
+      m1: "Sheet geometry, axes, front/back surfaces, creases & flat vs folded mode.",
+      m2: "Half & quarter folds, left-right & top-bottom basic animated folding.",
+      m3: "Upper/lower horizontal folds, custom crease position & vertical layer stacking.",
+      m4: "Left/right vertical folds, custom crease line & horizontal reflection mapping.",
+      m5: "Square vs rectangle diagonal folds, triangular footprints & point reflection.",
+      m6: "Ordered multi-fold sequence builder, timeline & fold-order impact.",
+      m7: "Straight, polygon, circle, semicircle, edge, crease & freehand cutting lab.",
+      m8: "Virtual hole puncher: crease punches, corner punches & merged hole counts.",
+      m9: "Reverse-order unfolding simulator with step-by-step animated reflections.",
+      m10: "1-axis, 2-axis, multi-fold & rotational symmetry with overlap merging.",
+      m11: "Compare correct unfolded patterns vs exam distractors with geometric proof.",
+      m12: "Custom multi-fold & multi-cut laboratory with live point-layer inspector.",
+      editor: "Full construction studio: custom shapes, folds, cuts, local save & PNG export.",
+      shortcuts: "15 competitive exam shortcuts with Traditional vs Fast visual methods.",
+      rules: "Complete geometric rules & terminology glossary in English & Telugu.",
+      examples: "16+ exam worked examples with animated step-by-step visual explanations.",
+      speed: "Timed visual analysis training with stopwatch & personal speed tracking.",
+      analytics: "Offline SVG mastery charts, strong/weak topics & exportable report.",
+      notebook: "Bookmark difficult fold/cut patterns, add notes & replay animations."
+    }
+  },
+  te: {
+    appTitle: "ఆప్టిట్యూడ్ మాస్టర్ ల్యాబ్ – కాగితాన్ని మడవడం & కత్తిరించడం",
+    appSub: "యూనిట్ 39 • ఇంటరాక్టివ్ దృశ్య తర్క సిమ్యులేటర్ (Visual Reasoning) • 100% ఆఫ్‌లైన్",
+    fullscreen: "⛶ పూర్తి స్క్రీన్",
+    settings: "⚙ సెట్టింగ్‌లు",
+    reset: "↺ రీసెట్",
+    navCore: "ప్రాథమిక అభ్యాస మాడ్యూల్స్",
+    navLabs: "కత్తిరింపు & విశ్లేషణ ల్యాబ్‌లు",
+    navExam: "పరీక్షా నైపుణ్యం & విశ్లేషణ",
+    foldedView: "మడిచిన కాగితం (Folded Paper)",
+    unfoldedView: "విప్పిన కాగితం (Unfolded Live Result)",
+    layers: "కాగితపు పొరలు (Layers)",
+    folds: "మడతలు (Folds)",
+    internalHoles: "అంతర్గత రంధ్రాలు (Holes)",
+    edgeCuts: "అంచు కత్తిరింపులు (Edge Cuts)",
+    totalOpenings: "మొత్తం ఓపెనింగ్స్",
+    naiveFormula: "సాధారణ 2ⁿ అంచనా",
+    dimensions: "కొలతలు (Dimensions)",
+    foldHistory: "మడత & కత్తిరింపు చరిత్ర",
+    symmetryInfo: "సమరూపత & జ్యామితి (Symmetry)",
+    relevantShortcuts: "సంబంధిత పరీక్షా షార్ట్‌కట్‌లు",
+    stepExplanation: "దశలవారీ దృశ్య వివరణ (Step-by-Step)",
+    foldLeftRight: "ఎడమ → కుడి మడత",
+    foldRightLeft: "కుడి → ఎడమ మడత",
+    foldTopBottom: "పైనుండి → క్రిందికి మడత",
+    foldBottomTop: "క్రిందినుండి → పైకి మడత",
+    foldDiagTLBR: "వికర్ణ మడత (TL → BR)",
+    foldDiagTRBL: "వికర్ణ మడత (TR → BL)",
+    unfoldOne: "1 మడత విప్పండి",
+    unfoldAll: "అన్నీ విప్పండి",
+    refoldAll: "మళ్ళీ మడవండి",
+    undo: "↶ అన్డు (Undo)",
+    redo: "↷ రీడు (Redo)",
+    clearCuts: "కత్తిరింపులు తొలగించు",
+    exportPng: "⬇ PNG డౌన్‌లోడ్",
+    saveNotebook: "★ నోట్‌బుక్‌లో సేవ్",
+    playAnim: "▶ యానిమేషన్ ప్లే",
+    pauseAnim: "⏸ పాజ్",
+    speed: "వేగం",
+    frontSide: "ముందు వైపు (Front)",
+    backSide: "వెనుక వైపు (Back)",
+    clickToCut: "కత్తిరించడానికి లేదా రంధ్రం చేయడానికి మడిచిన కాగితంపై క్లిక్ చేయండి",
+    hoverInspect: "పొరలను చూడటానికి మడిచిన కాగితంపై మౌస్ ఉంచండి",
+    noFoldsYet: "మడతలు లేవు — చదునైన కాగితం",
+    noCutsYet: "కత్తిరింపులు లేదా రంధ్రాలు లేవు",
+    modules: {
+      dashboard: "డాష్‌బోర్డ్ (Dashboard)",
+      m1: "1. కాగితపు మడత ప్రాథమికాలు",
+      m2: "2. ప్రాథమిక కాగితపు మడతలు",
+      m3: "3. అడ్డ మడత (Horizontal)",
+      m4: "4. నిలువు మడత (Vertical)",
+      m5: "5. వికర్ణ మడత (Diagonal)",
+      m6: "6. బహుళ మడతలు (Multiple)",
+      m7: "7. కాగితపు కత్తిరింపు ల్యాబ్",
+      m8: "8. రంధ్రం చేయడం (Hole Punch)",
+      m9: "9. మడత విప్పడం (Unfolding)",
+      m10: "10. సమమితీయ కత్తిరింపు",
+      m11: "11. నమూనా గుర్తింపు (Pattern ID)",
+      m12: "12. సంక్లిష్ట బహుళ-మడత ల్యాబ్",
+      editor: "13. పేపర్ కన్స్ట్రక్షన్ ఎడిటర్",
+      shortcuts: "14. పరీక్షా షార్ట్‌కట్ లైబ్రరీ",
+      rules: "15. నియమాల సూచిక (Rules)",
+      examples: "16. ఉదాహరణల లైబ్రరీ",
+      speed: "17. దృశ్య వేగ శిక్షణ (Speed)",
+      analytics: "18. ప్రగతి విశ్లేషణ (Analytics)",
+      notebook: "19. తప్పులు & రివిజన్ నోట్‌బుక్"
+    },
+    modDesc: {
+      m1: "కాగితపు కొలతలు, అక్షాలు, ముందు/వెనుక భాగాలు, మడత రేఖలు మరియు ఫ్లాట్/ఫోల్డ్ మోడ్.",
+      m2: "సగం, పావు మడతలు, ఎడమ-కుడి & పై-క్రింది ప్రాథమిక యానిమేటెడ్ మడతలు.",
+      m3: "పై/క్రింది అడ్డ మడతలు (Horizontal Folds), కస్టమ్ మడత రేఖ & పొరల అమరిక.",
+      m4: "ఎడమ/కుడి నిలువు మడతలు (Vertical Folds), కస్టమ్ మడత రేఖ & ప్రతిబింబ మ్యాపింగ్.",
+      m5: "చతురస్రం vs దీర్ఘచతురస్రం వికర్ణ మడతలు (Diagonal Folds) & బిందు ప్రతిబింబం.",
+      m6: "క్రమబద్ధమైన బహుళ మడతల బిల్డర్, టైమ్‌లైన్ & మడత క్రమం ప్రభావం.",
+      m7: "సరళ రేఖ, బహుభుజి, వృత్తం, అర్ధవృత్తం, అంచు, మడత-రేఖ & ఫ్రీహ్యాండ్ కత్తిరింపు.",
+      m8: "వర్చువల్ హోల్ పంచ్: మడత రేఖపై, మూలల్లో రంధ్రాలు & కలిసిపోయే రంధ్రాల లెక్కింపు.",
+      m9: "రివర్స్ ఆర్డర్‌లో మడతలు విప్పడం (Unfolding) మరియు దశలవారీ ప్రతిబింబ యానిమేషన్.",
+      m10: "1-అక్షం, 2-అక్షాలు, బహుళ-మడత సమరూపత (Symmetry) మరియు అతివ్యాప్తి విలీనం.",
+      m11: "సరైన విప్పిన నమూనాను తప్పు ఆప్షన్లతో పోల్చి జ్యామితీయ కారణాలను చూడండి.",
+      m12: "కస్టమ్ బహుళ-మడత & కత్తిరింపు ల్యాబ్ మరియు లైవ్ పొరల తనిఖీ (Layer Inspector).",
+      editor: "పూర్తి పేపర్ డిజైన్ స్టూడియో: కస్టమ్ ఆకృతులు, మడతలు, సేవ్ & PNG ఎగుమతి.",
+      shortcuts: "15 పోటీ పరీక్షా షార్ట్‌కట్‌లు — సాంప్రదాయ vs వేగవంతమైన దృశ్య పద్ధతులు.",
+      rules: "ఇంగ్లీష్ & తెలుగులో పూర్తి జ్యామితీయ నియమాలు మరియు పదకోశం.",
+      examples: "16+ పరీక్షా ఉదాహరణలు — యానిమేటెడ్ దశలవారీ దృశ్య వివరణతో.",
+      speed: "స్టాప్‌వాచ్‌తో వేగవంతమైన దృశ్య విశ్లేషణ శిక్షణ మరియు వ్యక్తిగత వేగ ట్రాకింగ్.",
+      analytics: "ఆఫ్‌లైన్ SVG ప్రగతి చార్ట్‌లు, బలమైన/బలహీన అంశాలు & ప్రగతి నివేదిక.",
+      notebook: "కష్టమైన మడత/కత్తిరింపు నమూనాలను బుక్‌మార్క్ చేయండి, నోట్స్ రాయండి & రీప్లే చేయండి."
+    }
+  }
+};
+
+function t(key) {
+  const lang = AppState.lang;
+  const parts = key.split('.');
+  let cur = I18N[lang];
+  for (const p of parts) {
+    if (cur && cur[p] !== undefined) cur = cur[p];
+    else return key;
+  }
+  return cur;
+}
+function bi(obj) { return obj ? (obj[AppState.lang] || obj.en || '') : ''; }
+
+/* ============================================================================
+   2. MATHEMATICAL GEOMETRY & PAPER TRANSFORMATION ENGINE
+   ============================================================================ */
+const GeomEngine = (function() {
+  const EPS = 1e-6;
+
+  // 2D Affine Matrix: [a, b, c, d, tx, ty]
+  // x' = a*x + b*y + tx
+  // y' = c*x + d*y + ty
+  function matIdentity() { return [1, 0, 0, 1, 0, 0]; }
+
+  function matMul(m1, m2) {
+    return [
+      m1[0]*m2[0] + m1[1]*m2[2],
+      m1[0]*m2[1] + m1[1]*m2[3],
+      m1[2]*m2[0] + m1[3]*m2[2],
+      m1[2]*m2[1] + m1[3]*m2[3],
+      m1[0]*m2[4] + m1[1]*m2[5] + m1[4],
+      m1[2]*m2[4] + m1[3]*m2[5] + m1[5]
+    ];
+  }
+
+  function applyMat(m, pt) {
+    return { x: m[0]*pt.x + m[1]*pt.y + m[4], y: m[2]*pt.x + m[3]*pt.y + m[5] };
+  }
+
+  function matDet(m) { return m[0]*m[3] - m[1]*m[2]; }
+
+  // Exact reflection matrix across line through p1 -> p2
+  function matReflectLine(p1, p2) {
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const len2 = dx*dx + dy*dy;
+    if (len2 < EPS) return matIdentity();
+    const ux = dx / Math.sqrt(len2), uy = dy / Math.sqrt(len2);
+    const a = 2*ux*ux - 1;
+    const b = 2*ux*uy;
+    const c = 2*ux*uy;
+    const d = 2*uy*uy - 1;
+    // Reflect around p1: T(p1) * R * T(-p1)
+    const tx = p1.x - (a*p1.x + b*p1.y);
+    const ty = p1.y - (c*p1.x + d*p1.y);
+    return [a, b, c, d, tx, ty];
+  }
+
+  function polyArea(poly) {
+    if (!poly || poly.length < 3) return 0;
+    let sum = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i+1) % poly.length];
+      sum += a.x * b.y - b.x * a.y;
+    }
+    return sum * 0.5;
+  }
+
+  function ensureCCW(poly) {
+    if (polyArea(poly) < 0) return poly.slice().reverse();
+    return poly;
+  }
+
+  function polyBounds(poly) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of poly) {
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+    }
+    return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+  }
+
+  function layersBounds(layers) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const l of layers) {
+      for (const p of l.poly) {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      }
+    }
+    if (!isFinite(minX)) return { minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0 };
+    return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+  }
+
+  // Signed distance (unnormalized cross product) of point P relative to line A->B
+  function sideOfLine(p, a, b) {
+    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+  }
+
+  // Sutherland-Hodgman clip of polygon against half-plane: sign * sideOfLine(p, a, b) >= 0
+  function clipPolyHalfPlane(poly, a, b, keepSign) {
+    if (!poly || poly.length < 3) return [];
+    const out = [];
+    const n = poly.length;
+    for (let i = 0; i < n; i++) {
+      const curr = poly[i];
+      const prev = poly[(i + n - 1) % n];
+      const dc = keepSign * sideOfLine(curr, a, b);
+      const dp = keepSign * sideOfLine(prev, a, b);
+      const currIn = dc >= -EPS;
+      const prevIn = dp >= -EPS;
+      if (currIn) {
+        if (!prevIn) {
+          const t = dp / (dp - dc);
+          out.push({ x: prev.x + t * (curr.x - prev.x), y: prev.y + t * (curr.y - prev.y) });
+        }
+        out.push(curr);
+      } else if (prevIn) {
+        const t = dp / (dp - dc);
+        out.push({ x: prev.x + t * (curr.x - prev.x), y: prev.y + t * (curr.y - prev.y) });
+      }
+    }
+    // Remove near-duplicate consecutive vertices
+    const clean = [];
+    for (let i = 0; i < out.length; i++) {
+      const p = out[i], prev = clean[clean.length - 1];
+      if (!prev || Math.hypot(p.x - prev.x, p.y - prev.y) > 1e-4) clean.push(p);
+    }
+    if (clean.length > 2 && Math.hypot(clean[0].x - clean[clean.length-1].x, clean[0].y - clean[clean.length-1].y) < 1e-4) {
+      clean.pop();
+    }
+    return clean.length >= 3 && Math.abs(polyArea(clean)) > 0.05 ? clean : [];
+  }
+
+  // Clip arbitrary polygon `subject` against CONVEX polygon `clipPoly` (CCW)
+  function clipPolyByConvex(subject, clipPoly) {
+    const ccwClip = ensureCCW(clipPoly);
+    let output = subject.slice();
+    for (let i = 0; i < ccwClip.length; i++) {
+      const a = ccwClip[i];
+      const b = ccwClip[(i + 1) % ccwClip.length];
+      output = clipPolyHalfPlane(output, a, b, 1);
+      if (output.length < 3) return [];
+    }
+    return output;
+  }
+
+  function pointInPoly(pt, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y;
+      const xj = poly[j].x, yj = poly[j].y;
+      const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+        (pt.x < (xj - xi) * (pt.y - yi) / (yj - yi + 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  // Construct base paper polygon
+  function createPaperPoly(shape, w, h) {
+    if (shape === 'hexagon') {
+      const cx = w/2, cy = h/2, rx = w/2, ry = h/2;
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
+        pts.push({ x: cx + rx * Math.cos(ang), y: cy + ry * Math.sin(ang) });
+      }
+      return ensureCCW(pts);
+    }
+    if (shape === 'octagon') {
+      const k = 0.2929;
+      return ensureCCW([
+        { x: w*k, y: 0 }, { x: w*(1-k), y: 0 }, { x: w, y: h*k }, { x: w, y: h*(1-k) },
+        { x: w*(1-k), y: h }, { x: w*k, y: h }, { x: 0, y: h*(1-k) }, { x: 0, y: h*k }
+      ]);
+    }
+    return ensureCCW([
+      { x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }
+    ]);
+  }
+
+  // Generate cut polygon shapes in folded space
+  function createCutPolygon(type, cx, cy, size, rotationDeg, freehandPts) {
+    const rad = (rotationDeg || 0) * Math.PI / 180;
+    const cos = Math.cos(rad), sin = Math.sin(rad);
+    const rot = (x, y) => ({ x: cx + x*cos - y*sin, y: cy + x*sin + y*cos });
+    const pts = [];
+    if (type === 'freehand' && freehandPts && freehandPts.length >= 3) {
+      return freehandPts.map(p => ({ x: p.x, y: p.y }));
+    }
+    if (type === 'circle') {
+      const segs = 28;
+      for (let i = 0; i < segs; i++) {
+        const a = (2 * Math.PI * i) / segs;
+        pts.push(rot(size * Math.cos(a), size * Math.sin(a)));
+      }
+      return ensureCCW(pts);
+    }
+    if (type === 'ellipse') {
+      const segs = 28;
+      for (let i = 0; i < segs; i++) {
+        const a = (2 * Math.PI * i) / segs;
+        pts.push(rot(size * 1.45 * Math.cos(a), size * 0.78 * Math.sin(a)));
+      }
+      return ensureCCW(pts);
+    }
+    if (type === 'semicircle') {
+      const segs = 16;
+      for (let i = 0; i <= segs; i++) {
+        const a = (Math.PI * i) / segs;
+        pts.push(rot(size * Math.cos(a), size * Math.sin(a) - size * 0.35));
+      }
+      return ensureCCW(pts);
+    }
+    if (type === 'square') {
+      const s = size * 0.9;
+      return ensureCCW([rot(-s, -s), rot(s, -s), rot(s, s), rot(-s, s)]);
+    }
+    if (type === 'rect') {
+      const rw = size * 1.35, rh = size * 0.72;
+      return ensureCCW([rot(-rw, -rh), rot(rw, -rh), rot(rw, rh), rot(-rw, rh)]);
+    }
+    if (type === 'triangle') {
+      const r = size * 1.15;
+      return ensureCCW([
+        rot(0, -r),
+        rot(r * 0.92, r * 0.75),
+        rot(-r * 0.92, r * 0.75)
+      ]);
+    }
+    if (type === 'diamond') {
+      const r = size * 1.1;
+      return ensureCCW([rot(0, -r), rot(r * 0.8, 0), rot(0, r), rot(-r * 0.8, 0)]);
+    }
+    if (type === 'straight') {
+      // A thin slit/strip cut along a line
+      const rw = size * 1.7, rh = Math.max(4, size * 0.22);
+      return ensureCCW([rot(-rw, -rh), rot(rw, -rh), rot(rw, rh), rot(-rw, rh)]);
+    }
+    if (type === 'polygon' || type === 'star') {
+      const spikes = 5;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? size * 1.15 : size * 0.5;
+        const a = (Math.PI * i) / spikes - Math.PI / 2;
+        pts.push(rot(r * Math.cos(a), r * Math.sin(a)));
+      }
+      return ensureCCW(pts);
+    }
+    return createCutPolygon('circle', cx, cy, size, 0);
+  }
+
+  // Apply one fold operation to a set of layers
+  function applyFoldToLayers(layers, foldLine, moveSign, foldId) {
+    const R = matReflectLine(foldLine.p1, foldLine.p2);
+    const staySign = -moveSign;
+    const stayLayers = [];
+    const moveLayers = [];
+    let maxZ = 0;
+    for (const l of layers) if (l.zIndex > maxZ) maxZ = l.zIndex;
+
+    for (const layer of layers) {
+      const stayPoly = clipPolyHalfPlane(layer.poly, foldLine.p1, foldLine.p2, staySign);
+      const movePoly = clipPolyHalfPlane(layer.poly, foldLine.p1, foldLine.p2, moveSign);
+      if (stayPoly.length >= 3) {
+        stayLayers.push({
+          id: layer.id + '_s',
+          poly: ensureCCW(stayPoly),
+          matrix: layer.matrix.slice(),
+          flipped: layer.flipped,
+          zIndex: layer.zIndex,
+          foldHistory: layer.foldHistory.slice()
+        });
+      }
+      if (movePoly.length >= 3) {
+        const reflected = ensureCCW(movePoly.map(p => applyMat(R, p)));
+        moveLayers.push({
+          id: layer.id + '_m',
+          poly: reflected,
+          matrix: matMul(layer.matrix, R),
+          flipped: !layer.flipped,
+          zIndex: maxZ + 1 + (maxZ - layer.zIndex),
+          foldHistory: layer.foldHistory.concat([foldId])
+        });
+      }
+    }
+    if (moveLayers.length === 0) return { changed: false, layers };
+    const combined = stayLayers.concat(moveLayers);
+    combined.sort((a, b) => a.zIndex - b.zIndex);
+    // Normalize zIndex
+    combined.forEach((l, idx) => { l.zIndex = idx; });
+    return { changed: true, layers: combined, movedCount: moveLayers.length };
+  }
+
+  // Rasterize & run connected-component topological analysis on the unfolded sheet
+  function analyzeUnfoldedPattern(origPoly, origW, origH, origCuts) {
+    if (!origCuts || origCuts.length === 0) {
+      return {
+        internalHoles: 0, edgeCuts: 0, totalOpenings: 0,
+        openings: [], paperPieces: 1, mergedCount: 0
+      };
+    }
+    const GRID = 160;
+    const pad = 2;
+    const W = GRID + pad * 2;
+    const H = GRID + pad * 2;
+    const scaleX = origW / GRID;
+    const scaleY = origH / GRID;
+    const cells = new Uint8Array(W * H); // 0 = outside, 1 = paper, 2 = cut
+
+    // Helper: rasterize polygon into grid with given value (if cond passes)
+    function fillPoly(poly, val, onlyIfPaper) {
+      const b = polyBounds(poly);
+      const x0 = Math.max(0, Math.floor(b.minX / scaleX) + pad - 1);
+      const x1 = Math.min(W - 1, Math.ceil(b.maxX / scaleX) + pad + 1);
+      const y0 = Math.max(0, Math.floor(b.minY / scaleY) + pad - 1);
+      const y1 = Math.min(H - 1, Math.ceil(b.maxY / scaleY) + pad + 1);
+      for (let gy = y0; gy <= y1; gy++) {
+        const py = (gy - pad + 0.5) * scaleY;
+        for (let gx = x0; gx <= x1; gx++) {
+          const idx = gy * W + gx;
+          if (onlyIfPaper && cells[idx] === 0) continue;
+          const px = (gx - pad + 0.5) * scaleX;
+          if (pointInPoly({ x: px, y: py }, poly)) {
+            cells[idx] = val;
+          }
+        }
+      }
+    }
+
+    fillPoly(origPoly, 1, false);
+    for (const c of origCuts) {
+      fillPoly(c.poly, 2, true);
+    }
+
+    // BFS connected components on value 2 (cut cells)
+    const visited = new Uint8Array(W * H);
+    const openings = [];
+    const queue = new Int32Array(W * H);
+    const dirs = [1, -1, W, -W, W+1, W-1, -W+1, -W-1];
+
+    for (let i = 0; i < W * H; i++) {
+      if (cells[i] === 2 && !visited[i]) {
+        let head = 0, tail = 0;
+        queue[tail++] = i;
+        visited[i] = 1;
+        let touchesOutside = false;
+        let sumX = 0, sumY = 0, count = 0;
+        let minGx = W, maxGx = 0, minGy = H, maxGy = 0;
+
+        while (head < tail) {
+          const cur = queue[head++];
+          const gx = cur % W, gy = (cur / W) | 0;
+          sumX += (gx - pad + 0.5) * scaleX;
+          sumY += (gy - pad + 0.5) * scaleY;
+          count++;
+          if (gx < minGx) minGx = gx;
+          if (gx > maxGx) maxGx = gx;
+          if (gy < minGy) minGy = gy;
+          if (gy > maxGy) maxGy = gy;
+
+          // Check 4-neighbors for exterior boundary touch
+          const n4 = [cur - 1, cur + 1, cur - W, cur + W];
+          for (const nb of n4) {
+            if (nb < 0 || nb >= W * H || cells[nb] === 0) touchesOutside = true;
+          }
+          // Check 8-neighbors for connected cut cells
+          for (const d of dirs) {
+            const nb = cur + d;
+            if (nb >= 0 && nb < W * H && cells[nb] === 2 && !visited[nb]) {
+              visited[nb] = 1;
+              queue[tail++] = nb;
+            }
+          }
+        }
+        if (count >= 2) {
+          openings.push({
+            cx: Math.round(sumX / count),
+            cy: Math.round(sumY / count),
+            areaPct: +((count / (GRID * GRID)) * 100).toFixed(1),
+            isEdgeCut: touchesOutside
+          });
+        }
+      }
+    }
+
+    // Count remaining paper pieces (cells === 1)
+    visited.fill(0);
+    let paperPieces = 0;
+    const dirs4 = [1, -1, W, -W];
+    for (let i = 0; i < W * H; i++) {
+      if (cells[i] === 1 && !visited[i]) {
+        let head = 0, tail = 0;
+        queue[tail++] = i;
+        visited[i] = 1;
+        let cnt = 0;
+        while (head < tail) {
+          const cur = queue[head++];
+          cnt++;
+          for (const d of dirs4) {
+            const nb = cur + d;
+            if (nb >= 0 && nb < W * H && cells[nb] === 1 && !visited[nb]) {
+              visited[nb] = 1;
+              queue[tail++] = nb;
+            }
+          }
+        }
+        if (cnt > 8) paperPieces++;
+      }
+    }
+
+    const internalHoles = openings.filter(o => !o.isEdgeCut).length;
+    const edgeCuts = openings.filter(o => o.isEdgeCut).length;
+    return {
+      internalHoles,
+      edgeCuts,
+      totalOpenings: openings.length,
+      openings,
+      paperPieces: Math.max(1, paperPieces),
+      mergedCount: Math.max(0, origCuts.length - openings.length)
+    };
+  }
+
+  return {
+    matIdentity, matMul, applyMat, matDet, matReflectLine,
+    polyArea, ensureCCW, polyBounds, layersBounds,
+    sideOfLine, clipPolyHalfPlane, clipPolyByConvex, pointInPoly,
+    createPaperPoly, createCutPolygon, applyFoldToLayers, analyzeUnfoldedPattern
+  };
+})();
+
+/* ============================================================================
+   3. PAPER SIMULATOR STATE MODEL (UNDO/REDO, MULTI-STAGE UNFOLDING, HISTORY)
+   ============================================================================ */
+class PaperModel {
+  constructor(shape = 'square', width = 300, height = 300) {
+    this.reset(shape, width, height);
+  }
+
+  reset(shape = 'square', width = 300, height = 300) {
+    this.shape = shape;
+    this.width = width;
+    this.height = height;
+    this.origPoly = GeomEngine.createPaperPoly(shape, width, height);
+    this.folds = [];      // ordered list of fold ops
+    this.cuts = [];       // list of cuts applied
+    this.stageSnapshots = [{
+      step: 0,
+      layers: [{
+        id: 'L0',
+        poly: this.origPoly.slice(),
+        matrix: GeomEngine.matIdentity(),
+        flipped: false,
+        zIndex: 0,
+        foldHistory: []
+      }],
+      crease: null,
+      labelEn: 'Original Flat Sheet',
+      labelTe: 'అసలు చదునైన కాగితం'
+    }];
+    this.unfoldViewStep = 0; // how many folds are currently folded in the interactive view
+    this.undoStack = [];
+    this.redoStack = [];
+    this.recomputeCuts();
+  }
+
+  cloneState() {
+    return JSON.parse(JSON.stringify({
+      shape: this.shape, width: this.width, height: this.height,
+      folds: this.folds, cuts: this.cuts.map(c => ({
+        id: c.id, type: c.type, cx: c.cx, cy: c.cy, size: c.size,
+        rotation: c.rotation, atFoldStep: c.atFoldStep,
+        poly: c.poly, color: c.color
+      }))
+    }));
+  }
+
+  pushUndo() {
+    this.undoStack.push(this.cloneState());
+    if (this.undoStack.length > 40) this.undoStack.shift();
+    this.redoStack = [];
+  }
+
+  restoreFromClone(snap) {
+    this.shape = snap.shape;
+    this.width = snap.width;
+    this.height = snap.height;
+    this.origPoly = GeomEngine.createPaperPoly(snap.shape, snap.width, snap.height);
+    this.folds = [];
+    this.stageSnapshots = [{
+      step: 0,
+      layers: [{
+        id: 'L0', poly: this.origPoly.slice(), matrix: GeomEngine.matIdentity(),
+        flipped: false, zIndex: 0, foldHistory: []
+      }],
+      crease: null, labelEn: 'Original Flat Sheet', labelTe: 'అసలు చదునైన కాగితం'
+    }];
+    for (const f of snap.folds) {
+      this._applyFoldInternal(f);
+    }
+    this.cuts = snap.cuts || [];
+    this.unfoldViewStep = this.folds.length;
+    this.recomputeCuts();
+  }
+
+  undo() {
+    if (!this.undoStack.length) return false;
+    this.redoStack.push(this.cloneState());
+    this.restoreFromClone(this.undoStack.pop());
+    return true;
+  }
+
+  redo() {
+    if (!this.redoStack.length) return false;
+    this.undoStack.push(this.cloneState());
+    this.restoreFromClone(this.redoStack.pop());
+    return true;
+  }
+
+  getCurrentLayers(step = this.unfoldViewStep) {
+    const idx = Math.max(0, Math.min(step, this.stageSnapshots.length - 1));
+    return this.stageSnapshots[idx].layers;
+  }
+
+  getMaxFoldLayers() {
+    return this.stageSnapshots[this.stageSnapshots.length - 1].layers;
+  }
+
+  _applyFoldInternal(foldSpec) {
+    const prevLayers = this.getMaxFoldLayers();
+    const res = GeomEngine.applyFoldToLayers(prevLayers, foldSpec.line, foldSpec.moveSign, foldSpec.id);
+    if (!res.changed) return false;
+    this.folds.push(foldSpec);
+    this.stageSnapshots.push({
+      step: this.folds.length,
+      layers: res.layers,
+      crease: foldSpec.line,
+      labelEn: foldSpec.labelEn,
+      labelTe: foldSpec.labelTe
+    });
+    return true;
+  }
+
+  // Standard semantic fold helper computed from current folded bounding box
+  addSemanticFold(kind, ratio = 0.5) {
+    if (this.folds.length >= 6) return { ok: false, reason: 'Max 6 folds supported for clarity' };
+    // Ensure we fold from latest state
+    this.unfoldViewStep = this.folds.length;
+    const layers = this.getMaxFoldLayers();
+    const b = GeomEngine.layersBounds(layers);
+    if (b.width < 18 || b.height < 18) return { ok: false, reason: 'Paper too small to fold further' };
+
+    let p1, p2, moveSign, labelEn, labelTe, axisType;
+    const rx = b.minX + b.width * ratio;
+    const ry = b.minY + b.height * ratio;
+
+    if (kind === 'v_lr') {
+      p1 = { x: rx, y: b.minY - 20 }; p2 = { x: rx, y: b.maxY + 20 };
+      moveSign = 1; // left side has cross > 0 for downward vector (0, +1) -> wait let's verify: (0)*(y)-(+1)*(x-rx) = -(x-rx) > 0 when x < rx!
+      axisType = 'vertical';
+      labelEn = `Vertical Fold (Left → Right @ ${Math.round(ratio*100)}%)`;
+      labelTe = `నిలువు మడత (ఎడమ → కుడి @ ${Math.round(ratio*100)}%)`;
+    } else if (kind === 'v_rl') {
+      p1 = { x: rx, y: b.minY - 20 }; p2 = { x: rx, y: b.maxY + 20 };
+      moveSign = -1; // right side x > rx
+      axisType = 'vertical';
+      labelEn = `Vertical Fold (Right → Left @ ${Math.round(ratio*100)}%)`;
+      labelTe = `నిలువు మడత (కుడి → ఎడమ @ ${Math.round(ratio*100)}%)`;
+    } else if (kind === 'h_tb') {
+      p1 = { x: b.minX - 20, y: ry }; p2 = { x: b.maxX + 20, y: ry };
+      moveSign = -1; // top side y < ry: (+1)*(y-ry) < 0
+      axisType = 'horizontal';
+      labelEn = `Horizontal Fold (Top → Bottom @ ${Math.round(ratio*100)}%)`;
+      labelTe = `అడ్డ మడత (పైనుండి → క్రిందికి @ ${Math.round(ratio*100)}%)`;
+    } else if (kind === 'h_bt') {
+      p1 = { x: b.minX - 20, y: ry }; p2 = { x: b.maxX + 20, y: ry };
+      moveSign = 1; // bottom side y > ry
+      axisType = 'horizontal';
+      labelEn = `Horizontal Fold (Bottom → Top @ ${Math.round(ratio*100)}%)`;
+      labelTe = `అడ్డ మడత (క్రిందినుండి → పైకి @ ${Math.round(ratio*100)}%)`;
+    } else if (kind === 'd_tlbr') {
+      // Fold top-left corner onto bottom-right corner -> crease is perpendicular bisector of TL->BR, OR along anti-diagonal BL->TR!
+      // For a square, BL->TR bisects TL->BR. For a rectangle, folding along diagonal BL->TR reflects TL across BL->TR.
+      p1 = { x: b.minX, y: b.maxY }; p2 = { x: b.maxX, y: b.minY };
+      moveSign = -1; // TL corner (minX, minY): (w)*(minY-maxY) - (-h)*(0) = -w*h < 0
+      axisType = 'diagonal';
+      labelEn = 'Diagonal Fold (Top-Left → Bottom-Right)';
+      labelTe = 'వికర్ణ మడత (ఎగువ-ఎడమ → దిగువ-కుడి)';
+    } else if (kind === 'd_trbl') {
+      p1 = { x: b.minX, y: b.minY }; p2 = { x: b.maxX, y: b.maxY };
+      moveSign = -1; // TR corner (maxX, minY): (w)*(0) - (h)*(w) = -w*h < 0
+      axisType = 'diagonal';
+      labelEn = 'Diagonal Fold (Top-Right → Bottom-Left)';
+      labelTe = 'వికర్ణ మడత (ఎగువ-కుడి → దిగువ-ఎడమ)';
+    } else if (kind === 'd_bltr') {
+      p1 = { x: b.minX, y: b.minY }; p2 = { x: b.maxX, y: b.maxY };
+      moveSign = 1; // BL corner (minX, maxY): (w)*(h) > 0
+      axisType = 'diagonal';
+      labelEn = 'Diagonal Fold (Bottom-Left → Top-Right)';
+      labelTe = 'వికర్ణ మడత (దిగువ-ఎడమ → ఎగువ-కుడి)';
+    } else {
+      return { ok: false, reason: 'Unknown fold' };
+    }
+
+    this.pushUndo();
+    const foldSpec = {
+      id: 'F' + (this.folds.length + 1),
+      kind, ratio, axisType,
+      line: { p1, p2 },
+      moveSign, labelEn, labelTe
+    };
+    const ok = this._applyFoldInternal(foldSpec);
+    if (!ok) {
+      this.undoStack.pop();
+      return { ok: false, reason: 'Fold line does not split current paper' };
+    }
+    this.unfoldViewStep = this.folds.length;
+    this.recomputeCuts();
+    return { ok: true, fold: foldSpec };
+  }
+
+  addCustomFold(p1, p2, moveSign = 1) {
+    if (this.folds.length >= 6) return { ok: false, reason: 'Max 6 folds reached' };
+    this.pushUndo();
+    const foldSpec = {
+      id: 'F' + (this.folds.length + 1),
+      kind: 'custom', ratio: 0.5, axisType: 'custom',
+      line: { p1, p2 }, moveSign,
+      labelEn: 'Custom Line Fold',
+      labelTe: 'కస్టమ్ రేఖ మడత'
+    };
+    const ok = this._applyFoldInternal(foldSpec);
+    if (!ok) { this.undoStack.pop(); return { ok: false, reason: 'Line missed paper' }; }
+    this.unfoldViewStep = this.folds.length;
+    this.recomputeCuts();
+    return { ok: true, fold: foldSpec };
+  }
+
+  addCut(type, cx, cy, size = 18, rotation = 0, freehandPts = null) {
+    const poly = GeomEngine.createCutPolygon(type, cx, cy, size, rotation, freehandPts);
+    const activeLayers = this.getCurrentLayers(this.unfoldViewStep);
+    // Check if cut intersects at least one active layer
+    let hits = 0;
+    for (const l of activeLayers) {
+      if (GeomEngine.clipPolyByConvex(poly, l.poly).length >= 3) hits++;
+    }
+    if (hits === 0) return { ok: false, reason: 'Cut must touch the folded paper!' };
+    this.pushUndo();
+    const palette = ['#06b6d4', '#f59e0b', '#f43f5e', '#10b981', '#a855f7'];
+    const cut = {
+      id: 'C' + (this.cuts.length + 1),
+      type, cx: Math.round(cx), cy: Math.round(cy), size, rotation,
+      atFoldStep: this.unfoldViewStep,
+      poly,
+      color: palette[this.cuts.length % palette.length]
+    };
+    this.cuts.push(cut);
+    this.recomputeCuts();
+    return { ok: true, cut, affectedLayers: hits };
+  }
+
+  clearCuts() {
+    if (!this.cuts.length) return;
+    this.pushUndo();
+    this.cuts = [];
+    this.recomputeCuts();
+  }
+
+  // Map every fold crease back through all layers present at that fold step into original sheet coordinates
+  getUnfoldedCreases() {
+    const segs = [];
+    for (let fi = 0; fi < this.folds.length; fi++) {
+      const f = this.folds[fi];
+      const layersBefore = this.stageSnapshots[fi].layers;
+      const a = f.line.p1, b = f.line.p2;
+      for (const layer of layersBefore) {
+        // Intersect infinite line a->b with convex polygon layer.poly
+        const pts = [];
+        const poly = layer.poly;
+        for (let i = 0; i < poly.length; i++) {
+          const p = poly[i], q = poly[(i + 1) % poly.length];
+          const dp = GeomEngine.sideOfLine(p, a, b);
+          const dq = GeomEngine.sideOfLine(q, a, b);
+          if (Math.abs(dp) < 1e-4) pts.push(p);
+          else if ((dp > 0 && dq < 0) || (dp < 0 && dq > 0)) {
+            const t = dp / (dp - dq);
+            pts.push({ x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) });
+          }
+        }
+        // Deduplicate intersection points
+        const uniq = [];
+        for (const pt of pts) {
+          if (!uniq.some(u => Math.hypot(u.x - pt.x, u.y - pt.y) < 1e-2)) uniq.push(pt);
+        }
+        if (uniq.length >= 2) {
+          const p1Orig = GeomEngine.applyMat(layer.matrix, uniq[0]);
+          const p2Orig = GeomEngine.applyMat(layer.matrix, uniq[1]);
+          segs.push({ p1: p1Orig, p2: p2Orig, foldIdx: fi });
+        }
+      }
+    }
+    return segs;
+  }
+
+  removeFold(idx) {
+    if (idx < 0 || idx >= this.folds.length) return false;
+    this.pushUndo();
+    const keepFolds = this.folds.filter((_, i) => i !== idx);
+    const keepCuts = this.cuts.slice();
+    this._rebuildFromSpecs(keepFolds, keepCuts);
+    return true;
+  }
+
+  moveFold(idx, dir) {
+    const target = idx + dir;
+    if (idx < 0 || target < 0 || idx >= this.folds.length || target >= this.folds.length) return false;
+    this.pushUndo();
+    const reordered = this.folds.slice();
+    const tmp = reordered[idx];
+    reordered[idx] = reordered[target];
+    reordered[target] = tmp;
+    this._rebuildFromSpecs(reordered, this.cuts.slice());
+    return true;
+  }
+
+  _rebuildFromSpecs(foldSpecs, cutsList) {
+    this.folds = [];
+    this.stageSnapshots = [{
+      step: 0,
+      layers: [{
+        id: 'L0', poly: this.origPoly.slice(), matrix: GeomEngine.matIdentity(),
+        flipped: false, zIndex: 0, foldHistory: []
+      }],
+      crease: null, labelEn: 'Original Flat Sheet', labelTe: 'అసలు చదునైన కాగితం'
+    }];
+    // Re-apply semantic folds cleanly on updated bounding boxes
+    for (const f of foldSpecs) {
+      if (f.kind && f.kind !== 'custom') {
+        const layers = this.getMaxFoldLayers();
+        const b = GeomEngine.layersBounds(layers);
+        const ratio = f.ratio || 0.5;
+        const rx = b.minX + b.width * ratio, ry = b.minY + b.height * ratio;
+        let line = f.line;
+        if (f.kind === 'v_lr' || f.kind === 'v_rl') line = { p1: { x: rx, y: b.minY - 20 }, p2: { x: rx, y: b.maxY + 20 } };
+        else if (f.kind === 'h_tb' || f.kind === 'h_bt') line = { p1: { x: b.minX - 20, y: ry }, p2: { x: b.maxX + 20, y: ry } };
+        else if (f.kind === 'd_tlbr') line = { p1: { x: b.minX, y: b.maxY }, p2: { x: b.maxX, y: b.minY } };
+        else if (f.kind === 'd_trbl' || f.kind === 'd_bltr') line = { p1: { x: b.minX, y: b.minY }, p2: { x: b.maxX, y: b.maxY } };
+        this._applyFoldInternal(Object.assign({}, f, { id: 'F' + (this.folds.length + 1), line }));
+      } else {
+        this._applyFoldInternal(Object.assign({}, f, { id: 'F' + (this.folds.length + 1) }));
+      }
+    }
+    this.cuts = cutsList.map(c => Object.assign({}, c, { atFoldStep: Math.min(c.atFoldStep, this.folds.length) }));
+    this.unfoldViewStep = this.folds.length;
+    this.recomputeCuts();
+  }
+
+  // Recompute exact unfolded cuts in original sheet space AND intermediate stages
+  recomputeCuts() {
+    this.origCuts = [];
+    for (const cut of this.cuts) {
+      const stepIdx = Math.min(cut.atFoldStep, this.stageSnapshots.length - 1);
+      const layersAtCut = this.stageSnapshots[stepIdx].layers;
+      cut.affectedLayers = 0;
+      for (const layer of layersAtCut) {
+        const clipped = GeomEngine.clipPolyByConvex(cut.poly, layer.poly);
+        if (clipped.length >= 3 && Math.abs(GeomEngine.polyArea(clipped)) > 0.2) {
+          cut.affectedLayers++;
+          const origSpacePoly = GeomEngine.ensureCCW(clipped.map(p => GeomEngine.applyMat(layer.matrix, p)));
+          this.origCuts.push({
+            cutId: cut.id,
+            color: cut.color,
+            isPrimary: layer.foldHistory.length === 0,
+            layerId: layer.id,
+            poly: origSpacePoly
+          });
+        }
+      }
+    }
+    this.analysis = GeomEngine.analyzeUnfoldedPattern(this.origPoly, this.width, this.height, this.origCuts);
+  }
+
+  // Compute cuts visible at any intermediate unfolding stage `step`
+  getCutsAtStage(step) {
+    const layers = this.getCurrentLayers(step);
+    const stageCuts = [];
+    // Project each origCut onto each layer at stage `step` using inverse of layer.matrix!
+    // Since layer.matrix is orthogonal isometry (product of reflections), wait:
+    // M = R1 * R2 * ... * Rk => M^-1 = Rk * ... * R2 * R1 = transpose of linear part!
+    for (const layer of layers) {
+      const m = layer.matrix;
+      // Inverse of 2D rigid/orthogonal affine matrix [a,b,c,d,tx,ty]:
+      // R^T = [a, c, b, d], t_inv = -R^T * t
+      const inv = [
+        m[0], m[2], m[1], m[3],
+        -(m[0]*m[4] + m[2]*m[5]),
+        -(m[1]*m[4] + m[3]*m[5])
+      ];
+      for (const oc of this.origCuts) {
+        const inStage = oc.poly.map(p => GeomEngine.applyMat(inv, p));
+        const clipped = GeomEngine.clipPolyByConvex(inStage, layer.poly);
+        if (clipped.length >= 3) {
+          stageCuts.push({ poly: clipped, color: oc.color, cutId: oc.cutId });
+        }
+      }
+    }
+    return stageCuts;
+  }
+
+  inspectPoint(x, y, step = this.unfoldViewStep) {
+    const layers = this.getCurrentLayers(step);
+    const hits = [];
+    for (const l of layers) {
+      if (GeomEngine.pointInPoly({ x, y }, l.poly)) {
+        const origPt = GeomEngine.applyMat(l.matrix, { x, y });
+        hits.push({
+          layerId: l.id,
+          zIndex: l.zIndex + 1,
+          flipped: l.flipped,
+          origX: Math.round(origPt.x),
+          origY: Math.round(origPt.y),
+          folds: l.foldHistory.slice()
+        });
+      }
+    }
+    return hits;
+  }
+
+  getDetectedAxes() {
+    const axes = new Set();
+    for (const f of this.folds) axes.add(f.axisType);
+    return Array.from(axes);
+  }
+}
+
+/* ============================================================================
+   4. SVG RENDERING ENGINE (DYNAMIC PAPER, CREASES, CUTS, LAYERS, ANIMATION)
+   ============================================================================ */
+const SVGRenderer = (function() {
+  function ptsToStr(poly) {
+    return poly.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  }
+
+  function renderPaperSVG(model, opts = {}) {
+    const {
+      mode = 'folded', // 'folded' | 'unfolded' | 'stage'
+      stageStep = model.unfoldViewStep,
+      paperColor = AppState.settings.paperColor || '#f8fafc',
+      backColor = '#cbd5e1',
+      showAxes = AppState.settings.showAxes,
+      showDiag = false,
+      showCenter = false,
+      showCreases = true,
+      showOriginalOutline = true,
+      highlightSymmetryColors = false,
+      rotation = 0,
+      zoom = 1,
+      panX = 0,
+      panY = 0,
+      previewCut = null,
+      reflectDemoPt = null,
+      uid = 'svg1'
+    } = opts;
+
+    const pad = 42;
+    const vw = model.width + pad * 2;
+    const vh = model.height + pad * 2;
+    const cx = model.width / 2, cy = model.height / 2;
+
+    let inner = '';
+    const tf = `translate(${pad + panX + cx*(1-zoom)}, ${pad + panY + cy*(1-zoom)}) scale(${zoom}) rotate(${rotation} ${cx} ${cy})`;
+
+    if (mode === 'unfolded') {
+      const maskId = `mask_${uid}_${Math.random().toString(36).slice(2,7)}`;
+      let cutMaskPolys = '';
+      let cutOutlines = '';
+      for (const oc of model.origCuts) {
+        const ps = ptsToStr(oc.poly);
+        cutMaskPolys += `<polygon points="${ps}" fill="black" />`;
+        const strokeCol = highlightSymmetryColors ? (oc.isPrimary ? '#06b6d4' : '#f59e0b') : '#38bdf8';
+        cutOutlines += `<polygon points="${ps}" fill="${highlightSymmetryColors ? (oc.isPrimary ? 'rgba(6,182,212,0.22)' : 'rgba(245,158,11,0.22)') : 'none'}" stroke="${strokeCol}" stroke-width="1.6" stroke-dasharray="${oc.isPrimary ? 'none' : '4,2'}" />`;
+      }
+
+      // Draw unfolded sheet with exact SVG mask so holes & edge notches cut cleanly through!
+      inner += `<defs>
+        <mask id="${maskId}">
+          <rect x="-50" y="-50" width="${model.width+100}" height="${model.height+100}" fill="white"/>
+          ${cutMaskPolys}
+        </mask>
+        <filter id="sh_${maskId}" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/>
+        </filter>
+      </defs>`;
+
+      // Ghost original boundary for edge-cut reference
+      inner += `<polygon points="${ptsToStr(model.origPoly)}" fill="rgba(255,255,255,0.03)" stroke="#334155" stroke-width="1.2" stroke-dasharray="4,4"/>`;
+      // Actual remaining paper
+      inner += `<polygon points="${ptsToStr(model.origPoly)}" fill="${paperColor}" stroke="#64748b" stroke-width="1.5" mask="url(#${maskId})" filter="url(#sh_${maskId})"/>`;
+      // Cut outlines
+      inner += cutOutlines;
+
+      // Exact crease lines mapped back through all folded layers onto the original sheet
+      if (showCreases && model.folds.length > 0) {
+        const creases = model.getUnfoldedCreases();
+        for (const seg of creases) {
+          inner += `<line x1="${seg.p1.x.toFixed(1)}" y1="${seg.p1.y.toFixed(1)}" x2="${seg.p2.x.toFixed(1)}" y2="${seg.p2.y.toFixed(1)}" stroke="#06b6d4" stroke-width="1.4" stroke-dasharray="6,4" opacity="0.75"/>`;
+        }
+      }
+
+      // Opening markers (number badges for each merged opening)
+      if (model.analysis && model.analysis.openings.length > 0 && model.analysis.openings.length <= 24) {
+        model.analysis.openings.forEach((op, idx) => {
+          const col = op.isEdgeCut ? '#f43f5e' : '#10b981';
+          inner += `<circle cx="${op.cx}" cy="${op.cy}" r="8" fill="${col}" opacity="0.88"/>
+            <text x="${op.cx}" y="${op.cy + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${idx + 1}</text>`;
+        });
+      }
+    } else {
+      // Folded or Intermediate Stage mode
+      const layers = model.getCurrentLayers(stageStep);
+      const stageCuts = model.getCutsAtStage(stageStep);
+      const maskId = `fmask_${uid}_${Math.random().toString(36).slice(2,7)}`;
+      let cutMaskPolys = '';
+      for (const sc of stageCuts) {
+        cutMaskPolys += `<polygon points="${ptsToStr(sc.poly)}" fill="black"/>`;
+      }
+      inner += `<defs>
+        <mask id="${maskId}">
+          <rect x="-80" y="-80" width="${model.width+160}" height="${model.height+160}" fill="white"/>
+          ${cutMaskPolys}
+        </mask>
+      </defs>`;
+
+      // Original sheet ghost outline
+      if (showOriginalOutline) {
+        inner += `<polygon points="${ptsToStr(model.origPoly)}" fill="rgba(59,130,246,0.05)" stroke="#334155" stroke-width="1.3" stroke-dasharray="5,4"/>`;
+      }
+
+      // Draw each material layer in exact z-order with subtle offset for physical depth
+      layers.forEach((l, idx) => {
+        const fill = l.flipped ? backColor : paperColor;
+        const opacity = 0.94;
+        const dx = idx * 0.6, dy = -idx * 0.6;
+        inner += `<g transform="translate(${dx.toFixed(1)},${dy.toFixed(1)})" mask="url(#${maskId})">
+          <polygon points="${ptsToStr(l.poly)}" fill="${fill}" fill-opacity="${opacity}" stroke="#3b82f6" stroke-width="1.4"/>
+        </g>`;
+      });
+
+      // Stage cut outlines
+      for (const sc of stageCuts) {
+        inner += `<polygon points="${ptsToStr(sc.poly)}" fill="rgba(244,63,94,0.18)" stroke="${sc.color || '#f43f5e'}" stroke-width="1.8"/>`;
+      }
+
+      // Active fold creases up to stageStep
+      if (showCreases) {
+        for (let i = 0; i < stageStep && i < model.folds.length; i++) {
+          const f = model.folds[i];
+          const isLast = (i === stageStep - 1);
+          inner += `<line x1="${f.line.p1.x}" y1="${f.line.p1.y}" x2="${f.line.p2.x}" y2="${f.line.p2.y}"
+            stroke="${isLast ? '#f59e0b' : '#06b6d4'}" stroke-width="${isLast ? 2.4 : 1.5}"
+            stroke-dasharray="7,4" class="${isLast ? 'crease-anim' : ''}"/>`;
+        }
+      }
+
+      // Preview cut ghost
+      if (previewCut && previewCut.length >= 3) {
+        inner += `<polygon points="${ptsToStr(previewCut)}" fill="rgba(6,182,212,0.28)" stroke="#06b6d4" stroke-width="1.8" stroke-dasharray="4,2"/>`;
+      }
+
+      // Reflection demo point (for Diagonal module)
+      if (reflectDemoPt) {
+        inner += `<circle cx="${reflectDemoPt.orig.x}" cy="${reflectDemoPt.orig.y}" r="6" fill="#06b6d4" stroke="#fff" stroke-width="1.5"/>`;
+        if (reflectDemoPt.reflected) {
+          inner += `<line x1="${reflectDemoPt.orig.x}" y1="${reflectDemoPt.orig.y}" x2="${reflectDemoPt.reflected.x}" y2="${reflectDemoPt.reflected.y}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+          inner += `<circle cx="${reflectDemoPt.reflected.x}" cy="${reflectDemoPt.reflected.y}" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>`;
+        }
+      }
+    }
+
+    // Optional Axes & Center guides
+    if (showAxes) {
+      inner += `<line x1="${cx}" y1="-12" x2="${cx}" y2="${model.height+12}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3,4" opacity="0.55"/>`;
+      inner += `<line x1="-12" y1="${cy}" x2="${model.width+12}" y2="${cy}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3,4" opacity="0.55"/>`;
+    }
+    if (showDiag) {
+      inner += `<line x1="0" y1="0" x2="${model.width}" y2="${model.height}" stroke="#a855f7" stroke-width="1.1" stroke-dasharray="4,4" opacity="0.65"/>`;
+      inner += `<line x1="${model.width}" y1="0" x2="0" y2="${model.height}" stroke="#a855f7" stroke-width="1.1" stroke-dasharray="4,4" opacity="0.65"/>`;
+    }
+    if (showCenter) {
+      inner += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#f43f5e" stroke="#fff" stroke-width="1.5"/>`;
+      inner += `<text x="${cx+8}" y="${cy-6}" font-size="10" fill="#f43f5e" font-weight="700">O(${Math.round(cx)},${Math.round(cy)})</text>`;
+    }
+
+    return `<svg viewBox="0 0 ${vw} ${vh}" xmlns="http://www.w3.org/2000/svg" data-pad="${pad}" data-vw="${vw}" data-vh="${vh}">
+      <g transform="${tf}">${inner}</g>
+    </svg>`;
+  }
+
+  return { renderPaperSVG, ptsToStr };
+})();
+
+/* ============================================================================
+   5. EDUCATIONAL DATA: 15 EXAM SHORTCUTS, RULES GLOSSARY & 16 WORKED EXAMPLES
+   ============================================================================ */
+const SHORTCUTS_DATA = [
+  {
+    id: 1, cat: "Fold Tracking",
+    name: { en: "1. Track the Fold Direction", te: "1. మడత దిశను గుర్తించండి (Track Fold Direction)" },
+    principle: { en: "Each fold has a stationary side and a moving side.", te: "ప్రతి మడతలో స్థిరంగా ఉండే భాగం మరియు కదిలే భాగం ఉంటాయి." },
+    when: { en: "Every paper folding problem (SSC, RRB, CSAT).", te: "ప్రతి పేపర్ ఫోల్డింగ్ ప్రశ్నలో." },
+    trad: { en: "Mentally rotate the entire sheet after each fold.", te: "ప్రతి మడత తర్వాత మొత్తం కాగితాన్ని ఊహించడం." },
+    fast: { en: "Draw an arrow showing which half moves onto the stationary half; only the stationary quadrant holds the final cut.", te: "ఏ భాగం ఏ భాగంపైకి వెళ్తుందో బాణం గుర్తు వేయండి; స్థిరంగా ఉన్న భాగంలోనే తుది కత్తిరింపు ఉంటుంది." },
+    example: { en: "Left→Right then Top→Bottom places final paper in the Bottom-Right quadrant.", te: "ఎడమ→కుడి తర్వాత పైనుండి→క్రిందికి మడిస్తే కాగితం దిగువ-కుడి భాగంలో ఉంటుంది." },
+    saving: { en: "Saves 15–20 sec by immediately locating the active quadrant.", te: "యాక్టివ్ భాగాన్ని వెంటనే గుర్తించడం వల్ల 15–20 సెకన్లు ఆదా అవుతాయి." },
+    mistake: { en: "Confusing which quadrant stays stationary.", te: "ఏ భాగం స్థిరంగా ఉందో తప్పుగా అంచనా వేయడం." },
+    limit: { en: "Does not alone give hole count—must combine with cut position.", te: "ఇది ఒక్కటే రంధ్రాల సంఖ్యను ఇవ్వదు—కత్తిరింపు స్థానాన్ని కూడా చూడాలి." }
+  },
+  {
+    id: 2, cat: "Crease Mapping",
+    name: { en: "2. Mark Every Crease Line", te: "2. ప్రతి మడత రేఖను గుర్తించండి (Mark Every Crease)" },
+    principle: { en: "Every crease acts as a mirror reflection axis during unfolding.", te: "ప్రతి మడత రేఖ విప్పేటప్పుడు అద్దం ప్రతిబింబ అక్షంగా (Mirror Axis) పనిచేస్తుంది." },
+    when: { en: "2-fold and 3-fold exam diagrams.", te: "2-మడతలు మరియు 3-మడతల ప్రశ్నలలో." },
+    trad: { en: "Redraw full sheet at every intermediate stage.", te: "ప్రతి దశలో పూర్తి కాగితాన్ని మళ్ళీ గీయడం." },
+    fast: { en: "Sketch dotted crease lines on the unfolded square first; reflect cuts across creases in reverse order.", te: "ముందుగా విప్పిన కాగితంపై మడత రేఖలను గీసి, చివరి మడత నుండి రివర్స్‌లో ప్రతిబింబించండి." },
+    example: { en: "V-fold + H-fold creates a '+' cross of 2 mirror axes.", te: "నిలువు + అడ్డ మడతలు '+' ఆకారంలో 2 ప్రతిబింబ అక్షాలను ఏర్పరుస్తాయి." },
+    saving: { en: "Cuts mental load by 50%.", te: "మానసిక శ్రమను 50% తగ్గిస్తుంది." },
+    mistake: { en: "Forgetting diagonal creases when 3rd fold is diagonal.", te: "3వ వికర్ణ మడత రేఖను మర్చిపోవడం." },
+    limit: { en: "Only valid for straight creases.", te: "సరళ మడత రేఖలకు మాత్రమే వర్తిస్తుంది." }
+  },
+  {
+    id: 3, cat: "Layer Counting",
+    name: { en: "3. Track Material Layers at the Cut Point", te: "3. కత్తిరింపు వద్ద పొరలను లెక్కించండి (Track Layers)" },
+    principle: { en: "Only layers physically present under the cutter get cut.", te: "కత్తిరింపు స్థానం కింద ఉన్న కాగితపు పొరలు మాత్రమే కత్తిరించబడతాయి." },
+    when: { en: "Asymmetric folds (quarter folds, rectangular diagonal folds).", te: "అసమాన మడతలు (పావు మడత, దీర్ఘచతురస్ర వికర్ణ మడత)." },
+    trad: { en: "Blindly assume 2ⁿ layers everywhere.", te: "అన్ని చోట్లా 2ⁿ పొరలు ఉంటాయని గుడ్డిగా భావించడం." },
+    fast: { en: "Check if the cut lies in the overlapping zone (2+ layers) or single-layer overhang (1 layer).", te: "కత్తిరింపు అతివ్యాప్తి ప్రాంతంలో ఉందా లేక ఒకే పొరపై ఉందా అని తనిఖీ చేయండి." },
+    example: { en: "Quarter fold (25%) has 2 layers only in the folded strip and 1 layer elsewhere.", te: "పావు మడతలో మడిచిన భాగంలో మాత్రమే 2 పొరలు, మిగతా చోట 1 పొర ఉంటుంది." },
+    saving: { en: "Prevents the #1 trap in SSC CGL / CSAT.", te: "SSC CGL / CSAT లో అత్యంత సాధారణ తప్పును నివారిస్తుంది." },
+    mistake: { en: "Multiplying holes by 2ⁿ on non-overlapping overhangs.", te: "ఒకే పొర ఉన్న భాగంలో కూడా 2ⁿ సూత్రం వాడటం." },
+    limit: { en: "Requires checking exact overlap geometry.", te: "ఖచ్చితమైన అతివ్యాప్తి జ్యామితిని తనిఖీ చేయాలి." }
+  },
+  {
+    id: 4, cat: "Reflection",
+    name: { en: "4. Count Reflections, Not Just Copies", te: "4. ప్రతిబింబాలను లెక్కించండి (Count Reflections)" },
+    principle: { en: "Each unfolding step mirrors shapes—asymmetric shapes flip left↔right or top↔bottom.", te: "ప్రతి విప్పే దశలో ఆకృతులు అద్దం ప్రతిబింబంలా తిరగబడతాయి." },
+    when: { en: "Triangular, L-shaped, or semicircular cuts.", te: "త్రిభుజం, L-ఆకారం లేదా అర్ధవృత్తాకార కత్తిరింపులలో." },
+    trad: { en: "Copy-paste the cut without flipping orientation.", te: "ఆకృతిని తిప్పకుండా యథాతథంగా కాపీ చేయడం." },
+    fast: { en: "Pointing towards crease stays pointing towards crease on the mirror side!", te: "మడత రేఖ వైపు ఉన్న మొన, అద్దం ప్రతిబింబంలో కూడా మడత రేఖ వైపే ఉంటుంది!" },
+    example: { en: "A triangle pointing left near a vertical crease reflects into a triangle pointing right.", te: "నిలువు మడత రేఖ వద్ద ఎడమవైపు చూసే త్రిభుజం, ప్రతిబింబంలో కుడివైపు చూస్తుంది." },
+    saving: { en: "Instantly eliminates 2–3 wrong options in 5 seconds.", te: "5 సెకన్లలో 2–3 తప్పు ఆప్షన్లను తొలగిస్తుంది." },
+    mistake: { en: "Translating shapes instead of mirroring them.", te: "ప్రతిబింబం బదులు నేరుగా కాపీ చేయడం." },
+    limit: { en: "Circles look identical under reflection; check distance from crease instead.", te: "వృత్తాలు ప్రతిబింబంలో ఒకేలా ఉంటాయి; వాటి దూరాన్ని పరిశీలించండి." }
+  },
+  {
+    id: 5, cat: "Unfolding",
+    name: { en: "5. Unfold Strictly in Reverse Order (LIFO)", te: "5. వ్యతిరేక క్రమంలో విప్పండి (Unfold in Reverse Order)" },
+    principle: { en: "Last In, First Out: the last fold made MUST be opened first.", te: "చివరిగా వేసిన మడతను మొదటగా విప్పాలి (LIFO నియమం)." },
+    when: { en: "All multi-fold problems (2, 3, or 4 folds).", te: "అన్ని బహుళ-మడత సమస్యలలో." },
+    trad: { en: "Try to imagine the final unfolded sheet in one leap.", te: "ఒకేసారి పూర్తి విప్పిన కాగితాన్ని ఊహించడం." },
+    fast: { en: "Reverse Fold 3 → then Fold 2 → then Fold 1 one mirror at a time.", te: "ముందు మడత 3 → తర్వాత మడత 2 → చివరగా మడత 1 వరుసగా విప్పండి." },
+    example: { en: "Fold V → Fold H → Fold D ⇒ Unfold D first, then H, then V.", te: "నిలువు → అడ్డ → వికర్ణ మడతలు ⇒ ముందు వికర్ణ, తర్వాత అడ్డ, చివరగా నిలువు విప్పండి." },
+    saving: { en: "Eliminates confusion in 3-fold diagonal questions.", te: "3-మడతల వికర్ణ ప్రశ్నలలో గందరగోళాన్ని తొలగిస్తుంది." },
+    mistake: { en: "Unfolding in forward order (Fold 1 first).", te: "మొదటి మడతను ముందుగా విప్పడం." },
+    limit: { en: "None — universal physical law.", te: "పరిమితులు లేవు — ఇది సార్వత్రిక నియమం." }
+  },
+  {
+    id: 6, cat: "Positioning",
+    name: { en: "6. Check Hole Distance from Edges & Creases", te: "6. అంచులు & మడత రేఖల నుండి దూరం (Check Distance)" },
+    principle: { en: "Perpendicular distance from a crease is preserved on both sides.", te: "మడత రేఖ నుండి లంబ దూరం రెండు వైపులా సమానంగా ఉంటుంది." },
+    when: { en: "Options have the same hole count but shifted positions.", te: "ఆప్షన్లలో రంధ్రాల సంఖ్య సమానంగా ఉండి, స్థానాలు మారినప్పుడు." },
+    trad: { en: "Guess visually whether holes look centered.", te: "కంటి అంచనాతో రంధ్రాల స్థానాన్ని ఊహించడం." },
+    fast: { en: "Near crease = tight pair after unfolding; near outer edge = wide gap near corners.", te: "మడత రేఖకు దగ్గరగా ఉంటే జంటగా దగ్గరగా ఉంటాయి; బయటి అంచుకు దగ్గరగా ఉంటే మూలల్లో దూరంగా ఉంటాయి." },
+    example: { en: "Punch near outer corner of quarter-folded sheet → 4 holes near the 4 outer corners.", te: "పావు మడత బయటి మూలలో రంధ్రం చేస్తే → 4 బయటి మూలల్లో 4 రంధ్రాలు వస్తాయి." },
+    saving: { en: "Resolves close distractor options in 3 seconds.", te: "దగ్గరగా ఉండే తప్పు ఆప్షన్లను 3 సెకన్లలో వేరు చేస్తుంది." },
+    mistake: { en: "Placing corner-punched holes in the center.", te: "బయటి మూల రంధ్రాలను మధ్యలో ఉంచడం." },
+    limit: { en: "Always verify which corner is the folded center vs outer edge.", te: "ఏది మడిచిన కేంద్రమో, ఏది బయటి అంచో తప్పక చూడాలి." }
+  },
+  {
+    id: 7, cat: "Edge Cutting",
+    name: { en: "7. Edge Cuts Create Open Notches, Not Holes", te: "7. అంచు కత్తిరింపులు ఓపెన్ నాచ్‌లను ఏర్పరుస్తాయి (Edge Cuts)" },
+    principle: { en: "A cut touching an open paper edge stays connected to the exterior after unfolding.", te: "బయటి అంచును తాకే కత్తిరింపు విప్పిన తర్వాత కూడా బయటికి తెరిచి ఉంటుంది." },
+    when: { en: "Corner trims and boundary cuts.", te: "మూలల కత్తిరింపులు మరియు అంచు కత్తిరింపులలో." },
+    trad: { en: "Draw closed shapes inside the sheet.", te: "కాగితం లోపల మూసిన రంధ్రాలుగా గీయడం." },
+    fast: { en: "Touch open outer edge ⇒ outer notch! Touch closed folded crease ⇒ merged internal hole!", te: "తెరిచిన బయటి అంచును తాకితే ⇒ బయటి నాచ్! మూసిన మడత రేఖను తాకితే ⇒ లోపలి పెద్ద రంధ్రం!" },
+    example: { en: "Clipping the outer corner of a quarter-fold trims all 4 outer corners into an octagon.", te: "పావు మడత బయటి మూలను కత్తిరిస్తే 4 మూలలు కట్ అయి అష్టభుజి ఏర్పడుతుంది." },
+    saving: { en: "Instantly distinguishes center-cut vs corner-cut patterns.", te: "కేంద్ర కత్తిరింపు మరియు మూల కత్తిరింపు మధ్య తేడాను వెంటనే చూపుతుంది." },
+    mistake: { en: "Confusing folded-center corner with open-outer corner.", te: "మడిచిన కేంద్ర మూలను మరియు బయటి మూలను తారుమారు చేయడం." },
+    limit: { en: "Check whether the edge is a crease or a free paper edge.", te: "ఆ అంచు మడత రేఖా లేక ఉచిత అంచా అని గమనించాలి." }
+  },
+  {
+    id: 8, cat: "Crease Cutting",
+    name: { en: "8. Cuts on Creases Merge into Larger Shapes", te: "8. మడత రేఖపై కత్తిరింపులు కలిసిపోతాయి (Crease Merging)" },
+    principle: { en: "A cut straddling a crease joins with its reflection to form 1 combined shape.", te: "మడత రేఖపై చేసిన కత్తిరింపు దాని ప్రతిబింబంతో కలిసి ఒకే పెద్ద ఆకృతిగా మారుతుంది." },
+    when: { en: "Semicircle on crease, triangle on folded center corner.", te: "మడత రేఖపై అర్ధవృత్తం లేదా కేంద్ర మూలలో త్రిభుజం కత్తిరించినప్పుడు." },
+    trad: { en: "Count 2 separate semicircles instead of 1 circle.", te: "1 వృత్తానికి బదులు 2 వేర్వేరు అర్ధవృత్తాలుగా లెక్కించడం." },
+    fast: { en: "Semicircle on 1 crease → 1 Full Circle; Triangle on 2-fold center corner → 1 Central Diamond!", te: "1 మడతపై అర్ధవృత్తం → 1 పూర్తి వృత్తం; 2-మడతల కేంద్ర మూలలో త్రిభుజం → 1 మధ్య డైమండ్!" },
+    example: { en: "Quarter-fold + cut diagonal corner at folded center → 1 diamond hole in the center (NOT 4 holes!).", te: "పావు మడత + కేంద్ర మూల కత్తిరింపు → మధ్యలో 1 డైమండ్ రంధ్రం (4 కాదు!)." },
+    saving: { en: "Classic SSC/RRB question solved in 2 seconds.", te: "ప్రసిద్ధ SSC/RRB ప్రశ్నను 2 సెకన్లలో సాధించవచ్చు." },
+    mistake: { en: "Assuming 2 folds always yields 4 separate holes.", te: "2 మడతలు ఎప్పుడూ 4 వేర్వేరు రంధ్రాలను ఇస్తాయని అనుకోవడం." },
+    limit: { en: "Only merges when the cut actually touches/crosses the crease.", te: "కత్తిరింపు మడత రేఖను తాకినప్పుడే కలిసిపోతుంది." }
+  },
+  {
+    id: 9, cat: "Symmetry",
+    name: { en: "9. Check Symmetry Axes Before Counting", te: "9. లెక్కించే ముందు సమరూప అక్షాలను చూడండి (Check Symmetry)" },
+    principle: { en: "Orthogonal half-folds guarantee vertical & horizontal mirror symmetry in the final sheet.", te: "సగం నిలువు & అడ్డ మడతలు తుది కాగితంలో ఖచ్చితమైన సమరూపతను ఇస్తాయి." },
+    when: { en: "Eliminating asymmetric exam options quickly.", te: "అసమాన తప్పు ఆప్షన్లను వేగంగా తొలగించడానికి." },
+    trad: { en: "Verify every hole coordinate individually.", te: "ప్రతి రంధ్రం స్థానాన్ని విడివిడిగా తనిఖీ చేయడం." },
+    fast: { en: "If last folds are half-V and half-H, reject any option lacking both V and H symmetry.", te: "సగం నిలువు & అడ్డ మడతలు ఉంటే, సమరూపత లేని ఆప్షన్లను తక్షణమే తొలగించండి." },
+    example: { en: "Any option with 3 holes after symmetric V+H interior punching is immediately impossible.", te: "సమరూప V+H మడతల తర్వాత 3 రంధ్రాలు ఉన్న ఆప్షన్ అసాధ్యం." },
+    saving: { en: "Eliminates 50–75% of distractors instantly.", te: "50–75% తప్పు ఆప్షన్లను వెంటనే తొలగిస్తుంది." },
+    mistake: { en: "Expecting full symmetry after an off-center quarter fold.", te: "అసమాన పావు మడత తర్వాత పూర్తి సమరూపతను ఆశించడం." },
+    limit: { en: "Only applies when folds are symmetric (50% center folds).", te: "50% కేంద్ర మడతలకు మాత్రమే ఇది వర్తిస్తుంది." }
+  },
+  {
+    id: 10, cat: "Overlap Detection",
+    name: { en: "10. Detect Overlapping & Coinciding Cuts", te: "10. అతివ్యాప్తి చెందే కత్తిరింపులను గుర్తించండి (Overlap Detection)" },
+    principle: { en: "Two cuts whose reflections overlap merge into one compound opening.", te: "రెండు కత్తిరింపుల ప్రతిబింబాలు అతివ్యాప్తి చెందితే ఒకే ఉమ్మడి ఓపెనింగ్ ఏర్పడుతుంది." },
+    when: { en: "Multiple punches placed close together or near creases.", te: "దగ్గరగా చేసిన బహుళ రంధ్రాలు లేదా మడత రేఖ దగ్గర కత్తిరింపులలో." },
+    trad: { en: "Add hole counts independently (h1 + h2).", te: "రంధ్రాల సంఖ్యను విడిగా కలపడం." },
+    fast: { en: "Check if cut radius ≥ distance to crease; if yes, reflections will overlap and merge.", te: "రంధ్రం వ్యాసార్థం ≥ మడత రేఖ దూరం అయితే, ప్రతిబింబాలు కలిసిపోతాయి." },
+    example: { en: "A large circle near a crease overlaps its mirror image into a figure-8 opening.", te: "మడత రేఖకు దగ్గరగా ఉన్న పెద్ద వృత్తం దాని ప్రతిబింబంతో కలిసి '8' ఆకారాన్ని ఏర్పరుస్తుంది." },
+    saving: { en: "Prevents overcounting holes in complex questions.", te: "సంక్లిష్ట ప్రశ్నలలో రంధ్రాలను ఎక్కువగా లెక్కించకుండా కాపాడుతుంది." },
+    mistake: { en: "Ignoring cut size relative to crease distance.", te: "మడత రేఖ దూరంతో పోలిస్తే కత్తిరింపు పరిమాణాన్ని పట్టించుకోకపోవడం." },
+    limit: { en: "Requires checking visual spacing.", te: "దృశ్య దూరాన్ని సరిచూసుకోవాలి." }
+  },
+  {
+    id: 11, cat: "Orientation",
+    name: { en: "11. Diagonal Reflection Swaps Horizontal ↔ Vertical", te: "11. వికర్ణ ప్రతిబింబం అడ్డు ↔ నిలువును మారుస్తుంది (Diagonal Swap)" },
+    principle: { en: "Reflecting across a 45° diagonal turns a horizontal edge into a vertical edge.", te: "45° వికర్ణ రేఖపై ప్రతిబింబం అడ్డ రేఖను నిలువు రేఖగా మారుస్తుంది." },
+    when: { en: "Diagonal folds with rectangles, ellipses, or arrows.", te: "వికర్ణ మడతలలో దీర్ఘచతురస్రాలు లేదా దీర్ఘవృత్తాలు ఉన్నప్పుడు." },
+    trad: { en: "Keep rectangles horizontal after diagonal unfolding.", te: "వికర్ణ మడత విప్పిన తర్వాత కూడా దీర్ఘచతురస్రాన్ని అడ్డంగానే ఉంచడం." },
+    fast: { en: "Horizontal cut in triangle → reflects into a Vertical cut across the 45° diagonal!", te: "త్రిభుజంలోని అడ్డ కత్తిరింపు → 45° వికర్ణం అవతల నిలువు కత్తిరింపుగా మారుతుంది!" },
+    example: { en: "Horizontal slit in folded diagonal triangle produces an L-pair (1 horizontal + 1 vertical).", te: "వికర్ణ మడతలో అడ్డ చీలిక విప్పినప్పుడు 1 అడ్డ + 1 నిలువు చీలికలను ఇస్తుంది." },
+    saving: { en: "Master key for UPSC CSAT & SSC CGL Tier-2.", te: "UPSC CSAT & SSC CGL Tier-2 కు అత్యంత కీలకం." },
+    mistake: { en: "Assuming diagonal reflection preserves horizontal orientation.", te: "వికర్ణ ప్రతిబింబంలో దిశ మారదని అనుకోవడం." },
+    limit: { en: "Exact 90° swap applies to 45° diagonals (squares).", te: "ఖచ్చితమైన 90° మార్పు చతురస్రపు 45° వికర్ణాలకు వర్తిస్తుంది." }
+  },
+  {
+    id: 12, cat: "Backward Tracing",
+    name: { en: "12. Work Backward from Final Folded State", te: "12. చివరి స్థితి నుండి వెనుకకు విశ్లేషించండి (Work Backward)" },
+    principle: { en: "Focus on the final folded panel—it MUST appear verbatim inside the correct answer.", te: "చివరి మడిచిన భాగం సరైన సమాధానంలోని ఆ మూలలో యథాతథంగా ఉండాలి." },
+    when: { en: "Fastest 1-step elimination in timed exams.", te: "సమయం తక్కువ ఉన్న పరీక్షలలో వేగవంతమైన తొలగింపు." },
+    trad: { en: "Unfold everything before looking at options.", te: "ఆప్షన్లు చూడకముందే మొత్తం విప్పడానికి ప్రయత్నించడం." },
+    fast: { en: "Match the final folded quadrant directly against that exact quadrant in Options A, B, C, D.", te: "చివరి మడిచిన భాగాన్ని ఆప్షన్లు A, B, C, D లలోని అదే భాగంతో నేరుగా సరిపోల్చండి." },
+    example: { en: "If final cut is in Bottom-Right, check Bottom-Right of every option first!", te: "చివరి కత్తిరింపు దిగువ-కుడిలో ఉంటే, ప్రతి ఆప్షన్ యొక్క దిగువ-కుడి భాగాన్ని ముందు చూడండి!" },
+    saving: { en: "Often finds the answer in under 4 seconds.", te: "చాలాసార్లు 4 సెకన్లలోపే సమాధానం దొరుకుతుంది." },
+    mistake: { en: "Checking the wrong quadrant.", te: "తప్పు భాగాన్ని పోల్చి చూడటం." },
+    limit: { en: "If 2 options share the same quadrant, unfold 1 step to break the tie.", te: "2 ఆప్షన్లలో ఆ భాగం ఒకేలా ఉంటే, 1 మడత విప్పి తేడా చూడండి." }
+  },
+  {
+    id: 13, cat: "Multi-Cut Tracking",
+    name: { en: "13. Track Each Cut Independently with Labels", te: "13. ప్రతి కత్తిరింపును విడిగా ట్రాక్ చేయండి (Track Individual Cuts)" },
+    principle: { en: "Union of unfolded cuts equals unfolding each cut separately and combining.", te: "బహుళ కత్తిరింపులను విడివిడిగా విప్పి కలిపితే తుది నమూనా వస్తుంది." },
+    when: { en: "Complex problems with 2–3 different cut shapes (circle + triangle + notch).", te: "వృత్తం + త్రిభుజం + అంచు కత్తిరింపు కలిసి ఉన్న సమస్యలలో." },
+    trad: { en: "Unfold all 3 shapes simultaneously in your head.", te: "అన్ని ఆకృతులను ఒకేసారి మనసులో విప్పడం." },
+    fast: { en: "Trace ONLY the easiest asymmetric cut first (e.g. triangle) to eliminate wrong options.", te: "ముందుగా సులభమైన ఒక ఆకృతిని (ఉదా: త్రిభుజం) మాత్రమే ట్రాక్ చేసి తప్పు ఆప్షన్లను తొలగించండి." },
+    example: { en: "Track the corner notch first; ignore the inner circles until 1–2 options remain.", te: "ముందు మూల కత్తిరింపును సరిచూసి, మిగిలిన 1–2 ఆప్షన్లలో వృత్తాలను తనిఖీ చేయండి." },
+    saving: { en: "Saves 25+ seconds on complex Tier-2 diagrams.", te: "సంక్లిష్ట ప్రశ్నలలో 25+ సెకన్లు ఆదా చేస్తుంది." },
+    mistake: { en: "Losing track of relative positions between two cuts.", te: "రెండు కత్తిరింపుల మధ్య సాపేక్ష స్థానాన్ని మర్చిపోవడం." },
+    limit: { en: "Check for overlap if two cuts touch each other.", te: "రెండు కత్తిరింపులు ఒకదానికొకటి తాకితే అతివ్యాప్తిని గమనించండి." }
+  },
+  {
+    id: 14, cat: "Complex Tracing",
+    name: { en: "14. Trace One Fold at a Time (Stage-by-Stage)", te: "14. ఒకేసారి ఒక మడతను మాత్రమే విశ్లేషించండి (One Fold at a Time)" },
+    principle: { en: "Human working memory easily handles 1 mirror reflection at a time.", te: "ఒకేసారి ఒక అద్దం ప్రతిబింబాన్ని ఊహించడం మెదడుకు చాలా సులభం." },
+    when: { en: "3-fold and 4-fold sequences (e.g. V → H → D).", te: "3-మడతలు మరియు 4-మడతల క్రమాలలో." },
+    trad: { en: "Jump from folded triangle straight to full square.", te: "మడిచిన త్రిభుజం నుండి నేరుగా పూర్తి చతురస్రానికి దూకడం." },
+    fast: { en: "Triangle → unfold diagonal into Quarter Square → unfold H into Half → unfold V into Full.", te: "త్రిభుజం → పావు చతురస్రం → సగం కాగితం → పూర్తి కాగితం అని ఒక్కో దశగా విప్పండి." },
+    example: { en: "1 dot in 8-layer triangle → 2 dots in quarter → 4 dots in half → 8 dots in full.", te: "8-పొరల త్రిభుజంలో 1 చుక్క → పావులో 2 → సగంలో 4 → పూర్తిలో 8 చుక్కలు." },
+    saving: { en: "99% accuracy even under exam pressure.", te: "పరీక్షా ఒత్తిడిలో కూడా 99% ఖచ్చితత్వం ఇస్తుంది." },
+    mistake: { en: "Skipping intermediate stage and misplacing diagonal mirrors.", te: "మధ్య దశను వదిలివేయడం వల్ల వికర్ణ ప్రతిబింబాలు తప్పుగా రావడం." },
+    limit: { en: "Takes ~8–10 seconds, ideal for complex items.", te: "8–10 సెకన్లు పడుతుంది, సంక్లిష్ట ప్రశ్నలకు ఉత్తమం." }
+  },
+  {
+    id: 15, cat: "Exam Strategy",
+    name: { en: "15. Four-Filter Option Elimination", te: "15. నాలుగు-దశల ఆప్షన్ ఎలిమినేషన్ (Option Elimination)" },
+    principle: { en: "Eliminate impossible patterns using 4 fast invariant checks.", te: "4 వేగవంతమైన జ్యామితీయ తనిఖీలతో తప్పు ఆప్షన్లను తొలగించండి." },
+    when: { en: "Every competitive exam MCQ.", te: "ప్రతి పోటీ పరీక్షలో." },
+    trad: { en: "Construct the full answer from scratch before checking choices.", te: "ఆప్షన్లు చూడకుండానే మొత్తం చిత్రాన్ని గీయడం." },
+    fast: { en: "Filter 1: Active Quadrant Match → Filter 2: Edge vs Internal Cut → Filter 3: Symmetry → Filter 4: Orientation.", te: "ఫిల్టర్ 1: యాక్టివ్ భాగం → ఫిల్టర్ 2: అంచు vs లోపలి రంధ్రం → ఫిల్టర్ 3: సమరూపత → ఫిల్టర్ 4: దిశ." },
+    example: { en: "Check Filters 1–4 in order; usually only 1 option survives by Filter 2.", te: "ఫిల్టర్ 1–4 వరుసగా చూస్తే, సాధారణంగా ఫిల్టర్ 2 వద్దే సరైన జవాబు తేలిపోతుంది." },
+    saving: { en: "Reduces average solve time to 6–10 seconds.", te: "సగటు పరిష్కార సమయాన్ని 6–10 సెకన్లకు తగ్గిస్తుంది." },
+    mistake: { en: "Relying on hole count alone without checking orientation.", te: "దిశను చూడకుండా కేవలం రంధ్రాల సంఖ్యపైనే ఆధారపడటం." },
+    limit: { en: "Always verify final survivor against all folds.", te: "మిగిలిన చివరి ఆప్షన్‌ను అన్ని మడతలతో సరిచూసుకోండి." }
+  }
+];
+
+const WORKED_EXAMPLES = [
+  {
+    id: "ex1", cat: "One Vertical Fold", shape: "square", w: 300, h: 300,
+    title: { en: "Single Vertical Fold + Interior Circle Punch", te: "ఒక నిలువు మడత + లోపలి వృత్త రంధ్రం" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 225, cy: 150, size: 22, rotation: 0 }],
+    tradTime: "15s", fastTime: "4s",
+    shortcutRef: 4,
+    explain: {
+      en: "Folding Left→Right creates 2 overlapping layers on the right half (x: 150–300). Punching at (225, 150) pierces both layers. Unfolding reflects (225, 150) across x=150 to (75, 150), producing 2 horizontally aligned circular holes.",
+      te: "ఎడమ→కుడి మడిచినప్పుడు కుడి సగంలో 2 పొరలు ఏర్పడతాయి. (225, 150) వద్ద రంధ్రం చేస్తే రెండు పొరల గుండా వెళ్తుంది. మడత విప్పినప్పుడు x=150 అక్షం ద్వారా ప్రతిబింబించి (75, 150) వద్ద రెండో రంధ్రం ఏర్పడుతుంది (మొత్తం 2 రంధ్రాలు)."
+    }
+  },
+  {
+    id: "ex2", cat: "One Horizontal Fold", shape: "square", w: 300, h: 300,
+    title: { en: "Single Horizontal Fold + Off-Center Triangle", te: "ఒక అడ్డ మడత + త్రిభుజ కత్తిరింపు" },
+    folds: [{ kind: "h_tb", ratio: 0.5 }],
+    cuts: [{ type: "triangle", cx: 150, cy: 225, size: 24, rotation: 0 }],
+    tradTime: "18s", fastTime: "5s",
+    shortcutRef: 4,
+    explain: {
+      en: "Folding Top→Bottom stacks 2 layers in the bottom half. An upward-pointing triangle in the bottom half reflects across y=150 into a downward-pointing triangle in the top half — orientation flips vertically!",
+      te: "పైనుండి→క్రిందికి మడిచినప్పుడు క్రింది భాగంలో 2 పొరలు ఉంటాయి. క్రింది భాగంలో పైకి చూసే త్రిభుజం, విప్పినప్పుడు y=150 అక్షంపై ప్రతిబింబించి పై భాగంలో క్రిందికి చూసే త్రిభుజంగా మారుతుంది."
+    }
+  },
+  {
+    id: "ex3", cat: "Fold-Line Cutting", shape: "square", w: 300, h: 300,
+    title: { en: "Vertical Fold + Crease-Line Punch (Merged Hole!)", te: "నిలువు మడత + మడత రేఖపై రంధ్రం (కలిసిపోయే రంధ్రం!)" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 150, cy: 150, size: 28, rotation: 0 }],
+    tradTime: "20s", fastTime: "4s",
+    shortcutRef: 8,
+    explain: {
+      en: "TRAP ALERT! Punching directly ON the vertical crease (x=150) cuts a semicircle on the folded edge. When unfolded, the two semicircles merge into ONE single circular hole at the center — NOT 2 separate holes!",
+      te: "జాగ్రత్త! నిలువు మడత రేఖపై (x=150) నేరుగా కత్తిరిస్తే అర్ధవృత్తం ఏర్పడుతుంది. మడత విప్పినప్పుడు రెండు అర్ధవృత్తాలు కలిసి మధ్యలో ఒకే ఒక పూర్తి వృత్తాకార రంధ్రంగా మారుతాయి — 2 రంధ్రాలు కావు!"
+    }
+  },
+  {
+    id: "ex4", cat: "H & V Combination", shape: "square", w: 300, h: 300,
+    title: { en: "Quarter Fold (V + H) + Interior Punch → 4 Holes", te: "పావు మడత (V + H) + లోపలి రంధ్రం → 4 రంధ్రాలు" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }, { kind: "h_tb", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 225, cy: 225, size: 20, rotation: 0 }],
+    tradTime: "22s", fastTime: "6s",
+    shortcutRef: 5,
+    explain: {
+      en: "V-fold + H-fold stacks 4 layers in the bottom-right quadrant. Unfold H first (creates top-right copy), then unfold V (reflects both to left side) → 4 symmetrically placed circular holes.",
+      te: "నిలువు + అడ్డ మడతలు దిగువ-కుడి భాగంలో 4 పొరలను ఏర్పరుస్తాయి. ముందు అడ్డ మడత విప్పి, తర్వాత నిలువు మడత విప్పితే 4 సమరూప వృత్త రంధ్రాలు ఏర్పడతాయి."
+    }
+  },
+  {
+    id: "ex5", cat: "Center Cutting", shape: "square", w: 300, h: 300,
+    title: { en: "Quarter Fold + Folded-Center Corner Cut → 1 Diamond", te: "పావు మడత + కేంద్ర మూల కత్తిరింపు → 1 మధ్య డైమండ్" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }, { kind: "h_tb", ratio: 0.5 }],
+    cuts: [{ type: "diamond", cx: 150, cy: 150, size: 40, rotation: 0 }],
+    tradTime: "25s", fastTime: "3s",
+    shortcutRef: 8,
+    explain: {
+      en: "The point (150, 150) is the folded center of all 4 layers. Cutting across this corner removes a triangle from each of the 4 quadrants that meet at the center, forming ONE large central diamond hole!",
+      te: "(150, 150) అనేది 4 పొరల కేంద్ర బిందువు. ఈ మూలను కత్తిరిస్తే 4 భాగాలు కలిసి కాగితం మధ్యలో ఒకే ఒక పెద్ద డైమండ్ రంధ్రం ఏర్పడుతుంది!"
+    }
+  },
+  {
+    id: "ex6", cat: "Edge Cutting", shape: "square", w: 300, h: 300,
+    title: { en: "Quarter Fold + Outer Corner Cut → 4 Corner Notches", te: "పావు మడత + బయటి మూల కత్తిరింపు → 4 మూల నాచ్‌లు" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }, { kind: "h_tb", ratio: 0.5 }],
+    cuts: [{ type: "diamond", cx: 300, cy: 300, size: 42, rotation: 0 }],
+    tradTime: "20s", fastTime: "4s",
+    shortcutRef: 7,
+    explain: {
+      en: "Unlike the folded center, (300, 300) is the OPEN outer corner of the sheet. Cutting it removes all 4 outer corners when unfolded, creating 4 open edge cut-outs (0 internal holes) and an octagonal paper shape.",
+      te: "(300, 300) అనేది బయటి అంచు మూల. దీనిని కత్తిరిస్తే విప్పినప్పుడు 4 బయటి మూలలు కట్ అయి 4 అంచు కత్తిరింపులు (0 అంతర్గత రంధ్రాలు) మరియు అష్టభుజి కాగితం ఏర్పడుతుంది."
+    }
+  },
+  {
+    id: "ex7", cat: "Diagonal Folding", shape: "square", w: 300, h: 300,
+    title: { en: "Square Diagonal Fold + Horizontal Slit (90° Swap)", te: "చతురస్ర వికర్ణ మడత + అడ్డ చీలిక (90° దిశ మార్పు)" },
+    folds: [{ kind: "d_tlbr", ratio: 0.5 }],
+    cuts: [{ type: "rect", cx: 215, cy: 230, size: 22, rotation: 0 }],
+    tradTime: "28s", fastTime: "7s",
+    shortcutRef: 11,
+    explain: {
+      en: "Folding along the 45° diagonal reflects a horizontal rectangle in the lower-right triangle into a VERTICAL rectangle in the upper-left triangle!",
+      te: "45° వికర్ణ మడతలో దిగువ-కుడి భాగంలోని అడ్డ దీర్ఘచతురస్రం, విప్పినప్పుడు ఎగువ-ఎడమ భాగంలో నిలువు దీర్ఘచతురస్రంగా మారుతుంది!"
+    }
+  },
+  {
+    id: "ex8", cat: "Multiple Diagonal Folds", shape: "square", w: 300, h: 300,
+    title: { en: "Double Diagonal Fold (4 Triangular Layers) + Punch", te: "రెండు వికర్ణ మడతలు (4 త్రిభుజ పొరలు) + రంధ్రం" },
+    folds: [{ kind: "d_tlbr", ratio: 0.5 }, { kind: "d_trbl", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 150, cy: 245, size: 18, rotation: 0 }],
+    tradTime: "30s", fastTime: "8s",
+    shortcutRef: 14,
+    explain: {
+      en: "Two perpendicular diagonals fold the square into a 4-layer bottom triangle. Punching near the bottom edge unfolds into 4 holes centered along each of the 4 outer sides (top, bottom, left, right).",
+      te: "రెండు లంబ వికర్ణ మడతలు చతురస్రాన్ని 4 పొరల త్రిభుజంగా మారుస్తాయి. దిగువ అంచు దగ్గర రంధ్రం చేస్తే 4 అంచుల మధ్యలో 4 రంధ్రాలు ఏర్పడతాయి."
+    }
+  },
+  {
+    id: "ex9", cat: "Two Horizontal Folds", shape: "square", w: 300, h: 300,
+    title: { en: "Double Horizontal Fold (4 Strips) + Single Punch", te: "రెండు అడ్డ మడతలు (4 పొరలు) + ఒక రంధ్రం" },
+    folds: [{ kind: "h_tb", ratio: 0.5 }, { kind: "h_tb", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 150, cy: 262, size: 16, rotation: 0 }],
+    tradTime: "24s", fastTime: "6s",
+    shortcutRef: 5,
+    explain: {
+      en: "Two consecutive Top→Bottom folds create 4 horizontal strips stacked at the bottom (height = 75). Unfolding reverses each horizontal fold to reveal a vertical column of 4 holes.",
+      te: "వరుసగా రెండు అడ్డ మడతలు వేస్తే క్రింద 4 పొరలు ఏర్పడతాయి. విప్పినప్పుడు నిలువు వరుసలో 4 రంధ్రాలు కనిపిస్తాయి."
+    }
+  },
+  {
+    id: "ex10", cat: "Two Vertical Folds", shape: "square", w: 300, h: 300,
+    title: { en: "Double Vertical Fold + Interior Circle Punch → 4 Holes", te: "రెండు నిలువు మడతలు + లోపలి వృత్త రంధ్రం → 4 రంధ్రాలు" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }, { kind: "v_lr", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 262, cy: 150, size: 18, rotation: 0 }],
+    tradTime: "24s", fastTime: "6s",
+    shortcutRef: 6,
+    explain: {
+      en: "Two Left→Right vertical folds stack 4 vertical strips on the right. Punching the center of the final strip unfolds into a horizontal row of 4 equally spaced holes.",
+      te: "వరుసగా రెండు ఎడమ→కుడి నిలువు మడతల తర్వాత మధ్యలో రంధ్రం చేస్తే, విప్పినప్పుడు అడ్డ వరుసలో సమాన దూరంలో 4 రంధ్రాలు ఏర్పడతాయి."
+    }
+  },
+  {
+    id: "ex11", cat: "Complex 3-Fold", shape: "square", w: 300, h: 300,
+    title: { en: "3-Fold Classic (V → H → Diagonal) + Punch → 8 Holes", te: "3-మడతల క్లాసిక్ (V → H → వికర్ణ) + రంధ్రం → 8 రంధ్రాలు" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }, { kind: "h_tb", ratio: 0.5 }, { kind: "d_tlbr", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 248, cy: 268, size: 12, rotation: 0 }],
+    tradTime: "42s", fastTime: "10s",
+    shortcutRef: 14,
+    explain: {
+      en: "V-fold (2 layers) → H-fold (4 layers) → Diagonal fold (8 layers). Unfold Diagonal first (2 holes in bottom-right quadrant), then H-fold (4 holes on right), then V-fold (8 holes total in octagonal ring)!",
+      te: "నిలువు (2 పొరలు) → అడ్డ (4 పొరలు) → వికర్ణ (8 పొరలు). ముందు వికర్ణం విప్పితే 2, తర్వాత అడ్డ విప్పితే 4, చివరగా నిలువు విప్పితే అష్టభుజి వలయంలో మొత్తం 8 రంధ్రాలు ఏర్పడతాయి!"
+    }
+  },
+  {
+    id: "ex12", cat: "Multiple Cuts", shape: "square", w: 300, h: 300,
+    title: { en: "Quarter Fold + Mixed Center & Corner Cuts (Snowflake)", te: "పావు మడత + కేంద్ర & అంచు కత్తిరింపులు (స్నోఫ్లేక్)" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }, { kind: "h_tb", ratio: 0.5 }],
+    cuts: [
+      { type: "diamond", cx: 150, cy: 150, size: 32, rotation: 0 },
+      { type: "circle", cx: 235, cy: 235, size: 16, rotation: 0 },
+      { type: "triangle", cx: 300, cy: 225, size: 22, rotation: 270 }
+    ],
+    tradTime: "45s", fastTime: "12s",
+    shortcutRef: 13,
+    explain: {
+      en: "Combines 3 cut types: (1) Center corner cut merges into 1 central diamond hole, (2) Interior punch creates 4 circular holes, (3) Outer edge triangle creates 4 open edge notches → 5 internal holes + 4 edge notches!",
+      te: "3 రకాల కత్తిరింపులు: (1) కేంద్ర మూల 1 డైమండ్ రంధ్రం, (2) లోపలి పంచ్ 4 వృత్త రంధ్రాలు, (3) బయటి అంచు 4 ఓపెన్ నాచ్‌లు → మొత్తం 5 అంతర్గత రంధ్రాలు + 4 అంచు కత్తిరింపులు!"
+    }
+  },
+  {
+    id: "ex13", cat: "Asymmetric Fold", shape: "rect", w: 360, h: 240,
+    title: { en: "Rectangle Diagonal Fold — Unequal Overhang Proof (3 Holes)", te: "దీర్ఘచతురస్ర వికర్ణ మడత — అసమాన పొరల నిరూపణ (3 రంధ్రాలు)" },
+    folds: [{ kind: "d_tlbr", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 200, cy: 180, size: 14, rotation: 0 }, { type: "circle", cx: 330, cy: 205, size: 14, rotation: 0 }],
+    tradTime: "35s", fastTime: "10s",
+    shortcutRef: 3,
+    explain: {
+      en: "On a 360×240 rectangle, folding along the diagonal does NOT align corners! Punch 1 at (200,180) hits the 2-layer overlap (producing 2 holes), while Punch 2 at (330,205) hits the single-layer overhang (producing only 1 hole) → 3 holes total, NOT 4!",
+      te: "360×240 దీర్ఘచతురస్రాన్ని వికర్ణంగా మడిస్తే మూలలు కలవవు! (200,180) వద్ద రంధ్రం 2 పొరల అతివ్యాప్తిలో 2 రంధ్రాలను ఇస్తుంది, కానీ (330,205) వద్ద రంధ్రం 1 పొర ఉన్న అదనపు భాగంలో 1 రంధ్రాన్ని మాత్రమే ఇస్తుంది → మొత్తం 3 రంధ్రాలు (4 కాదు)!"
+    }
+  },
+  {
+    id: "ex14", cat: "Quarter Strip Fold", shape: "square", w: 300, h: 300,
+    title: { en: "Off-Center 25% Vertical Fold + Two Punches", te: "అసమాన 25% నిలువు మడత + రెండు రంధ్రాలు" },
+    folds: [{ kind: "v_lr", ratio: 0.25 }],
+    cuts: [{ type: "circle", cx: 112, cy: 150, size: 16, rotation: 0 }, { type: "circle", cx: 240, cy: 150, size: 16, rotation: 0 }],
+    tradTime: "26s", fastTime: "7s",
+    shortcutRef: 3,
+    explain: {
+      en: "Folding only the left 25% over creates 2 layers only in x=[75, 150]. Punch 1 at x=112 pierces 2 layers (2 holes); Punch 2 at x=240 pierces only 1 layer (1 hole). Total = 3 holes, NOT 4!",
+      te: "ఎడమ 25% మాత్రమే మడిస్తే x=[75, 150] లో మాత్రమే 2 పొరలు ఉంటాయి. x=112 వద్ద 2 రంధ్రాలు, x=240 వద్ద 1 రంధ్రం వస్తాయి. మొత్తం 3 రంధ్రాలు మాత్రమే (4 కాదు)!"
+    }
+  },
+  {
+    id: "ex15", cat: "Symmetrical Cutting", shape: "square", w: 300, h: 300,
+    title: { en: "Crease-Straddling Side Notches → 2 Internal + 0 Edge", te: "మడత రేఖలపై కత్తిరింపులు → 2 అంతర్గత రంధ్రాలు" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }, { kind: "h_tb", ratio: 0.5 }],
+    cuts: [{ type: "circle", cx: 225, cy: 150, size: 22, rotation: 0 }],
+    tradTime: "24s", fastTime: "5s",
+    shortcutRef: 8,
+    explain: {
+      en: "Punching on the horizontal crease (y=150) at x=225 merges vertically into 1 full circle on the right, which then reflects across the vertical crease to form 2 full internal holes (NOT 4!).",
+      te: "అడ్డ మడత రేఖ (y=150) పై x=225 వద్ద రంధ్రం చేస్తే నిలువుగా కలిసి 1 వృత్తం అవుతుంది, తర్వాత ఎడమవైపు ప్రతిబింబించి మొత్తం 2 రంధ్రాలు ఏర్పడతాయి (4 కాదు!)."
+    }
+  },
+  {
+    id: "ex16", cat: "3-Fold Pattern", shape: "square", w: 300, h: 300,
+    title: { en: "3-Fold (V → H → D) + Diagonal Crease & Outer Punch → 12 Holes", te: "3-మడతలు (V → H → వికర్ణ) + వికర్ణ మడత & బయటి రంధ్రం → 12 రంధ్రాలు" },
+    folds: [{ kind: "v_lr", ratio: 0.5 }, { kind: "h_tb", ratio: 0.5 }, { kind: "d_tlbr", ratio: 0.5 }],
+    cuts: [
+      { type: "triangle", cx: 225, cy: 225, size: 26, rotation: 45 },
+      { type: "circle", cx: 268, cy: 280, size: 11, rotation: 0 }
+    ],
+    tradTime: "50s", fastTime: "14s",
+    shortcutRef: 14,
+    explain: {
+      en: "Cutting along the inner diagonal crease creates 4 merged diamond/butterfly openings inside each quadrant, plus 8 outer ring circular holes!",
+      te: "లోపలి వికర్ణ మడత రేఖపై కత్తిరింపు 4 సమరూప ఓపెనింగ్స్‌ను, బయటి రంధ్రం 8 వృత్తాకార రంధ్రాలను ఏర్పరుస్తుంది!"
+    }
+  }
+];
+
+const GLOSSARY_TERMS = [
+  ["Paper Folding", "కాగితాన్ని మడవడం", "Bending a sheet along a straight crease line without stretching material."],
+  ["Paper Cutting", "కాగితాన్ని కత్తిరించడం", "Removing material from one or more stacked folded layers."],
+  ["Fold / Crease / Fold Line", "మడత / మడత రేఖ", "The straight reflection axis dividing stationary and moving parts."],
+  ["Unfolding", "మడత విప్పడం", "Opening folds strictly in reverse order (LIFO) to reconstruct the full sheet."],
+  ["Hole Punching", "రంధ్రం చేయడం", "Piercing a closed shape through all layers at a specific coordinate."],
+  ["Symmetry", "సమరూపత", "Balanced correspondence of holes/cuts across reflection axes."],
+  ["Reflection / Mirror Image", "ప్రతిబింబం / అద్దం ప్రతిబింబం", "Flipping a shape across a crease line preserving perpendicular distance."],
+  ["Horizontal Fold", "అడ్డ మడత", "Folding along a horizontal axis (Top→Bottom or Bottom→Top)."],
+  ["Vertical Fold", "నిలువు మడత", "Folding along a vertical axis (Left→Right or Right→Left)."],
+  ["Diagonal Fold", "వికర్ణ మడత", "Folding along an oblique diagonal line (45° for squares)."],
+  ["Multiple Folding", "బహుళ మడతలు", "Ordered sequence of 2, 3, or more folds stacking multiple layers."],
+  ["Folded / Unfolded Paper", "మడిచిన / విప్పిన కాగితం", "Paper before vs after reversing all fold transformations."],
+  ["Edge Cut-out (Notch)", "అంచు కత్తిరింపు", "An opening touching the outer paper boundary, open to the exterior."],
+  ["Symmetrical Cutting", "సమమితీయ కత్తిరింపు", "Cutting folded layers so unfolding yields symmetric multi-axis patterns."],
+  ["Rotation", "భ్రమణం", "Turning the paper sheet around its center without flipping front/back."]
+];
+
+/* ============================================================================
+   6. STORAGE & LEARNING ANALYTICS STATE
+   ============================================================================ */
+const STORAGE_KEY = 'aptitude_u39_paper_sim_v1';
+
+const AppState = {
+  lang: 'en',
+  activeModule: 'dashboard',
+  settings: {
+    animSpeed: 650,
+    paperColor: '#f8fafc',
+    showAxes: true,
+    showCreases: true
+  },
+  // Active interactive model shared/configured per module
+  model: new PaperModel('square', 300, 300),
+  viewOpts: {
+    zoom: 1, panX: 0, panY: 0, rotation: 0,
+    showDiag: false, showCenter: false, flatMode: false, showBack: false,
+    symHighlight: false,
+    cutTool: 'circle', cutSize: 18, cutRotation: 0,
+    customRatio: 0.5,
+    isFreehand: false, freehandPts: [],
+    hoverInfo: null, reflectDemoPt: null,
+    activeExampleIdx: 0, activeExampleStep: 0,
+    patternQuizIdx: 0, patternSelected: null,
+    speedRunning: false, speedStart: 0, speedElapsed: 0, speedRevealed: false, speedExampleIdx: 0
+  },
+  progress: {
+    visitedModules: ['dashboard'],
+    foldsPerformed: 0,
+    cutsPerformed: 0,
+    unfoldsPerformed: 0,
+    examplesCompleted: [],
+    patternSolved: [],
+    speedTimes: [],
+    notebook: [],
+    savedConstructions: []
+  },
+  animTimer: null,
+  speedTimer: null,
+  testResults: null
+};
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.lang === 'en' || parsed.lang === 'te') AppState.lang = parsed.lang;
+      if (parsed.settings) Object.assign(AppState.settings, parsed.settings);
+      if (parsed.progress) Object.assign(AppState.progress, parsed.progress);
+    }
+  } catch (e) {}
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      lang: AppState.lang,
+      settings: AppState.settings,
+      progress: AppState.progress
+    }));
+  } catch (e) {}
+}
+
+function markModuleVisited(modId) {
+  if (!AppState.progress.visitedModules.includes(modId)) {
+    AppState.progress.visitedModules.push(modId);
+    saveProgress();
+  }
+}
+
+/* ============================================================================
+   7. AUTOMATED MATHEMATICAL & GEOMETRIC SELF-TEST SUITE
+   ============================================================================ */
+const SelfTests = (function() {
+  function runAll() {
+    const results = [];
+    function check(name, cond, detail) {
+      results.push({ name, pass: !!cond, detail: detail || '' });
+    }
+
+    // T1: Vertical fold 2 layers & exact reflection
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('v_lr', 0.5);
+      const layers = m.getMaxFoldLayers();
+      const hits = m.inspectPoint(225, 150);
+      const xs = hits.map(h => h.origX).sort((a,b) => a - b);
+      check('Vertical Fold Reflection', layers.length === 2 && xs[0] === 75 && xs[1] === 225, `layers=${layers.length}, origX=[${xs}]`);
+    }
+    // T2: Horizontal fold 2 layers & exact reflection
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('h_tb', 0.5);
+      const hits = m.inspectPoint(150, 225);
+      const ys = hits.map(h => h.origY).sort((a,b) => a - b);
+      check('Horizontal Fold Reflection', hits.length === 2 && ys[0] === 75 && ys[1] === 225, `origY=[${ys}]`);
+    }
+    // T3: Square diagonal fold vs Rectangle diagonal overhang
+    {
+      const sq = new PaperModel('square', 300, 300);
+      sq.addSemanticFold('d_tlbr', 0.5);
+      const rc = new PaperModel('rect', 360, 240);
+      rc.addSemanticFold('d_tlbr', 0.5);
+      const sqHits = sq.inspectPoint(240, 240).length;
+      const rcOverlap = rc.inspectPoint(240, 180).length;
+      const rcOverhang = rc.inspectPoint(345, 45).length; // single layer overhang!
+      check('Diagonal Square vs Rect Overhang', sqHits === 2 && rcOverlap === 2 && rcOverhang === 1, `sq=${sqHits}, rcOverlap=${rcOverlap}, rcOverhang=${rcOverhang}`);
+    }
+    // T4: Quarter fold + interior punch => 4 internal holes, 0 edge cuts
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('v_lr', 0.5);
+      m.addSemanticFold('h_tb', 0.5);
+      m.addCut('circle', 225, 225, 18, 0);
+      check('Quarter Fold Interior Punch (4 Holes)', m.analysis.internalHoles === 4 && m.analysis.edgeCuts === 0, `holes=${m.analysis.internalHoles}, edge=${m.analysis.edgeCuts}`);
+    }
+    // T5: Crease-line punch merges into 1 hole (NOT 2)
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('v_lr', 0.5);
+      m.addCut('circle', 150, 150, 24, 0);
+      check('Crease-Line Merge (1 Hole, NOT 2)', m.analysis.internalHoles === 1 && m.analysis.edgeCuts === 0, `holes=${m.analysis.internalHoles}`);
+    }
+    // T6: Folded-center corner cut on Quarter Fold => 1 central diamond hole (NOT 4)
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('v_lr', 0.5);
+      m.addSemanticFold('h_tb', 0.5);
+      m.addCut('diamond', 150, 150, 35, 0);
+      check('Folded Center Corner Merge (1 Diamond)', m.analysis.internalHoles === 1 && m.analysis.edgeCuts === 0, `holes=${m.analysis.internalHoles}`);
+    }
+    // T7: Outer corner cut on Quarter Fold => 4 edge cut-outs, 0 internal holes
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('v_lr', 0.5);
+      m.addSemanticFold('h_tb', 0.5);
+      m.addCut('diamond', 300, 300, 35, 0);
+      check('Outer Corner Edge Cuts (4 Notches, 0 Holes)', m.analysis.internalHoles === 0 && m.analysis.edgeCuts === 4, `holes=${m.analysis.internalHoles}, edge=${m.analysis.edgeCuts}`);
+    }
+    // T8: 3-Fold (V+H+D) interior punch => 8 internal holes
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('v_lr', 0.5);
+      m.addSemanticFold('h_tb', 0.5);
+      m.addSemanticFold('d_tlbr', 0.5);
+      m.addCut('circle', 248, 268, 11, 0);
+      check('3-Fold V+H+D (8 Holes)', m.analysis.internalHoles === 8 && m.getMaxFoldLayers().length === 8, `layers=${m.getMaxFoldLayers().length}, holes=${m.analysis.internalHoles}`);
+    }
+    // T9: Off-center 25% fold => asymmetric hole count (3 holes, NOT 4)
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('v_lr', 0.25);
+      m.addCut('circle', 112, 150, 14, 0);
+      m.addCut('circle', 240, 150, 14, 0);
+      check('Asymmetric 25% Fold (3 Holes, NOT 4)', m.analysis.internalHoles === 3, `holes=${m.analysis.internalHoles}`);
+    }
+    // T10: Bilingual EN & TE coverage
+    {
+      const enKeys = Object.keys(I18N.en.modules).length;
+      const teKeys = Object.keys(I18N.te.modules).length;
+      check('Bilingual EN/TE Module Parity', enKeys === teKeys && enKeys === 20, `en=${enKeys}, te=${teKeys}`);
+    }
+    // T11: Unfolded reflected creases (2x V-fold yields 3 creases: x=150, x=225, x=75)
+    {
+      const m = new PaperModel('square', 300, 300);
+      m.addSemanticFold('v_lr', 0.5);
+      m.addSemanticFold('v_lr', 0.5);
+      const creases = m.getUnfoldedCreases();
+      const xs = [...new Set(creases.map(c => Math.round(c.p1.x)))].sort((a,b) => a - b);
+      check('Reflected Unfolded Creases (75,150,225)', xs.length === 3 && xs[0] === 75 && xs[1] === 150 && xs[2] === 225, `x=[${xs}]`);
+    }
+    // T12: All 16 Worked Examples execute with valid folds & non-empty cuts
+    {
+      let allOk = true;
+      for (const ex of WORKED_EXAMPLES) {
+        const pm = new PaperModel(ex.shape, ex.w, ex.h);
+        for (const f of ex.folds) if (!pm.addSemanticFold(f.kind, f.ratio).ok) allOk = false;
+        for (const c of ex.cuts) if (!pm.addCut(c.type, c.cx, c.cy, c.size, c.rotation).ok) allOk = false;
+        if (pm.analysis.totalOpenings < 1) allOk = false;
+      }
+      check('All 16 Worked Examples Valid', allOk, `${WORKED_EXAMPLES.length} examples verified`);
+    }
+
+    AppState.testResults = results;
+    const passed = results.filter(r => r.pass).length;
+    const badge = document.getElementById('testBadgeText');
+    if (badge) badge.textContent = `${passed}/${results.length}`;
+    return results;
+  }
+  return { runAll };
+})();
+
+/* ============================================================================
+   8. UI HELPERS: TOAST, MODAL, PNG EXPORT, ANIMATION
+   ============================================================================ */
+let toastTimeout = null;
+function showToast(msg) {
+  const el = document.getElementById('toastBox');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function openModal(html) {
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function stopAnim() {
+  if (AppState.animTimer) { clearInterval(AppState.animTimer); AppState.animTimer = null; }
+}
+
+function playFoldUnfoldAnim(direction = 'unfold') {
+  stopAnim();
+  const m = AppState.model;
+  if (m.folds.length === 0) {
+    showToast(AppState.lang === 'te' ? 'ముందుగా కనీసం ఒక మడత వేయండి!' : 'Add at least one fold first!');
+    return;
+  }
+  if (direction === 'unfold') {
+    m.unfoldViewStep = m.folds.length;
+    renderCurrentView();
+    AppState.animTimer = setInterval(() => {
+      if (m.unfoldViewStep > 0) {
+        m.unfoldViewStep--;
+        AppState.progress.unfoldsPerformed++;
+        renderCurrentView();
+      } else {
+        stopAnim();
+        saveProgress();
+        showToast(AppState.lang === 'te' ? 'మడతలన్నీ విప్పబడ్డాయి!' : 'Fully unfolded in reverse order!');
+      }
+    }, AppState.settings.animSpeed);
+  } else {
+    m.unfoldViewStep = 0;
+    renderCurrentView();
+    AppState.animTimer = setInterval(() => {
+      if (m.unfoldViewStep < m.folds.length) {
+        m.unfoldViewStep++;
+        renderCurrentView();
+      } else {
+        stopAnim();
+      }
+    }, AppState.settings.animSpeed);
+  }
+}
+
+function exportUnfoldedPNG() {
+  try {
+    const svgStr = SVGRenderer.renderPaperSVG(AppState.model, { mode: 'unfolded', uid: 'exp' });
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 760; canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0d1629';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.download = `paper_unfolded_${Date.now()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast(AppState.lang === 'te' ? 'PNG చిత్రం ఎగుమతి చేయబడింది!' : 'Unfolded diagram exported as PNG!');
+    };
+    img.src = url;
+  } catch (e) {
+    showToast('PNG export unavailable in this browser context.');
+  }
+}
+
+function bookmarkCurrentToNotebook(customTitle) {
+  const m = AppState.model;
+  const entry = {
+    id: 'NB_' + Date.now(),
+    date: new Date().toLocaleDateString(),
+    module: AppState.activeModule,
+    title: customTitle || `${t('modules.' + AppState.activeModule)} (${m.folds.length}F, ${m.cuts.length}C)`,
+    note: '',
+    mastered: false,
+    snapshot: m.cloneState(),
+    holes: m.analysis.internalHoles,
+    edgeCuts: m.analysis.edgeCuts
+  };
+  AppState.progress.notebook.unshift(entry);
+  saveProgress();
+  showToast(AppState.lang === 'te' ? 'రివిజన్ నోట్‌బుక్‌లో సేవ్ చేయబడింది!' : 'Saved to Mistake & Revision Notebook!');
+}
+
+/* ============================================================================
+   9. SIDEBAR & NAVIGATION RENDERING
+   ============================================================================ */
+const NAV_STRUCTURE = [
+  { group: 'navCore', items: ['dashboard', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'] },
+  { group: 'navLabs', items: ['m7', 'm8', 'm9', 'm10', 'm11', 'm12', 'editor'] },
+  { group: 'navExam', items: ['shortcuts', 'rules', 'examples', 'speed', 'analytics', 'notebook'] }
+];
+
+function renderSidebarLeft() {
+  const sb = document.getElementById('sidebarLeft');
+  let html = '';
+  for (const grp of NAV_STRUCTURE) {
+    html += `<div class="nav-group-title">${t(grp.group)}</div>`;
+    for (const id of grp.items) {
+      const active = AppState.activeModule === id ? 'active' : '';
+      const visited = AppState.progress.visitedModules.includes(id) && id !== 'dashboard';
+      const label = t('modules.' + id);
+      const shortNum = id === 'dashboard' ? '★' : label.split('.')[0];
+      const cleanLabel = id === 'dashboard' ? label : label.replace(/^\d+\.\s*/, '');
+      html += `<button class="nav-item ${active}" data-nav="${id}">
+        <span class="nav-num">${shortNum}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cleanLabel}</span>
+        ${visited ? '<span class="nav-badge">✓</span>' : ''}
+      </button>`;
+    }
+  }
+  sb.innerHTML = html;
+  sb.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchModule(btn.dataset.nav);
+      sb.classList.remove('mobile-open');
+    });
+  });
+}
+
+function renderSidebarRight() {
+  const sr = document.getElementById('sidebarRight');
+  const shell = document.getElementById('appShell');
+  const simModules = ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m12','editor','examples'];
+  if (!simModules.includes(AppState.activeModule)) {
+    sr.style.display = 'none';
+    shell.classList.add('no-right');
+    return;
+  }
+  sr.style.display = 'flex';
+  shell.classList.remove('no-right');
+
+  const m = AppState.model;
+  const curLayers = m.getCurrentLayers();
+  const b = GeomEngine.layersBounds(curLayers);
+  const naive = m.cuts.length > 0 ? m.cuts.length * Math.pow(2, m.folds.length) : 0;
+  const axes = m.getDetectedAxes();
+  const hover = AppState.viewOpts.hoverInfo;
+
+  let histHtml = '';
+  if (m.folds.length === 0 && m.cuts.length === 0) {
+    histHtml = `<div style="font-size:11.5px;color:var(--text-dim)">${t('noFoldsYet')}</div>`;
+  } else {
+    m.folds.forEach((f, idx) => {
+      const act = (idx + 1) === m.unfoldViewStep ? 'active-step' : '';
+      histHtml += `<div class="history-item ${act}">
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis"><strong>F${idx+1}:</strong> ${AppState.lang === 'te' ? f.labelTe : f.labelEn}</span>
+        <span style="display:inline-flex;gap:3px;flex-shrink:0">
+          ${idx > 0 ? `<button class="btn btn-sm" style="padding:1px 5px" data-foldmove="${idx},-1" title="Move Up">↑</button>` : ''}
+          ${idx < m.folds.length - 1 ? `<button class="btn btn-sm" style="padding:1px 5px" data-foldmove="${idx},1" title="Move Down">↓</button>` : ''}
+          <button class="btn btn-sm btn-rose" style="padding:1px 5px" data-folddel="${idx}" title="Remove Fold">×</button>
+        </span>
+      </div>`;
+    });
+    m.cuts.forEach((c, idx) => {
+      histHtml += `<div class="history-item" style="border-left:3px solid ${c.color}">
+        <span><strong>C${idx+1}:</strong> ${c.type.toUpperCase()} (${c.cx},${c.cy})</span>
+        <span class="pill cyan">${c.affectedLayers || 0}L</span>
+      </div>`;
+    });
+  }
+
+  // Pick 2 relevant shortcuts based on current state
+  const relIds = [];
+  if (m.analysis.edgeCuts > 0) relIds.push(7);
+  if (m.analysis.mergedCount > 0) relIds.push(8);
+  if (axes.includes('diagonal')) relIds.push(11);
+  if (m.folds.length >= 2) relIds.push(5);
+  if (relIds.length < 2) relIds.push(1, 4);
+  const relShortcuts = [...new Set(relIds)].slice(0, 2).map(id => SHORTCUTS_DATA.find(s => s.id === id)).filter(Boolean);
+
+  sr.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-mini">
+        <div class="stat-label">${t('folds')}</div>
+        <div class="stat-val cyan">${m.folds.length}</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-label">${t('layers')}</div>
+        <div class="stat-val">${curLayers.length}</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-label">${t('internalHoles')}</div>
+        <div class="stat-val emerald">${m.analysis.internalHoles}</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-label">${t('edgeCuts')}</div>
+        <div class="stat-val amber">${m.analysis.edgeCuts}</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:10px">
+      <div style="font-size:11.5px;color:var(--text-muted);display:flex;justify-content:space-between;margin-bottom:4px">
+        <span>${t('dimensions')}:</span>
+        <strong style="color:#fff">${Math.round(b.width)} × ${Math.round(b.height)}</strong>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);display:flex;justify-content:space-between;margin-bottom:4px">
+        <span>${t('totalOpenings')}:</span>
+        <strong style="color:var(--cyan)">${m.analysis.totalOpenings}</strong>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);display:flex;justify-content:space-between">
+        <span>${t('naiveFormula')}:</span>
+        <strong style="color:${naive !== m.analysis.totalOpenings && naive > 0 ? 'var(--rose)' : 'var(--text-muted)'}">${naive}${naive !== m.analysis.totalOpenings && naive > 0 ? ' (Merged!)' : ''}</strong>
+      </div>
+    </div>
+
+    ${hover ? `<div class="layer-badge-box">
+      <div style="color:var(--cyan);font-weight:700;margin-bottom:3px">Point (${hover.x}, ${hover.y}) → ${hover.hits.length} ${t('layers')}</div>
+      ${hover.hits.map(h => `<div style="font-size:11px;color:var(--text-muted)">L${h.zIndex} (${h.flipped ? 'Back' : 'Front'}) ← Orig(${h.origX}, ${h.origY})</div>`).join('')}
+    </div>` : `<div style="font-size:11px;color:var(--text-dim);padding:0 2px">💡 ${t('hoverInspect')}</div>`}
+
+    <div class="card" style="padding:10px">
+      <div class="card-title" style="font-size:12.5px;margin-bottom:7px">📜 ${t('foldHistory')}</div>
+      <div class="history-list">${histHtml}</div>
+    </div>
+
+    <div class="card" style="padding:10px">
+      <div class="card-title" style="font-size:12.5px;margin-bottom:6px">🧭 ${t('symmetryInfo')}</div>
+      <div style="font-size:11.5px;color:var(--text-muted)">
+        Axes: <strong style="color:#fff">${axes.length ? axes.join(', ').toUpperCase() : 'None'}</strong><br>
+        Paper Pieces: <strong style="color:#fff">${m.analysis.paperPieces}</strong>
+        ${m.analysis.mergedCount > 0 ? `<br><span style="color:var(--amber)">⚡ ${m.analysis.mergedCount} overlapping/crease cut(s) merged!</span>` : ''}
+      </div>
+    </div>
+
+    <div class="card" style="padding:10px">
+      <div class="card-title" style="font-size:12.5px;margin-bottom:6px">⚡ ${t('relevantShortcuts')}</div>
+      ${relShortcuts.map(sc => `<div style="font-size:11.5px;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid var(--border)">
+        <strong style="color:var(--cyan)">${bi(sc.name)}</strong>
+        <div style="color:var(--text-muted);margin-top:2px">${bi(sc.fast)}</div>
+      </div>`).join('')}
+    </div>
+  `;
+  sr.querySelectorAll('[data-folddel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (AppState.model.removeFold(parseInt(btn.dataset.folddel, 10))) renderCurrentView();
+    });
+  });
+  sr.querySelectorAll('[data-foldmove]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [i, d] = btn.dataset.foldmove.split(',').map(Number);
+      if (AppState.model.moveFold(i, d)) renderCurrentView();
+    });
+  });
+}
+
+/* ============================================================================
+   10. REUSABLE DUAL-STAGE SIMULATOR COMPONENT & INTERACTION BINDING
+   ============================================================================ */
+function buildDualStageHTML(opts = {}) {
+  const m = AppState.model;
+  const v = AppState.viewOpts;
+  const allowCut = opts.allowCut !== false;
+  const leftSvg = SVGRenderer.renderPaperSVG(m, {
+    mode: v.flatMode ? 'unfolded' : 'folded',
+    stageStep: m.unfoldViewStep,
+    showDiag: v.showDiag,
+    showCenter: v.showCenter,
+    rotation: v.rotation,
+    paperColor: v.showBack ? "#cbd5e1" : (AppState.settings.paperColor || "#f8fafc"),
+    backColor: v.showBack ? (AppState.settings.paperColor || "#f8fafc") : "#cbd5e1",
+    zoom: v.zoom, panX: v.panX, panY: v.panY,
+    reflectDemoPt: v.reflectDemoPt,
+    uid: 'left'
+  });
+  const rightSvg = SVGRenderer.renderPaperSVG(m, {
+    mode: 'unfolded',
+    showDiag: v.showDiag,
+    showCenter: v.showCenter,
+    highlightSymmetryColors: v.symHighlight,
+    zoom: v.zoom, panX: v.panX, panY: v.panY,
+    uid: 'right'
+  });
+
+  // Timeline strip
+  let timelineHtml = '';
+  if (m.stageSnapshots.length > 1) {
+    timelineHtml = `<div class="step-strip">` + m.stageSnapshots.map((st, idx) => {
+      const mini = SVGRenderer.renderPaperSVG(m, { mode: 'folded', stageStep: idx, showAxes: false, uid: 'st'+idx });
+      return `<div class="step-card ${idx === m.unfoldViewStep ? 'active' : ''}" data-stage="${idx}">
+        ${mini}
+        <div class="step-card-lbl">Step ${idx}: ${idx === 0 ? (AppState.lang==='te'?'అసలు':'Start') : 'F'+idx}</div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  return `
+    <div class="dual-stage">
+      <div class="stage-box">
+        <div class="stage-top">
+          <span>📄 ${v.flatMode ? 'Flat Paper Mode' : t('foldedView')} (Step ${m.unfoldViewStep}/${m.folds.length})</span>
+          <div class="controls-row">
+            <button class="btn btn-sm" id="btnZoomOut">−</button>
+            <button class="btn btn-sm" id="btnZoomReset">${Math.round(v.zoom*100)}%</button>
+            <button class="btn btn-sm" id="btnZoomIn">+</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="foldedStageWrap" style="cursor:${allowCut ? 'crosshair' : 'default'}">${leftSvg}</div>
+        <div class="stage-footer">
+          <span>${allowCut ? '✂️ ' + t('clickToCut') : '👆 ' + t('hoverInspect')}</span>
+          <span class="pill cyan">${m.getCurrentLayers().length} ${t('layers')}</span>
+        </div>
+      </div>
+
+      <div class="stage-box">
+        <div class="stage-top">
+          <span>✨ ${t('unfoldedView')}</span>
+          <div class="controls-row">
+            <button class="btn btn-sm btn-emerald" id="btnStageBookmark">${t('saveNotebook')}</button>
+            <button class="btn btn-sm" id="btnStagePng">${t('exportPng')}</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="unfoldedStageWrap">${rightSvg}</div>
+        <div class="stage-footer">
+          <span>${t('internalHoles')}: <strong style="color:var(--emerald)">${m.analysis.internalHoles}</strong> • ${t('edgeCuts')}: <strong style="color:var(--amber)">${m.analysis.edgeCuts}</strong></span>
+          <span>${m.analysis.openings.length > 0 ? m.analysis.openings.slice(0,4).map((o,i)=>`#${i+1}(${o.cx},${o.cy})`).join(' ') : t('noCutsYet')}</span>
+        </div>
+      </div>
+    </div>
+    ${timelineHtml}
+  `;
+}
+
+function svgClientToPaper(svgWrap, clientX, clientY) {
+  const svg = svgWrap.querySelector('svg');
+  if (!svg) return null;
+  const rect = svg.getBoundingClientRect();
+  const vw = parseFloat(svg.dataset.vw);
+  const vh = parseFloat(svg.dataset.vh);
+  const pad = parseFloat(svg.dataset.pad);
+  const v = AppState.viewOpts;
+  const m = AppState.model;
+  // Account for preserveAspectRatio="xMidYMid meet"
+  const scale = Math.min(rect.width / vw, rect.height / vh);
+  const offX = (rect.width - vw * scale) / 2;
+  const offY = (rect.height - vh * scale) / 2;
+  const sx = (clientX - rect.left - offX) / scale;
+  const sy = (clientY - rect.top - offY) / scale;
+  const cx = m.width / 2, cy = m.height / 2;
+  let x = (sx - pad - v.panX - cx*(1 - v.zoom)) / v.zoom;
+  let y = (sy - pad - v.panY - cy*(1 - v.zoom)) / v.zoom;
+  if (v.rotation) {
+    const rad = (-v.rotation) * Math.PI / 180;
+    const dx = x - cx, dy = y - cy;
+    x = cx + dx * Math.cos(rad) - dy * Math.sin(rad);
+    y = cy + dx * Math.sin(rad) + dy * Math.cos(rad);
+  }
+  return { x, y };
+}
+
+function bindDualStageEvents(opts = {}) {
+  const allowCut = opts.allowCut !== false;
+  const diagReflectMode = !!opts.diagReflectMode;
+  const wrap = document.getElementById('foldedStageWrap');
+  const m = AppState.model;
+  const v = AppState.viewOpts;
+
+  const btnIn = document.getElementById('btnZoomIn');
+  const btnOut = document.getElementById('btnZoomOut');
+  const btnZRes = document.getElementById('btnZoomReset');
+  if (btnIn) btnIn.onclick = () => { v.zoom = Math.min(2.2, +(v.zoom + 0.15).toFixed(2)); renderCurrentView(); };
+  if (btnOut) btnOut.onclick = () => { v.zoom = Math.max(0.6, +(v.zoom - 0.15).toFixed(2)); renderCurrentView(); };
+  if (btnZRes) btnZRes.onclick = () => { v.zoom = 1; v.panX = 0; v.panY = 0; renderCurrentView(); };
+
+  const btnBm = document.getElementById('btnStageBookmark');
+  if (btnBm) btnBm.onclick = () => bookmarkCurrentToNotebook();
+  const btnPng = document.getElementById('btnStagePng');
+  if (btnPng) btnPng.onclick = () => exportUnfoldedPNG();
+
+  document.querySelectorAll('[data-stage]').forEach(el => {
+    el.addEventListener('click', () => {
+      m.unfoldViewStep = parseInt(el.dataset.stage, 10);
+      renderCurrentView();
+    });
+  });
+
+  if (!wrap) return;
+
+  let drawingFreehand = false;
+  let freePts = [];
+
+  wrap.addEventListener('pointerdown', (e) => {
+    const pt = svgClientToPaper(wrap, e.clientX, e.clientY);
+    if (!pt) return;
+
+    if (diagReflectMode) {
+      if (m.folds.length > 0) {
+        const lastF = m.folds[m.folds.length - 1];
+        const R = GeomEngine.matReflectLine(lastF.line.p1, lastF.line.p2);
+        v.reflectDemoPt = { orig: pt, reflected: GeomEngine.applyMat(R, pt) };
+        renderCurrentView();
+      } else {
+        showToast(AppState.lang === 'te' ? 'ముందుగా వికర్ణ మడత వేయండి!' : 'Apply a diagonal fold first to inspect reflection!');
+      }
+      return;
+    }
+
+    if (!allowCut) return;
+    if (v.cutTool === 'freehand') {
+      drawingFreehand = true;
+      freePts = [pt];
+      return;
+    }
+    const res = m.addCut(v.cutTool, pt.x, pt.y, v.cutSize, v.cutRotation);
+    if (res.ok) {
+      AppState.progress.cutsPerformed++;
+      saveProgress();
+      renderCurrentView();
+    } else {
+      showToast(res.reason);
+    }
+  });
+
+  wrap.addEventListener('pointermove', (e) => {
+    const pt = svgClientToPaper(wrap, e.clientX, e.clientY);
+    if (!pt) return;
+    if (drawingFreehand) {
+      const last = freePts[freePts.length - 1];
+      if (Math.hypot(pt.x - last.x, pt.y - last.y) > 5) freePts.push(pt);
+      return;
+    }
+    const hits = m.inspectPoint(pt.x, pt.y);
+    if (hits.length > 0) {
+      v.hoverInfo = { x: Math.round(pt.x), y: Math.round(pt.y), hits };
+      renderSidebarRight();
+    } else if (v.hoverInfo) {
+      v.hoverInfo = null;
+      renderSidebarRight();
+    }
+  });
+
+  wrap.addEventListener('pointerup', () => {
+    if (drawingFreehand) {
+      drawingFreehand = false;
+      if (freePts.length >= 3) {
+        const cx = freePts.reduce((s,p)=>s+p.x, 0) / freePts.length;
+        const cy = freePts.reduce((s,p)=>s+p.y, 0) / freePts.length;
+        const res = m.addCut('freehand', cx, cy, 20, 0, freePts);
+        if (res.ok) {
+          AppState.progress.cutsPerformed++;
+          saveProgress();
+          renderCurrentView();
+        } else showToast(res.reason);
+      }
+      freePts = [];
+    }
+  });
+}
+
+/* ============================================================================
+   11. MODULE RENDERERS (ALL 19+ SECTIONS)
+   ============================================================================ */
+function renderDashboard() {
+  const p = AppState.progress;
+  const totalMods = 19;
+  const completedMods = Math.min(totalMods, p.visitedModules.filter(id => id !== 'dashboard').length);
+  const overallPct = Math.round((completedMods / totalMods) * 100);
+  const avgSpeed = p.speedTimes.length ? (p.speedTimes.reduce((a,b)=>a+b.sec,0) / p.speedTimes.length).toFixed(1) + 's' : '—';
+
+  const modIds = ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','editor','shortcuts','rules','examples','speed','analytics','notebook'];
+
+  // Offline SVG Progress Ring
+  const r = 42, circ = 2 * Math.PI * r;
+  const dash = circ * (1 - overallPct / 100);
+
+  return `
+    <div class="card" style="background:linear-gradient(135deg,#102040 0%,#0c172e 65%,#0a1e33 100%);border-color:var(--border-light)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div style="max-width:660px">
+          <div class="pill cyan" style="margin-bottom:8px;display:inline-block">UNIT 39 • SSC • RRB • UPSC CSAT • TSPSC • APPSC • BANKING</div>
+          <h1 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:6px">${t('appTitle')}</h1>
+          <p style="font-size:12.5px;color:var(--text-muted)">
+            ${AppState.lang === 'te'
+              ? 'కాగితాన్ని పలుమార్లు మడిచినప్పుడు, ఒకే చోట చేసిన కత్తిరింపు మడతలను విప్పిన తర్వాత అనేక సమరూప రంధ్రాలుగా లేదా ఆకృతులుగా ఎలా మారుతుందో ప్రత్యక్షంగా నేర్చుకోండి.'
+              : 'Perform real mathematical paper folding, cutting, hole punching, and reverse-order unfolding. Every fold tracks exact layer geometry, crease merging, and edge cut-outs.'}
+          </p>
+          <div class="controls-row" style="margin-top:11px">
+            <button class="btn btn-cyan" data-jump="m6">▶ ${AppState.lang==='te'?'మల్టీ-ఫోల్డ్ ల్యాబ్ ప్రారంభించు':'Launch Multi-Fold Lab'}</button>
+            <button class="btn btn-primary" data-jump="m8">🕳 ${AppState.lang==='te'?'హోల్ పంచ్ సిమ్యులేటర్':'Hole Punch Simulator'}</button>
+            <button class="btn" data-jump="examples">📚 ${AppState.lang==='te'?'16 ఉదాహరణలు':'16 Worked Examples'}</button>
+            <button class="btn" data-jump="shortcuts">⚡ ${AppState.lang==='te'?'15 పరీక్షా షార్ట్‌కట్‌లు':'15 Exam Shortcuts'}</button>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <svg width="106" height="106" viewBox="0 0 106 106">
+            <circle cx="53" cy="53" r="${r}" fill="none" stroke="#1e2f52" stroke-width="9"/>
+            <circle cx="53" cy="53" r="${r}" fill="none" stroke="#06b6d4" stroke-width="9"
+              stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"
+              stroke-linecap="round" transform="rotate(-90 53 53)"/>
+            <text x="53" y="57" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${overallPct}%</text>
+          </svg>
+          <div style="font-size:11px;color:var(--text-muted)">${completedMods}/${totalMods} Modules</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">${AppState.lang==='te'?'పూర్తి చేసిన మాడ్యూల్స్':'Modules Explored'}</div><div class="kpi-num">${completedMods}/${totalMods}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">${AppState.lang==='te'?'చేసిన మడతలు':'Folds Performed'}</div><div class="kpi-num" style="color:var(--blue)">${p.foldsPerformed}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">${AppState.lang==='te'?'కత్తిరింపులు / పంచ్‌లు':'Cuts & Punches'}</div><div class="kpi-num" style="color:var(--emerald)">${p.cutsPerformed}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">${AppState.lang==='te'?'విప్పిన ఉదాహరణలు':'Unfolds Explored'}</div><div class="kpi-num" style="color:var(--amber)">${p.unfoldsPerformed}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">${AppState.lang==='te'?'ఉదాహరణలు పూర్తి':'Examples Viewed'}</div><div class="kpi-num">${p.examplesCompleted.length}/${WORKED_EXAMPLES.length}</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">${AppState.lang==='te'?'సగటు విశ్లేషణ సమయం':'Avg Analysis Time'}</div><div class="kpi-num" style="color:var(--purple)">${avgSpeed}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🧭 ${AppState.lang==='te'?'అన్ని అభ్యాస మాడ్యూల్స్ (19 విభాగాలు)':'All Learning Modules (19 Interactive Labs)'}</div>
+        <span class="pill emerald">${AppState.lang==='te'?'పూర్తి ఆఫ్‌లైన్':'100% Offline Ready'}</span>
+      </div>
+      <div class="mod-grid">
+        ${modIds.map(id => {
+          const done = p.visitedModules.includes(id);
+          return `<div class="mod-card" data-jump="${id}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="mod-card-title">${t('modules.' + id)}</div>
+              ${done ? '<span class="pill emerald">✓</span>' : ''}
+            </div>
+            <div class="mod-card-desc">${t('modDesc.' + id)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderM1Fundamentals() {
+  const m = AppState.model;
+  const v = AppState.viewOpts;
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📐 ${t('modules.m1')} — Paper Structure Explorer</div>
+        <div class="controls-row">
+          <button class="btn btn-sm ${!v.flatMode ? 'active-tool' : ''}" id="btnModeFolded">Folded Mode</button>
+          <button class="btn btn-sm ${v.flatMode ? 'active-tool' : ''}" id="btnModeFlat">Flat Paper Mode</button>
+        </div>
+      </div>
+      <div class="controls-row" style="margin-bottom:10px">
+        <select class="select-field" id="selPaperShape">
+          <option value="square" ${m.shape==='square'?'selected':''}>Square (300×300)</option>
+          <option value="rect" ${m.shape==='rect'&&m.width===360?'selected':''}>A4 Rectangle (360×240)</option>
+          <option value="wide" ${m.width===380?'selected':''}>Wide Rectangle (380×200)</option>
+          <option value="tall" ${m.width===220?'selected':''}>Tall Rectangle (220×340)</option>
+        </select>
+        <button class="btn btn-sm" id="btnRotate90">⟳ Rotate 90° (${v.rotation}°)</button>
+        <button class="btn btn-sm" id="btnFlipSurface">⇅ ${v.showBack ? t('backSide') : t('frontSide')}</button>
+        <button class="btn btn-sm ${AppState.settings.showAxes?'active-tool':''}" id="btnToggleAxes">H/V Axes</button>
+        <button class="btn btn-sm ${v.showDiag?'active-tool':''}" id="btnToggleDiag">Diagonal Axes</button>
+        <button class="btn btn-sm ${v.showCenter?'active-tool':''}" id="btnToggleCenter">Center Point</button>
+        <input type="color" id="inpPaperColor" value="${AppState.settings.paperColor}" title="Paper Color" style="width:30px;height:28px;border:none;background:none;cursor:pointer">
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary btn-sm" data-fold="v_lr">${t('foldLeftRight')}</button>
+        <button class="btn btn-primary btn-sm" data-fold="h_tb">${t('foldTopBottom')}</button>
+        <button class="btn btn-cyan btn-sm" id="btnUnfoldOne">${t('unfoldOne')}</button>
+        <button class="btn btn-rose btn-sm" id="btnResetModel">${t('reset')}</button>
+      </div>
+    </div>
+
+    ${buildDualStageHTML({ allowCut: true })}
+
+    <div class="explain-box">
+      <h4>${AppState.lang==='te'?'మౌలిక సూత్రం (Core Principle)':'Core Principle: Area Conservation & Layer Orientation'}</h4>
+      <p>${AppState.lang==='te'
+        ? 'కాగితాన్ని మడవడం వల్ల దాని స్థానం, ఆకారం మరియు ముందు/వెనుక (Front/Back) దిశలు మారుతాయి, కానీ కాగితం మొత్తం వైశాల్యం (Area) మారదు. ప్రతి మడత పొరల సంఖ్యను పెంచుతుంది.'
+        : 'Folding transforms the position and orientation (front ↔ back surface) of the moving section across a straight crease without changing total material area. Overlapping sections form stacked layers.'}</p>
+    </div>
+  `;
+}
+
+function renderFoldModule(modId) {
+  const m = AppState.model;
+  const v = AppState.viewOpts;
+  let foldButtons = '';
+  let extraDesc = '';
+
+  if (modId === 'm2') {
+    foldButtons = `
+      <select class="select-field" id="selPaperShape">
+        <option value="rect" ${m.width===360?'selected':''}>A4 Rectangle (360×240)</option>
+        <option value="square" ${m.shape==='square'?'selected':''}>Square (300×300)</option>
+        <option value="wide" ${m.width===380?'selected':''}>Wide (380×200)</option>
+        <option value="tall" ${m.width===220?'selected':''}>Tall (220×340)</option>
+      </select>
+      <button class="btn btn-primary btn-sm" data-fold="v_lr">${t('foldLeftRight')}</button>
+      <button class="btn btn-primary btn-sm" data-fold="v_rl">${t('foldRightLeft')}</button>
+      <button class="btn btn-primary btn-sm" data-fold="h_tb">${t('foldTopBottom')}</button>
+      <button class="btn btn-primary btn-sm" data-fold="h_bt">${t('foldBottomTop')}</button>
+      <button class="btn btn-cyan btn-sm" id="btnFoldQuarters">Fold into Quarters (V+H)</button>
+    `;
+    extraDesc = AppState.lang==='te'
+      ? 'ప్రాథమిక మడతలు: ఎడమ→కుడి, కుడి→ఎడమ, పైనుండి→క్రిందికి మరియు పావు మడతలను యానిమేషన్ ద్వారా పరిశీలించండి.'
+      : 'Practice 1-time, 2-time, half, and quarter folds. Click on the folded sheet anytime to test how a punch reflects!';
+  } else if (modId === 'm3') {
+    foldButtons = `
+      <button class="btn btn-primary btn-sm" data-fold="h_tb">${t('foldTopBottom')} (50%)</button>
+      <button class="btn btn-primary btn-sm" data-fold="h_bt">${t('foldBottomTop')} (50%)</button>
+      <button class="btn btn-sm" data-fold="h_tb" data-ratio="0.25">Upper Quarter (25%)</button>
+      <button class="btn btn-sm" data-fold="h_bt" data-ratio="0.75">Lower Quarter (75%)</button>
+      <span class="slider-wrap">Crease Y: <input type="range" id="rngCustomRatio" min="20" max="80" value="${Math.round(v.customRatio*100)}"> <strong>${Math.round(v.customRatio*100)}%</strong></span>
+      <button class="btn btn-cyan btn-sm" id="btnApplyCustomH">Fold Custom H</button>
+    `;
+    extraDesc = AppState.lang==='te'
+      ? 'అడ్డ మడత (Horizontal Fold): పై మరియు క్రింది భాగాల దిశలు మారతాయి. ప్రతి సగం అడ్డ మడత ఎత్తును సగానికి తగ్గిస్తుంది (ఉదా: 300 → 150 → 75).'
+      : 'Horizontal folding reflects points vertically across the horizontal crease. Each 50% horizontal fold halves the folded height while preserving exact top/bottom orientation mapping.';
+  } else if (modId === 'm4') {
+    foldButtons = `
+      <button class="btn btn-primary btn-sm" data-fold="v_lr">${t('foldLeftRight')} (50%)</button>
+      <button class="btn btn-primary btn-sm" data-fold="v_rl">${t('foldRightLeft')} (50%)</button>
+      <button class="btn btn-sm" data-fold="v_lr" data-ratio="0.25">Left Quarter (25%)</button>
+      <button class="btn btn-sm" data-fold="v_rl" data-ratio="0.75">Right Quarter (75%)</button>
+      <span class="slider-wrap">Crease X: <input type="range" id="rngCustomRatio" min="20" max="80" value="${Math.round(v.customRatio*100)}"> <strong>${Math.round(v.customRatio*100)}%</strong></span>
+      <button class="btn btn-cyan btn-sm" id="btnApplyCustomV">Fold Custom V</button>
+    `;
+    extraDesc = AppState.lang==='te'
+      ? 'నిలువు మడత (Vertical Fold): ఎడమ మరియు కుడి భాగాలు నిలువు అక్షంపై అద్దం ప్రతిబింబంలా మడవబడతాయి.'
+      : 'Vertical folding mirrors points horizontally across the vertical crease. Try a 25% quarter fold and punch both the 2-layer strip and the 1-layer section to see why 2ⁿ fails on asymmetric folds!';
+  } else if (modId === 'm5') {
+    foldButtons = `
+      <select class="select-field" id="selPaperShape">
+        <option value="square" ${m.shape==='square'?'selected':''}>Square (300×300) — Equal Triangles</option>
+        <option value="rect" ${m.shape==='rect'?'selected':''}>Rectangle (360×240) — Unequal Overhang!</option>
+      </select>
+      <button class="btn btn-primary btn-sm" data-fold="d_tlbr">${t('foldDiagTLBR')}</button>
+      <button class="btn btn-primary btn-sm" data-fold="d_trbl">${t('foldDiagTRBL')}</button>
+      <button class="btn btn-sm" data-fold="d_bltr">Fold BL → TR</button>
+      <button class="btn btn-sm ${v.diagReflectMode?'active-tool':''}" id="btnDiagReflect">🎯 Point Reflection Explorer</button>
+    `;
+    extraDesc = AppState.lang==='te'
+      ? 'వికర్ణ మడత (Diagonal Fold): చతురస్రంలో రెండు సమాన త్రిభుజాలు ఏర్పడతాయి, కానీ దీర్ఘచతురస్రంలో మూలలు కలవవు! జ్యామితి స్వయంగా సరిచూడబడుతుంది.'
+      : 'Diagonal folding on a Square creates 2 coinciding right triangles; on a Rectangle, corners do NOT coincide — creating an exact geometric overhang! Enable Point Reflection Explorer to click any point and see its exact mirror image.';
+  } else if (modId === 'm6') {
+    foldButtons = `
+      <button class="btn btn-primary btn-sm" data-fold="v_lr">+ V (L→R)</button>
+      <button class="btn btn-primary btn-sm" data-fold="v_rl">+ V (R→L)</button>
+      <button class="btn btn-primary btn-sm" data-fold="h_tb">+ H (T→B)</button>
+      <button class="btn btn-primary btn-sm" data-fold="h_bt">+ H (B→T)</button>
+      <button class="btn btn-primary btn-sm" data-fold="d_tlbr">+ Diag (TL→BR)</button>
+      <button class="btn btn-primary btn-sm" data-fold="d_trbl">+ Diag (TR→BL)</button>
+      <button class="btn btn-emerald btn-sm" id="btnPresetVHD">Preset: V → H → D (8L)</button>
+    `;
+    extraDesc = AppState.lang==='te'
+      ? 'బహుళ మడతలు (Multiple Folding): మడతల క్రమం (Sequence) చాలా ముఖ్యం! క్రింది టైమ్‌లైన్‌లో ఏ దశనైనా క్లిక్ చేసి పొరలను చూడండి.'
+      : 'Build ordered multi-fold sequences (2, 3, or 4+ folds). Fold order changes final orientation and crease positions. Click any step in the timeline below to inspect intermediate states.';
+  }
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📄 ${t('modules.' + modId)}</div>
+        <div class="controls-row">
+          <button class="btn btn-sm" id="btnUndo">${t('undo')}</button>
+          <button class="btn btn-sm" id="btnRedo">${t('redo')}</button>
+          <button class="btn btn-cyan btn-sm" id="btnPlayUnfold">${t('playAnim')} (Unfold)</button>
+          <button class="btn btn-sm" id="btnUnfoldOne">${t('unfoldOne')}</button>
+          <button class="btn btn-sm" id="btnRefoldAll">${t('refoldAll')}</button>
+          <button class="btn btn-rose btn-sm" id="btnResetModel">${t('reset')}</button>
+        </div>
+      </div>
+      <div class="controls-row">${foldButtons}</div>
+    </div>
+
+    ${buildDualStageHTML({ allowCut: !v.diagReflectMode })}
+
+    <div class="explain-box">
+      <h4>💡 ${t('stepExplanation')}</h4>
+      <p>${extraDesc}</p>
+    </div>
+  `;
+}
+
+function renderCuttingOrPunchModule(modId) {
+  const m = AppState.model;
+  const v = AppState.viewOpts;
+  const isPunch = modId === 'm8';
+  const isSym = modId === 'm10';
+  const isUnfold = modId === 'm9';
+
+  const tools = isPunch
+    ? [
+        { id: 'circle', lbl: '● Circle Punch' },
+        { id: 'square', lbl: '■ Square Punch' },
+        { id: 'triangle', lbl: '▲ Triangle Punch' },
+        { id: 'diamond', lbl: '◆ Diamond Punch' },
+        { id: 'star', lbl: '★ Polygon Punch' }
+      ]
+    : [
+        { id: 'straight', lbl: '— Straight Cut' },
+        { id: 'rect', lbl: '▬ Rectangle' },
+        { id: 'square', lbl: '■ Square' },
+        { id: 'triangle', lbl: '▲ Triangle' },
+        { id: 'circle', lbl: '● Circle' },
+        { id: 'ellipse', lbl: '⬭ Ellipse' },
+        { id: 'semicircle', lbl: '◗ Semicircle' },
+        { id: 'diamond', lbl: '◆ Diamond' },
+        { id: 'freehand', lbl: '✎ Freehand Draw' }
+      ];
+
+  let presetsHtml = '';
+  if (modId === 'm7') {
+    presetsHtml = `
+      <button class="btn btn-sm btn-emerald" id="btnPresetEdge">Edge Cut Demo</button>
+      <button class="btn btn-sm btn-amber" id="btnPresetCrease">Crease-Line Cut Demo</button>
+      <button class="btn btn-sm" id="btnPresetMulti">Multi-Cut Snowflake</button>
+    `;
+  } else if (modId === 'm8') {
+    presetsHtml = `
+      <button class="btn btn-sm btn-emerald" id="btnPunchCenter">Punch Folded Center</button>
+      <button class="btn btn-sm btn-amber" id="btnPunchCrease">Punch ON Crease</button>
+      <button class="btn btn-sm" id="btnPunchCorner">Punch Outer Corner</button>
+    `;
+  } else if (modId === 'm10') {
+    presetsHtml = `
+      <button class="btn btn-sm btn-primary" id="btnSym1Axis">1-Axis (Vertical)</button>
+      <button class="btn btn-sm btn-primary" id="btnSym2Axis">2-Axes (V + H)</button>
+      <button class="btn btn-sm btn-primary" id="btnSymDiag">Diagonal Axis</button>
+      <button class="btn btn-sm btn-primary" id="btnSymRot">Rotational (V+H+D)</button>
+      <button class="btn btn-sm ${v.symHighlight?'active-tool':''}" id="btnToggleSymColors">🎨 Color Original vs Mirror</button>
+    `;
+  } else if (modId === 'm9') {
+    presetsHtml = `
+      <button class="btn btn-cyan btn-sm" id="btnUnfoldOne">1. ${t('unfoldOne')}</button>
+      <button class="btn btn-primary btn-sm" id="btnUnfoldTwo">Unfold 2 Steps</button>
+      <button class="btn btn-emerald btn-sm" id="btnUnfoldAll">${t('unfoldAll')}</button>
+      <button class="btn btn-sm" id="btnRefoldAll">${t('refoldAll')}</button>
+      <button class="btn btn-amber btn-sm" id="btnPlayUnfold">${t('playAnim')}</button>
+    `;
+  }
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${isPunch ? '🕳' : isSym ? '🦋' : isUnfold ? '🔓' : '✂️'} ${t('modules.' + modId)}</div>
+        <div class="controls-row">
+          <button class="btn btn-sm" data-fold="v_lr">+ V Fold</button>
+          <button class="btn btn-sm" data-fold="h_tb">+ H Fold</button>
+          <button class="btn btn-sm" data-fold="d_tlbr">+ Diag Fold</button>
+          <button class="btn btn-sm" id="btnUndo">${t('undo')}</button>
+          <button class="btn btn-sm" id="btnRedo">${t('redo')}</button>
+          <button class="btn btn-sm" id="btnClearCuts">${t('clearCuts')}</button>
+          <button class="btn btn-rose btn-sm" id="btnResetModel">${t('reset')}</button>
+        </div>
+      </div>
+
+      <div class="controls-row" style="margin-bottom:8px">
+        ${tools.map(tl => `<button class="btn btn-sm ${v.cutTool===tl.id?'active-tool':''}" data-tool="${tl.id}">${tl.lbl}</button>`).join('')}
+      </div>
+
+      <div class="controls-row">
+        <span class="slider-wrap">Size: <input type="range" id="rngCutSize" min="8" max="46" value="${v.cutSize}"> <strong>${v.cutSize}px</strong></span>
+        <span class="slider-wrap">Rotate: <input type="range" id="rngCutRot" min="0" max="345" step="15" value="${v.cutRotation}"> <strong>${v.cutRotation}°</strong></span>
+        ${presetsHtml}
+      </div>
+    </div>
+
+    ${buildDualStageHTML({ allowCut: true })}
+
+    <div class="explain-box">
+      <h4>${AppState.lang==='te'?'జ్యామితీయ విశ్లేషణ (Live Geometry Analysis)':'Live Geometry Analysis'}</h4>
+      <p>${
+        m.cuts.length === 0
+          ? (AppState.lang==='te' ? 'మడిచిన కాగితంపై ఏదైనా ఆకృతిని ఎంచుకుని క్లిక్ చేసి కత్తిరించండి లేదా రంధ్రం చేయండి.' : 'Select a cutting/punching tool above and click directly on the folded paper (left) to see the mathematically exact unfolded pattern update live on the right.')
+          : (AppState.lang==='te'
+              ? `మొత్తం ${m.folds.length} మడతల తర్వాత చేసిన ${m.cuts.length} కత్తిరింపు(లు) విప్పినప్పుడు ${m.analysis.internalHoles} అంతర్గత రంధ్రాలు మరియు ${m.analysis.edgeCuts} అంచు కత్తిరింపులుగా ఏర్పడ్డాయి.`
+              : `After ${m.folds.length} fold(s) and ${m.cuts.length} cut operation(s), reverse-order unfolding yields exactly ${m.analysis.internalHoles} closed internal hole(s) and ${m.analysis.edgeCuts} open edge cut-out(s).${m.analysis.mergedCount > 0 ? ' Notice how overlapping/crease-straddling reflections merged automatically!' : ''}`)
+      }</p>
+    </div>
+  `;
+}
+
+function renderPatternIdLab() {
+  // Interactive comparison of true unfolded pattern vs common exam distractors
+  const exIdx = AppState.viewOpts.patternQuizIdx % WORKED_EXAMPLES.length;
+  const ex = WORKED_EXAMPLES[exIdx];
+  const trueModel = new PaperModel(ex.shape, ex.w, ex.h);
+  ex.folds.forEach(f => trueModel.addSemanticFold(f.kind, f.ratio));
+  ex.cuts.forEach(c => trueModel.addCut(c.type, c.cx, c.cy, c.size, c.rotation));
+
+  // Build 3 guaranteed-distinct, mathematically valid geometric distractors:
+  // D1: Missing fold reflection (unfolds 1 fewer fold — for 1-fold examples, 0 folds!)
+  const d1 = new PaperModel(ex.shape, ex.w, ex.h);
+  if (ex.folds.length > 1) {
+    ex.folds.slice(0, ex.folds.length - 1).forEach(f => d1.addSemanticFold(f.kind, f.ratio));
+  }
+  ex.cuts.forEach(c => d1.addCut(c.type, c.cx, c.cy, c.size, c.rotation));
+
+  // D2: Shifted hole position (wrong distance from crease/edge, strictly clamped inside folded bounds)
+  const d2 = new PaperModel(ex.shape, ex.w, ex.h);
+  ex.folds.forEach(f => d2.addSemanticFold(f.kind, f.ratio));
+  const d2Bounds = GeomEngine.layersBounds(d2.getMaxFoldLayers());
+  ex.cuts.forEach(c => {
+    const midX = (d2Bounds.minX + d2Bounds.maxX) / 2;
+    const midY = (d2Bounds.minY + d2Bounds.maxY) / 2;
+    const sx = c.cx >= midX ? Math.max(d2Bounds.minX + 18, c.cx - 34) : Math.min(d2Bounds.maxX - 18, c.cx + 34);
+    const sy = c.cy >= midY ? Math.max(d2Bounds.minY + 18, c.cy - 34) : Math.min(d2Bounds.maxY - 18, c.cy + 34);
+    if (!d2.addCut(c.type, sx, sy, c.size, c.rotation).ok) {
+      d2.addCut(c.type, midX, midY, c.size, c.rotation);
+    }
+  });
+
+  // D3: Wrong cut shape or rotated orientation after reflection
+  const d3 = new PaperModel(ex.shape, ex.w, ex.h);
+  ex.folds.forEach(f => d3.addSemanticFold(f.kind, f.ratio));
+  ex.cuts.forEach(c => {
+    const altType = c.type === 'circle' ? 'square' : (c.type === 'diamond' ? 'circle' : c.type);
+    const altRot = altType === c.type ? (c.rotation + 180) % 360 : c.rotation;
+    d3.addCut(altType, c.cx, c.cy, c.size, altRot);
+  });
+
+  const options = [
+    { id: 'A', isCorrect: true, model: trueModel, whyEn: 'Exact reverse-order reflection with accurate distances, orientation, and crease merging.', whyTe: 'ఖచ్చితమైన రివర్స్ ప్రతిబింబం, దూరం మరియు సమరూపత.' },
+    { id: 'B', isCorrect: false, model: d1, whyEn: 'Distractor: Missing holes — failed to unfold all fold layers.', whyTe: 'తప్పు ఆప్షన్: కొన్ని మడతలు విప్పకపోవడం వల్ల రంధ్రాలు తక్కువగా ఉన్నాయి.' },
+    { id: 'C', isCorrect: false, model: d2, whyEn: 'Distractor: Wrong hole distance from edges & crease lines.', whyTe: 'తప్పు ఆప్షన్: అంచులు & మడత రేఖల నుండి రంధ్రాల దూరం తప్పుగా ఉంది.' },
+    { id: 'D', isCorrect: false, model: d3, whyEn: 'Distractor: Incorrect cut shape / orientation after reflection.', whyTe: 'తప్పు ఆప్షన్: ప్రతిబింబం తర్వాత కత్తిరింపు ఆకారం/దిశ తప్పుగా ఉంది.' }
+  ];
+  // Deterministically rotate option order by exIdx so correct isn't always A
+  const shift = exIdx % 4;
+  const ordered = options.map((_, i) => {
+    const src = options[(i + shift) % 4];
+    return Object.assign({}, src, { label: ['A','B','C','D'][i] });
+  });
+  const sel = AppState.viewOpts.patternSelected;
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🔍 ${t('modules.m11')} — ${bi(ex.title)}</div>
+        <div class="controls-row">
+          <button class="btn btn-sm" id="btnPatPrev">◀ Prev Pattern</button>
+          <span class="pill cyan">${exIdx + 1} / ${WORKED_EXAMPLES.length}</span>
+          <button class="btn btn-sm btn-primary" id="btnPatNext">Next Pattern ▶</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">${AppState.lang==='te'?'మడత & కత్తిరింపు క్రమం:':'Folding & Cutting Sequence:'}</div>
+        <div class="step-strip">
+          ${trueModel.stageSnapshots.map((st, idx) => `
+            <div class="step-card">
+              ${SVGRenderer.renderPaperSVG(trueModel, { mode: 'folded', stageStep: idx, showAxes: false, uid: 'pq'+idx })}
+              <div class="step-card-lbl">${idx===0 ? 'Start' : 'Fold '+idx}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;font-weight:700;color:var(--cyan);margin-bottom:8px">
+        ${AppState.lang==='te'?'సరైన విప్పిన నమూనాను ఎంచుకుని పోలిక విశ్లేషణ చూడండి:':'Click a pattern below to inspect why it is Correct or a Distractor:'}
+      </div>
+      <div class="pattern-grid">
+        ${ordered.map(opt => {
+          let cls = '';
+          if (sel) cls = opt.isCorrect ? 'correct' : (sel === opt.label ? 'wrong' : '');
+          return `<div class="pattern-opt ${cls}" data-patopt="${opt.label}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <strong>Pattern ${opt.label}</strong>
+              ${sel ? (opt.isCorrect ? '<span class="pill emerald">✓ Correct</span>' : '<span class="pill rose">✗ Distractor</span>') : ''}
+            </div>
+            ${SVGRenderer.renderPaperSVG(opt.model, { mode: 'unfolded', showAxes: false, uid: 'po_'+opt.label })}
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
+              ${sel ? (AppState.lang==='te'?opt.whyTe:opt.whyEn) : 'Click to verify'}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="explain-box">
+      <h4>📐 ${AppState.lang==='te'?'నమూనా లక్షణాల విశ్లేషణ':'Pattern Property Analysis'}</h4>
+      <p><strong>${t('internalHoles')}:</strong> ${trueModel.analysis.internalHoles} | <strong>${t('edgeCuts')}:</strong> ${trueModel.analysis.edgeCuts} | <strong>${t('layers')}:</strong> ${trueModel.getMaxFoldLayers().length}</p>
+      <p style="margin-top:5px">${bi(ex.explain)}</p>
+    </div>
+  `;
+}
+
+function renderEditorModule() {
+  const saved = AppState.progress.savedConstructions || [];
+  return `
+    ${renderCuttingOrPunchModule('m7')}
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">💾 ${AppState.lang==='te'?'పేపర్ ఆకృతులు & స్థానిక సేవ్ (Construction Studio)':'Custom Shapes & Saved Constructions (LocalStorage)'}</div>
+        <div class="controls-row">
+          <button class="btn btn-sm" data-shape="square">Square</button>
+          <button class="btn btn-sm" data-shape="rect">Rectangle</button>
+          <button class="btn btn-sm" data-shape="hexagon">Hexagon</button>
+          <button class="btn btn-sm" data-shape="octagon">Octagon</button>
+          <button class="btn btn-sm btn-emerald" id="btnSaveConst">💾 Save Current Design</button>
+        </div>
+      </div>
+      ${saved.length === 0
+        ? `<div style="font-size:12px;color:var(--text-muted)">${AppState.lang==='te'?'ఇంకా సేవ్ చేసిన డిజైన్‌లు లేవు.':'No saved constructions yet. Create a fold/cut design above and click Save!'}</div>`
+        : `<div class="controls-row">${saved.map((s, i) => `
+            <div class="history-item" style="gap:8px">
+              <span>${s.name}</span>
+              <button class="btn btn-sm btn-cyan" data-loadconst="${i}">Load</button>
+              <button class="btn btn-sm btn-rose" data-delconst="${i}">×</button>
+            </div>`).join('')}</div>`}
+    </div>
+  `;
+}
+
+function renderShortcutsModule() {
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚡ ${t('modules.shortcuts')} — EXAM SHORTCUT MASTER</div>
+        <span class="pill amber">${AppState.lang==='te'?'15 పోటీ పరీక్షా టెక్నిక్‌లు':'15 Verified Visual Reasoning Techniques'}</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px">
+        ${AppState.lang==='te'
+          ? 'ముఖ్య గమనిక: ఏ షార్ట్‌కట్‌నూ గుడ్డిగా 2ⁿ సూత్రంగా వాడకండి. కత్తిరింపు స్థానం, మడత రేఖలు మరియు అతివ్యాప్తిపై తుది నమూనా ఆధారపడుతుంది.'
+          : 'Important: Never apply 2ⁿ blindly as an unconditional formula. Always verify cut position relative to creases, open edges, and overlapping layers.'}
+      </p>
+      <div class="shortcut-grid">
+        ${SHORTCUTS_DATA.map(sc => `
+          <div class="shortcut-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3>${bi(sc.name)}</h3>
+              <span class="pill">${sc.cat}</span>
+            </div>
+            <div class="sc-row"><strong>Principle:</strong> ${bi(sc.principle)}</div>
+            <div class="sc-row"><strong>When to Use:</strong> ${bi(sc.when)}</div>
+            <div class="sc-row"><strong>Traditional:</strong> ${bi(sc.trad)}</div>
+            <div class="sc-row"><strong style="color:var(--emerald)">Fast Exam Method:</strong> ${bi(sc.fast)}</div>
+            <div class="sc-row"><strong>Example:</strong> ${bi(sc.example)}</div>
+            <div class="sc-row"><strong>Time Saved:</strong> ${bi(sc.saving)}</div>
+            <div class="sc-warn">⚠ <strong>Common Mistake:</strong> ${bi(sc.mistake)} | <strong>Limit:</strong> ${bi(sc.limit)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderRulesModule() {
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📖 ${t('modules.rules')} — Bilingual Terminology &amp; Core Laws</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>English Term</th><th>తెలుగు పదం (Telugu)</th><th>Geometric Meaning</th></tr>
+        </thead>
+        <tbody>
+          ${GLOSSARY_TERMS.map(r => `<tr><td><strong>${r[0]}</strong></td><td style="color:var(--cyan);font-weight:600">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px">⚖️ 5 Golden Mathematical Laws of Paper Folding &amp; Cutting</div>
+      <ol style="padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:6px;color:var(--text-main)">
+        <li><strong>Reverse-Order Law (LIFO):</strong> Unfolding must reverse folds in strictly opposite order: Fₙ⁻¹ → ... → F₂⁻¹ → F₁⁻¹.</li>
+        <li><strong>Isometry Law:</strong> Every fold is a rigid 2D reflection (determinant = −1); lengths and areas are conserved while handedness flips.</li>
+        <li><strong>Physical Layer Law:</strong> A cut removes material ONLY from layers physically overlapping the cutting polygon.</li>
+        <li><strong>Crease-Merge Law:</strong> Cuts crossing a fold crease merge geometrically with their reflection into a single connected opening.</li>
+        <li><strong>Boundary Law:</strong> Cuts intersecting an open outer sheet edge always unfold into open exterior notches, never closed internal holes.</li>
+      </ol>
+    </div>
+  `;
+}
+
+function renderWorkedExamplesModule() {
+  const idx = AppState.viewOpts.activeExampleIdx;
+  const ex = WORKED_EXAMPLES[idx];
+  const sc = SHORTCUTS_DATA.find(s => s.id === ex.shortcutRef) || SHORTCUTS_DATA[0];
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📚 ${t('modules.examples')} (${WORKED_EXAMPLES.length} Instructional Examples)</div>
+        <div class="controls-row">
+          <select class="select-field" id="selWorkedEx" style="max-width:320px">
+            ${WORKED_EXAMPLES.map((e, i) => `<option value="${i}" ${i===idx?'selected':''}>${i+1}. [${e.cat}] ${bi(e.title)}</option>`).join('')}
+          </select>
+          <button class="btn btn-sm" id="btnExPrev">◀</button>
+          <button class="btn btn-sm" id="btnExNext">▶</button>
+          <button class="btn btn-cyan btn-sm" id="btnPlayUnfold">▶ Animate Unfold</button>
+          <button class="btn btn-sm" id="btnUnfoldOne">${t('unfoldOne')}</button>
+          <button class="btn btn-sm" id="btnRefoldAll">${t('refoldAll')}</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div class="explain-box" style="border-left-color:var(--blue)">
+          <h4>Method A: Step-by-Step Physical Unfolding (${ex.tradTime})</h4>
+          <p>${bi(ex.explain)}</p>
+        </div>
+        <div class="explain-box" style="border-left-color:var(--emerald)">
+          <h4>Method B: Fast Exam Shortcut (${ex.fastTime}) — ${bi(sc.name)}</h4>
+          <p>${bi(sc.fast)}</p>
+        </div>
+      </div>
+    </div>
+
+    ${buildDualStageHTML({ allowCut: true })}
+  `;
+}
+
+function renderSpeedTrainingModule() {
+  const v = AppState.viewOpts;
+  const ex = WORKED_EXAMPLES[v.speedExampleIdx % WORKED_EXAMPLES.length];
+  const m = new PaperModel(ex.shape, ex.w, ex.h);
+  ex.folds.forEach(f => m.addSemanticFold(f.kind, f.ratio));
+  ex.cuts.forEach(c => m.addCut(c.type, c.cx, c.cy, c.size, c.rotation));
+
+  const times = AppState.progress.speedTimes || [];
+  const avg = times.length ? (times.reduce((a,b)=>a+b.sec, 0) / times.length).toFixed(1) : '—';
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⏱ ${t('modules.speed')} — Stopwatch Visual Visualization Lab</div>
+        <div class="controls-row">
+          <span class="pill cyan" style="font-size:15px;padding:4px 12px" id="speedClock">${v.speedElapsed.toFixed(1)}s</span>
+          <button class="btn btn-emerald btn-sm" id="btnSpeedStart">${v.speedRunning ? '⏸ Pause' : '▶ Start Timer'}</button>
+          <button class="btn btn-cyan btn-sm" id="btnSpeedReveal">👁 Reveal Unfolded &amp; Log Time</button>
+          <button class="btn btn-primary btn-sm" id="btnSpeedNext">Next Exercise ▶</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px">
+        ${AppState.lang==='te'
+          ? 'స్టాప్‌వాచ్ ప్రారంభించండి, మడతల క్రమాన్ని మరియు కత్తిరింపును చూసి తుది నమూనాను మనసులో ఊహించండి, ఆపై Reveal నొక్కి మీ విశ్లేషణ వేగాన్ని నమోదు చేయండి.'
+          : 'Start the stopwatch, trace the fold sequence and cut position mentally (do NOT guess!), then click Reveal Unfolded to verify your mental visualization and record your analysis time.'}
+      </p>
+
+      <div class="dual-stage">
+        <div class="stage-box">
+          <div class="stage-top"><span>🧩 Fold Sequence &amp; Cut (${ex.folds.length} Folds, ${ex.cuts.length} Cut)</span></div>
+          <div class="svg-wrap">${SVGRenderer.renderPaperSVG(m, { mode: 'folded', stageStep: m.folds.length, uid: 'spL' })}</div>
+          <div class="stage-footer"><span>${ex.folds.map((f,i)=>`F${i+1}:${f.kind}`).join(' → ')}</span></div>
+        </div>
+        <div class="stage-box">
+          <div class="stage-top"><span>✨ Unfolded Result</span></div>
+          <div class="svg-wrap" style="display:flex;align-items:center;justify-content:center">
+            ${v.speedRevealed
+              ? SVGRenderer.renderPaperSVG(m, { mode: 'unfolded', uid: 'spR' })
+              : `<div style="text-align:center;padding:24px;color:var(--text-muted)">
+                  <div style="font-size:32px;margin-bottom:8px">🧠</div>
+                  <div style="font-weight:700;color:#fff;margin-bottom:4px">Visualize the Unfolded Pattern First</div>
+                  <div style="font-size:12px">Count internal holes, edge cut-outs, and symmetry axes mentally, then click <strong>Reveal</strong>.</div>
+                </div>`}
+          </div>
+          <div class="stage-footer">
+            <span>${v.speedRevealed ? `Holes: ${m.analysis.internalHoles} • Edge Cuts: ${m.analysis.edgeCuts}` : 'Hidden until revealed'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px">📊 Personal Visual Analysis Times (Avg: ${avg}s)</div>
+      ${times.length === 0
+        ? `<div style="font-size:12px;color:var(--text-muted)">No timed exercises logged yet.</div>`
+        : `<div class="controls-row">${times.slice(0,12).map(tm => `<span class="pill">${tm.title.slice(0,22)}… : <strong>${tm.sec}s</strong></span>`).join('')}</div>`}
+    </div>
+  `;
+}
+
+function renderAnalyticsModule() {
+  const p = AppState.progress;
+  const topics = [
+    { name: 'Fundamentals & Basic', score: (p.visitedModules.includes('m1')?50:0) + (p.visitedModules.includes('m2')?50:0) },
+    { name: 'Horizontal & Vertical', score: (p.visitedModules.includes('m3')?50:0) + (p.visitedModules.includes('m4')?50:0) },
+    { name: 'Diagonal & Multi-Fold', score: (p.visitedModules.includes('m5')?50:0) + (p.visitedModules.includes('m6')?50:0) },
+    { name: 'Cutting & Hole Punch', score: Math.min(100, p.cutsPerformed * 20) },
+    { name: 'Unfolding & Symmetry', score: Math.min(100, p.unfoldsPerformed * 15 + (p.visitedModules.includes('m10')?40:0)) },
+    { name: 'Worked Examples', score: Math.round((p.examplesCompleted.length / WORKED_EXAMPLES.length) * 100) }
+  ];
+  const strong = topics.filter(t => t.score >= 60).map(t => t.name);
+  const weak = topics.filter(t => t.score < 60).map(t => t.name);
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📈 ${t('modules.analytics')} — Offline Learning Mastery Report</div>
+        <button class="btn btn-cyan btn-sm" id="btnExportReport">⬇ Export Progress Report</button>
+      </div>
+
+      <svg viewBox="0 0 600 220" style="width:100%;max-height:230px;background:#0a1222;border-radius:8px;border:1px solid var(--border);margin-bottom:12px">
+        ${topics.map((tp, i) => {
+          const y = 20 + i * 32;
+          const barW = Math.max(4, (tp.score / 100) * 340);
+          const col = tp.score >= 70 ? '#10b981' : tp.score >= 35 ? '#06b6d4' : '#f59e0b';
+          return `
+            <text x="14" y="${y + 15}" fill="#e2e8f0" font-size="12" font-weight="600">${tp.name}</text>
+            <rect x="195" y="${y + 3}" width="340" height="16" rx="4" fill="#1e2f52"/>
+            <rect x="195" y="${y + 3}" width="${barW}" height="16" rx="4" fill="${col}"/>
+            <text x="546" y="${y + 15}" fill="#fff" font-size="12" font-weight="700">${tp.score}%</text>
+          `;
+        }).join('')}
+      </svg>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="explain-box" style="border-left-color:var(--emerald)">
+          <h4>💪 Strong Topics</h4>
+          <p>${strong.length ? strong.join(', ') : 'Explore modules and practice cuts to build mastery!'}</p>
+        </div>
+        <div class="explain-box" style="border-left-color:var(--amber)">
+          <h4>🎯 Focus / Weak Topics</h4>
+          <p>${weak.length ? weak.join(', ') : 'All topics mastered! Keep practicing visual speed.'}</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderNotebookModule() {
+  const nb = AppState.progress.notebook || [];
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📓 ${t('modules.notebook')} (${nb.length} Saved Items)</div>
+        <button class="btn btn-emerald btn-sm" id="btnNbSaveNow">+ Bookmark Active Paper State</button>
+      </div>
+      ${nb.length === 0
+        ? `<div style="font-size:12.5px;color:var(--text-muted);padding:16px;text-align:center">
+            ${AppState.lang==='te'?'ఇంకా బుక్‌మార్క్‌లు లేవు. ఏదైనా ల్యాబ్‌లో ★ Bookmark నొక్కి ఇక్కడ సేవ్ చేయండి.':'No bookmarks yet. Click ★ Bookmark in any simulator module to save confusing folds, crease cuts, or revision notes here.'}
+          </div>`
+        : `<div style="display:flex;flex-direction:column;gap:10px">
+            ${nb.map((item, idx) => `
+              <div class="card" style="background:var(--bg-deep);padding:11px">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                  <div>
+                    <strong style="color:var(--cyan)">${item.title}</strong>
+                    <span class="pill" style="margin-left:6px">${item.date}</span>
+                    <span class="pill emerald">${item.holes} Holes / ${item.edgeCuts} Edge</span>
+                    ${item.mastered ? '<span class="pill emerald">✓ Mastered</span>' : ''}
+                  </div>
+                  <div class="controls-row">
+                    <button class="btn btn-sm btn-cyan" data-nbreplay="${idx}">▶ Replay in Lab</button>
+                    <button class="btn btn-sm btn-emerald" data-nbmaster="${idx}">${item.mastered ? 'Unmark' : 'Mark Mastered'}</button>
+                    <button class="btn btn-sm btn-rose" data-nbdel="${idx}">Delete</button>
+                  </div>
+                </div>
+                <input class="input-field" style="width:100%" placeholder="Add personal revision note / common mistake observation..." value="${(item.note || '').replace(/"/g,'&quot;')}" data-nbnote="${idx}">
+              </div>
+            `).join('')}
+          </div>`}
+    </div>
+  `;
+}
+
+/* ============================================================================
+   12. MASTER VIEW ROUTER & EVENT WIRING
+   ============================================================================ */
+function loadWorkedExampleIntoModel(idx) {
+  const ex = WORKED_EXAMPLES[idx];
+  if (!ex) return;
+  AppState.viewOpts.activeExampleIdx = idx;
+  AppState.model.reset(ex.shape, ex.w, ex.h);
+  ex.folds.forEach(f => AppState.model.addSemanticFold(f.kind, f.ratio));
+  ex.cuts.forEach(c => AppState.model.addCut(c.type, c.cx, c.cy, c.size, c.rotation));
+  if (!AppState.progress.examplesCompleted.includes(ex.id)) {
+    AppState.progress.examplesCompleted.push(ex.id);
+    saveProgress();
+  }
+}
+
+function switchModule(modId) {
+  stopAnim();
+  if (AppState.speedTimer) { clearInterval(AppState.speedTimer); AppState.speedTimer = null; AppState.viewOpts.speedRunning = false; }
+  AppState.activeModule = modId;
+  AppState.viewOpts.flatMode = false;
+  AppState.viewOpts.diagReflectMode = false;
+  AppState.viewOpts.reflectDemoPt = null;
+  markModuleVisited(modId);
+
+  // Give helpful ready-to-explore initial configurations for specific labs when model is empty
+  if (modId === 'm9' && AppState.model.folds.length === 0) {
+    loadWorkedExampleIntoModel(3); // Quarter fold + 4 holes ready to unfold step-by-step
+  } else if (modId === 'm10') {
+    AppState.viewOpts.symHighlight = true;
+    if (AppState.model.folds.length === 0) {
+      AppState.model.reset('square', 300, 300);
+      AppState.model.addSemanticFold('v_lr', 0.5);
+    }
+  } else if (modId === 'examples') {
+    loadWorkedExampleIntoModel(AppState.viewOpts.activeExampleIdx);
+  } else if (modId === 'm12' && AppState.model.folds.length < 2) {
+    loadWorkedExampleIntoModel(10); // 3-fold V+H+D ready for inspection
+  }
+
+  renderAll();
+}
+
+function renderCurrentView() {
+  const main = document.getElementById('mainContent');
+  const mod = AppState.activeModule;
+  let html = '';
+
+  if (mod === 'dashboard') html = renderDashboard();
+  else if (mod === 'm1') html = renderM1Fundamentals();
+  else if (['m2','m3','m4','m5','m6'].includes(mod)) html = renderFoldModule(mod);
+  else if (['m7','m8','m9','m10','m12'].includes(mod)) html = renderCuttingOrPunchModule(mod);
+  else if (mod === 'm11') html = renderPatternIdLab();
+  else if (mod === 'editor') html = renderEditorModule();
+  else if (mod === 'shortcuts') html = renderShortcutsModule();
+  else if (mod === 'rules') html = renderRulesModule();
+  else if (mod === 'examples') html = renderWorkedExamplesModule();
+  else if (mod === 'speed') html = renderSpeedTrainingModule();
+  else if (mod === 'analytics') html = renderAnalyticsModule();
+  else if (mod === 'notebook') html = renderNotebookModule();
+
+  main.innerHTML = html;
+  bindMainEvents();
+  renderSidebarRight();
+}
+
+function bindMainEvents() {
+  const m = AppState.model;
+  const v = AppState.viewOpts;
+
+  // Dashboard jump cards
+  document.querySelectorAll('[data-jump]').forEach(el => {
+    el.addEventListener('click', () => switchModule(el.dataset.jump));
+  });
+
+  // Fold buttons
+  document.querySelectorAll('[data-fold]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ratio = btn.dataset.ratio ? parseFloat(btn.dataset.ratio) : 0.5;
+      const res = m.addSemanticFold(btn.dataset.fold, ratio);
+      if (res.ok) {
+        AppState.progress.foldsPerformed++;
+        saveProgress();
+        renderCurrentView();
+      } else showToast(res.reason);
+    });
+  });
+
+  // Cutting tools
+  document.querySelectorAll('[data-tool]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      v.cutTool = btn.dataset.tool;
+      renderCurrentView();
+    });
+  });
+
+  // Common simulator buttons
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  on('btnUndo', () => { if (m.undo()) renderCurrentView(); else showToast('Nothing to undo'); });
+  on('btnRedo', () => { if (m.redo()) renderCurrentView(); else showToast('Nothing to redo'); });
+  on('btnClearCuts', () => { m.clearCuts(); renderCurrentView(); });
+  on('btnResetModel', () => { stopAnim(); m.reset(m.shape, m.width, m.height); v.rotation = 0; v.reflectDemoPt = null; renderCurrentView(); });
+  on('btnUnfoldOne', () => {
+    if (m.unfoldViewStep > 0) { m.unfoldViewStep--; AppState.progress.unfoldsPerformed++; saveProgress(); renderCurrentView(); }
+    else showToast('Already fully unfolded!');
+  });
+  on('btnUnfoldTwo', () => {
+    m.unfoldViewStep = Math.max(0, m.unfoldViewStep - 2);
+    AppState.progress.unfoldsPerformed++; saveProgress(); renderCurrentView();
+  });
+  on('btnUnfoldAll', () => { m.unfoldViewStep = 0; AppState.progress.unfoldsPerformed++; saveProgress(); renderCurrentView(); });
+  on('btnRefoldAll', () => { m.unfoldViewStep = m.folds.length; renderCurrentView(); });
+  on('btnPlayUnfold', () => playFoldUnfoldAnim('unfold'));
+
+  // M1 controls
+  on('btnModeFolded', () => { v.flatMode = false; renderCurrentView(); });
+  on('btnModeFlat', () => { v.flatMode = true; renderCurrentView(); });
+  on('btnRotate90', () => { v.rotation = (v.rotation + 90) % 360; renderCurrentView(); });
+  on('btnFlipSurface', () => { v.showBack = !v.showBack; renderCurrentView(); });
+  on('btnToggleAxes', () => { AppState.settings.showAxes = !AppState.settings.showAxes; renderCurrentView(); });
+  on('btnToggleDiag', () => { v.showDiag = !v.showDiag; renderCurrentView(); });
+  on('btnToggleCenter', () => { v.showCenter = !v.showCenter; renderCurrentView(); });
+  const colInp = document.getElementById('inpPaperColor');
+  if (colInp) colInp.addEventListener('input', (e) => { AppState.settings.paperColor = e.target.value; renderCurrentView(); });
+
+  const selShape = document.getElementById('selPaperShape');
+  if (selShape) selShape.addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val === 'square') m.reset('square', 300, 300);
+    else if (val === 'rect') m.reset('rect', 360, 240);
+    else if (val === 'wide') m.reset('rect', 380, 200);
+    else if (val === 'tall') m.reset('rect', 220, 340);
+    renderCurrentView();
+  });
+
+  // M2-M6 specific
+  on('btnFoldQuarters', () => {
+    m.reset(m.shape, m.width, m.height);
+    m.addSemanticFold('v_lr', 0.5); m.addSemanticFold('h_tb', 0.5);
+    AppState.progress.foldsPerformed += 2; saveProgress(); renderCurrentView();
+  });
+  const rngRatio = document.getElementById('rngCustomRatio');
+  if (rngRatio) rngRatio.addEventListener('input', (e) => {
+    v.customRatio = parseInt(e.target.value, 10) / 100;
+    const strong = rngRatio.nextElementSibling;
+    if (strong) strong.textContent = e.target.value + '%';
+  });
+  on('btnApplyCustomH', () => { const r = m.addSemanticFold('h_tb', v.customRatio); if (r.ok) { AppState.progress.foldsPerformed++; renderCurrentView(); } else showToast(r.reason); });
+  on('btnApplyCustomV', () => { const r = m.addSemanticFold('v_lr', v.customRatio); if (r.ok) { AppState.progress.foldsPerformed++; renderCurrentView(); } else showToast(r.reason); });
+  on('btnDiagReflect', () => { v.diagReflectMode = !v.diagReflectMode; v.reflectDemoPt = null; renderCurrentView(); });
+  on('btnPresetVHD', () => {
+    m.reset('square', 300, 300);
+    m.addSemanticFold('v_lr', 0.5); m.addSemanticFold('h_tb', 0.5); m.addSemanticFold('d_tlbr', 0.5);
+    AppState.progress.foldsPerformed += 3; saveProgress(); renderCurrentView();
+  });
+
+  // Sliders for cut size & rotation
+  const rngSize = document.getElementById('rngCutSize');
+  if (rngSize) rngSize.addEventListener('input', (e) => { v.cutSize = parseInt(e.target.value, 10); rngSize.nextElementSibling.textContent = v.cutSize + 'px'; });
+  const rngRot = document.getElementById('rngCutRot');
+  if (rngRot) rngRot.addEventListener('input', (e) => { v.cutRotation = parseInt(e.target.value, 10); rngRot.nextElementSibling.textContent = v.cutRotation + '°'; });
+
+  // Cutting & Punching & Symmetry presets
+  on('btnPresetEdge', () => { loadWorkedExampleIntoModel(5); renderCurrentView(); });
+  on('btnPresetCrease', () => { loadWorkedExampleIntoModel(2); renderCurrentView(); });
+  on('btnPresetMulti', () => { loadWorkedExampleIntoModel(11); renderCurrentView(); });
+  on('btnPunchCenter', () => {
+    if (m.folds.length === 0) { m.addSemanticFold('v_lr', 0.5); m.addSemanticFold('h_tb', 0.5); }
+    const b = GeomEngine.layersBounds(m.getCurrentLayers());
+    m.addCut(v.cutTool, b.minX + b.width/2, b.minY + b.height/2, v.cutSize, v.cutRotation);
+    AppState.progress.cutsPerformed++; saveProgress(); renderCurrentView();
+  });
+  on('btnPunchCrease', () => {
+    m.reset('square', 300, 300); m.addSemanticFold('v_lr', 0.5);
+    m.addCut('circle', 150, 150, 26, 0);
+    AppState.progress.cutsPerformed++; saveProgress(); renderCurrentView();
+  });
+  on('btnPunchCorner', () => {
+    m.reset('square', 300, 300); m.addSemanticFold('v_lr', 0.5); m.addSemanticFold('h_tb', 0.5);
+    m.addCut('circle', 300, 300, 28, 0);
+    AppState.progress.cutsPerformed++; saveProgress(); renderCurrentView();
+  });
+
+  on('btnSym1Axis', () => { m.reset('square', 300, 300); m.addSemanticFold('v_lr', 0.5); m.addCut('triangle', 225, 150, 24, 90); renderCurrentView(); });
+  on('btnSym2Axis', () => { m.reset('square', 300, 300); m.addSemanticFold('v_lr', 0.5); m.addSemanticFold('h_tb', 0.5); m.addCut('triangle', 225, 225, 22, 0); renderCurrentView(); });
+  on('btnSymDiag', () => { m.reset('square', 300, 300); m.addSemanticFold('d_tlbr', 0.5); m.addCut('rect', 215, 230, 20, 0); renderCurrentView(); });
+  on('btnSymRot', () => { loadWorkedExampleIntoModel(10); renderCurrentView(); });
+  on('btnToggleSymColors', () => { v.symHighlight = !v.symHighlight; renderCurrentView(); });
+
+  // Editor shapes & save
+  document.querySelectorAll('[data-shape]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sh = btn.dataset.shape;
+      m.reset(sh, sh === 'rect' ? 360 : 300, sh === 'rect' ? 240 : 300);
+      renderCurrentView();
+    });
+  });
+  on('btnSaveConst', () => {
+    AppState.progress.savedConstructions.unshift({
+      name: `${m.shape.toUpperCase()} (${m.folds.length}F, ${m.cuts.length}C)`,
+      snapshot: m.cloneState()
+    });
+    saveProgress();
+    showToast('Construction saved to LocalStorage!');
+    renderCurrentView();
+  });
+  document.querySelectorAll('[data-loadconst]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = AppState.progress.savedConstructions[parseInt(btn.dataset.loadconst, 10)];
+      if (s) { m.restoreFromClone(s.snapshot); renderCurrentView(); showToast('Construction loaded!'); }
+    });
+  });
+  document.querySelectorAll('[data-delconst]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      AppState.progress.savedConstructions.splice(parseInt(btn.dataset.delconst, 10), 1);
+      saveProgress(); renderCurrentView();
+    });
+  });
+
+  // Pattern Identification Lab
+  on('btnPatPrev', () => { v.patternQuizIdx = (v.patternQuizIdx - 1 + WORKED_EXAMPLES.length) % WORKED_EXAMPLES.length; v.patternSelected = null; renderCurrentView(); });
+  on('btnPatNext', () => { v.patternQuizIdx = (v.patternQuizIdx + 1) % WORKED_EXAMPLES.length; v.patternSelected = null; renderCurrentView(); });
+  document.querySelectorAll('[data-patopt]').forEach(el => {
+    el.addEventListener('click', () => { v.patternSelected = el.dataset.patopt; renderCurrentView(); });
+  });
+
+  // Worked Examples
+  const selEx = document.getElementById('selWorkedEx');
+  if (selEx) selEx.addEventListener('change', (e) => { loadWorkedExampleIntoModel(parseInt(e.target.value, 10)); renderCurrentView(); });
+  on('btnExPrev', () => { loadWorkedExampleIntoModel((v.activeExampleIdx - 1 + WORKED_EXAMPLES.length) % WORKED_EXAMPLES.length); renderCurrentView(); });
+  on('btnExNext', () => { loadWorkedExampleIntoModel((v.activeExampleIdx + 1) % WORKED_EXAMPLES.length); renderCurrentView(); });
+
+  // Speed Training
+  on('btnSpeedStart', () => {
+    if (v.speedRunning) {
+      clearInterval(AppState.speedTimer); AppState.speedTimer = null; v.speedRunning = false;
+      renderCurrentView();
+    } else {
+      v.speedRunning = true;
+      v.speedStart = Date.now() - v.speedElapsed * 1000;
+      AppState.speedTimer = setInterval(() => {
+        v.speedElapsed = (Date.now() - v.speedStart) / 1000;
+        const clk = document.getElementById('speedClock');
+        if (clk) clk.textContent = v.speedElapsed.toFixed(1) + 's';
+      }, 100);
+      renderCurrentView();
+    }
+  });
+  on('btnSpeedReveal', () => {
+    if (AppState.speedTimer) { clearInterval(AppState.speedTimer); AppState.speedTimer = null; v.speedRunning = false; }
+    if (!v.speedRevealed && v.speedElapsed > 0.2) {
+      const ex = WORKED_EXAMPLES[v.speedExampleIdx % WORKED_EXAMPLES.length];
+      AppState.progress.speedTimes.unshift({ title: ex.title.en, sec: +v.speedElapsed.toFixed(1) });
+      saveProgress();
+    }
+    v.speedRevealed = true;
+    renderCurrentView();
+  });
+  on('btnSpeedNext', () => {
+    if (AppState.speedTimer) { clearInterval(AppState.speedTimer); AppState.speedTimer = null; }
+    v.speedRunning = false; v.speedElapsed = 0; v.speedRevealed = false;
+    v.speedExampleIdx = (v.speedExampleIdx + 1) % WORKED_EXAMPLES.length;
+    renderCurrentView();
+  });
+
+  // Analytics Export
+  on('btnExportReport', () => {
+    const data = JSON.stringify({ exportedAt: new Date().toISOString(), progress: AppState.progress }, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Unit39_PaperFolding_ProgressReport.json';
+    a.click();
+    showToast('Progress report downloaded!');
+  });
+
+  // Notebook events
+  on('btnNbSaveNow', () => { bookmarkCurrentToNotebook(); renderCurrentView(); });
+  document.querySelectorAll('[data-nbreplay]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = AppState.progress.notebook[parseInt(btn.dataset.nbreplay, 10)];
+      if (item && item.snapshot) {
+        m.restoreFromClone(item.snapshot);
+        switchModule('m9');
+        showToast('Replaying bookmarked configuration!');
+      }
+    });
+  });
+  document.querySelectorAll('[data-nbmaster]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.nbmaster, 10);
+      AppState.progress.notebook[idx].mastered = !AppState.progress.notebook[idx].mastered;
+      saveProgress(); renderCurrentView();
+    });
+  });
+  document.querySelectorAll('[data-nbdel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      AppState.progress.notebook.splice(parseInt(btn.dataset.nbdel, 10), 1);
+      saveProgress(); renderCurrentView();
+    });
+  });
+  document.querySelectorAll('[data-nbnote]').forEach(inp => {
+    inp.addEventListener('change', (e) => {
+      AppState.progress.notebook[parseInt(inp.dataset.nbnote, 10)].note = e.target.value;
+      saveProgress();
+    });
+  });
+
+  // Bind dual stage SVG interaction if present
+  if (document.getElementById('foldedStageWrap')) {
+    bindDualStageEvents({ allowCut: !v.diagReflectMode, diagReflectMode: !!v.diagReflectMode });
+  }
+}
+
+function updateTopbarI18N() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.getElementById('btnLangEn').classList.toggle('active', AppState.lang === 'en');
+  document.getElementById('btnLangTe').classList.toggle('active', AppState.lang === 'te');
+}
+
+function renderAll() {
+  updateTopbarI18N();
+  renderSidebarLeft();
+  renderCurrentView();
+}
+
+/* ============================================================================
+   13. INITIALIZATION & GLOBAL TOPBAR HANDLERS
+   ============================================================================ */
+function initApp() {
+  loadProgress();
+
+  // Language switcher
+  document.getElementById('btnLangEn').addEventListener('click', () => {
+    AppState.lang = 'en'; saveProgress(); renderAll();
+  });
+  document.getElementById('btnLangTe').addEventListener('click', () => {
+    AppState.lang = 'te'; saveProgress(); renderAll();
+  });
+
+  // Mobile menu
+  document.getElementById('btnMenuToggle').addEventListener('click', () => {
+    document.getElementById('sidebarLeft').classList.toggle('mobile-open');
+  });
+
+  // Fullscreen
+  document.getElementById('btnFullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{});
+    } else {
+      document.exitFullscreen && document.exitFullscreen().catch(()=>{});
+    }
+  });
+
+  // Settings modal
+  document.getElementById('btnSettings').addEventListener('click', () => {
+    openModal(`
+      <div class="card-header">
+        <div class="card-title">⚙ Lab Settings</div>
+        <button class="btn btn-sm" id="btnCloseModal">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13px">
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span>Animation Step Speed (ms):</span>
+          <input type="range" id="setSpeed" min="250" max="1500" step="50" value="${AppState.settings.animSpeed}">
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span>Default Paper Sheet Color:</span>
+          <input type="color" id="setColor" value="${AppState.settings.paperColor}">
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span>Show Symmetry Reference Axes:</span>
+          <input type="checkbox" id="setAxes" ${AppState.settings.showAxes?'checked':''}>
+        </label>
+        <button class="btn btn-primary" id="btnSaveSettings">Save Settings</button>
+      </div>
+    `);
+    document.getElementById('btnCloseModal').onclick = closeModal;
+    document.getElementById('btnSaveSettings').onclick = () => {
+      AppState.settings.animSpeed = parseInt(document.getElementById('setSpeed').value, 10);
+      AppState.settings.paperColor = document.getElementById('setColor').value;
+      AppState.settings.showAxes = document.getElementById('setAxes').checked;
+      saveProgress(); closeModal(); renderCurrentView(); showToast('Settings saved!');
+    };
+  });
+
+  // Automated Geometry Verification modal
+  document.getElementById('btnRunTests').addEventListener('click', () => {
+    const res = SelfTests.runAll();
+    const passed = res.filter(r => r.pass).length;
+    openModal(`
+      <div class="card-header">
+        <div class="card-title">🧪 Mathematical &amp; Geometric Verification (${passed}/${res.length} Passed)</div>
+        <button class="btn btn-sm" id="btnCloseModal">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        ${res.map(r => `<div class="history-item" style="border-left:3px solid ${r.pass?'var(--emerald)':'var(--rose)'}">
+          <span><strong>${r.pass ? '✓' : '✗'} ${r.name}</strong></span>
+          <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">${r.detail}</span>
+        </div>`).join('')}
+      </div>
+    `);
+    document.getElementById('btnCloseModal').onclick = closeModal;
+  });
+
+  // Global reset
+  document.getElementById('btnGlobalReset').addEventListener('click', () => {
+    stopAnim();
+    AppState.model.reset('square', 300, 300);
+    AppState.viewOpts.zoom = 1; AppState.viewOpts.rotation = 0;
+    renderCurrentView();
+    showToast(AppState.lang === 'te' ? 'కాగితం రీసెట్ చేయబడింది' : 'Workspace paper reset!');
+  });
+
+  // Close modal on backdrop click
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'modalBackdrop') closeModal();
+  });
+
+  // Run automated geometric self-tests on startup
+  SelfTests.runAll();
+  renderAll();
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+})();
+</script>
+
+<a href="index.html" style="position:fixed;bottom:16px;right:16px;background:#2563eb;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,0.3);z-index:9999;">&larr; Back to Portal</a>
+</body>
+</html>

@@ -1,0 +1,3409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aptitude Master Lab – Unit 40: Mirror &amp; Water Images Simulator</title>
+<style>
+:root {
+  --bg-deep: #070d19;
+  --bg-navy: #0d1629;
+  --bg-card: #13203b;
+  --bg-card-hover: #1a2b4d;
+  --bg-input: #0a1222;
+  --border: #233559;
+  --border-bright: #334e80;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --blue: #3b82f6;
+  --blue-bright: #60a5fa;
+  --cyan: #06b6d4;
+  --cyan-bright: #22d3ee;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --violet: #8b5cf6;
+  --radius: 10px;
+  --shadow: 0 8px 24px rgba(0,0,0,0.38);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", "Gautami", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+/* Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+
+/* App Shell */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #0b1326 0%, #101e3c 60%, #0d2238 100%);
+  border-bottom: 1px solid var(--border);
+  z-index: 30;
+  flex-shrink: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 0 14px rgba(6,182,212,0.4);
+}
+.brand-title {
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--cyan-bright);
+  display: block;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--bg-card-hover); border-color: var(--cyan); }
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  border-color: transparent;
+  color: #fff;
+}
+.btn-primary:hover { filter: brightness(1.1); border-color: transparent; }
+.btn-emerald {
+  background: rgba(16,185,129,0.16);
+  border-color: var(--emerald);
+  color: #6ee7b7;
+}
+.btn-amber {
+  background: rgba(245,158,11,0.16);
+  border-color: var(--amber);
+  color: #fcd34d;
+}
+.btn-rose {
+  background: rgba(244,63,94,0.16);
+  border-color: var(--rose);
+  color: #fda4af;
+}
+.btn-sm { padding: 4px 9px; font-size: 12px; }
+.btn.active {
+  background: var(--blue);
+  border-color: var(--cyan-bright);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(59,130,246,0.35);
+}
+.menu-toggle { display: none; }
+
+/* Main Body Grid */
+.workspace-body {
+  display: grid;
+  grid-template-columns: 248px 1fr 290px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Left Sidebar */
+.sidebar-left {
+  background: var(--bg-navy);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 10px 8px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.nav-group-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cyan-bright);
+  padding: 10px 10px 4px;
+  font-weight: 700;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.nav-item:hover { background: var(--bg-card); color: var(--text-main); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(59,130,246,0.22), rgba(6,182,212,0.12));
+  border-color: rgba(34,211,238,0.4);
+  color: #fff;
+  font-weight: 600;
+}
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(16,185,129,0.2);
+  color: #6ee7b7;
+}
+
+/* Center Stage */
+.center-stage {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  gap: 14px;
+  background: radial-gradient(circle at top right, rgba(6,182,212,0.06), transparent 55%), var(--bg-deep);
+}
+.module-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.module-header h1 {
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+}
+.module-header p {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Cards & Grids */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--cyan-bright);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat-card {
+  background: linear-gradient(145deg, #13213e, #0e1930);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.stat-val { font-size: 22px; font-weight: 800; color: var(--cyan-bright); font-family: var(--font-mono); }
+.stat-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+/* Controls Toolbar */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-navy);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.control-group label { font-weight: 600; color: var(--text-muted); }
+input[type="text"], input[type="number"], select, textarea {
+  background: var(--bg-input);
+  border: 1px solid var(--border-bright);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  color: var(--text-main);
+}
+input[type="range"] {
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+/* SVG Stage */
+.svg-stage-wrap {
+  position: relative;
+  background: #081020;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+.svg-stage {
+  display: block;
+  width: 100%;
+  height: 410px;
+  cursor: crosshair;
+}
+.svg-stage.tall { height: 460px; }
+.svg-stage.compact { height: 320px; }
+.stage-overlay-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(7,13,25,0.85);
+  border: 1px solid var(--border-bright);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: var(--cyan-bright);
+  pointer-events: none;
+}
+.stage-legend {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  gap: 12px;
+  background: rgba(7,13,25,0.86);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  pointer-events: none;
+}
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* Right Inspector */
+.sidebar-right {
+  background: var(--bg-navy);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.telemetry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(51,78,128,0.45);
+  font-size: 12px;
+}
+.telemetry-row:last-child { border-bottom: none; }
+.telemetry-key { color: var(--text-muted); }
+.telemetry-val { font-family: var(--font-mono); font-weight: 600; color: var(--cyan-bright); text-align: right; }
+
+/* Alphabet / Digit Grid */
+.glyph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+}
+.glyph-btn {
+  padding: 8px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-navy);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.14s;
+  text-align: center;
+}
+.glyph-btn:hover { border-color: var(--cyan); background: var(--bg-card-hover); }
+.glyph-btn.active {
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  border-color: #fff;
+  color: #fff;
+}
+.glyph-btn.sym-both { border-bottom: 3px solid var(--emerald); }
+.glyph-btn.sym-v { border-bottom: 3px solid var(--blue-bright); }
+.glyph-btn.sym-h { border-bottom: 3px solid var(--amber); }
+
+/* Tables */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.data-table th, .data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.data-table th {
+  background: rgba(59,130,246,0.12);
+  color: var(--cyan-bright);
+  font-weight: 700;
+}
+
+/* Badges & Pills */
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.pill-blue { background: rgba(59,130,246,0.2); color: #93c5fd; }
+.pill-cyan { background: rgba(6,182,212,0.2); color: #67e8f9; }
+.pill-emerald { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+.pill-amber { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.pill-rose { background: rgba(244,63,94,0.2); color: #fda4af; }
+
+/* Step Box */
+.step-box {
+  background: linear-gradient(135deg, rgba(19,32,59,0.95), rgba(13,22,41,0.95));
+  border: 1px solid var(--border-bright);
+  border-left: 4px solid var(--cyan);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.step-pill {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--bg-navy);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.step-pill.active {
+  background: var(--cyan);
+  color: #06101f;
+  font-weight: 700;
+  border-color: var(--cyan);
+}
+
+/* Modal & Toast */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3,7,16,0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--bg-navy);
+  border: 1px solid var(--border-bright);
+  border-radius: 12px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+}
+.toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  background: #0f2942;
+  border: 1px solid var(--cyan);
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  z-index: 120;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.22s ease;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Water ripple animation */
+@keyframes waterRipple {
+  0%, 100% { transform: translateY(0px); opacity: 0.55; }
+  50% { transform: translateY(2px); opacity: 0.9; }
+}
+.ripple-line { animation: waterRipple 2.4s ease-in-out infinite; }
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .workspace-body { grid-template-columns: 220px 1fr; }
+  .sidebar-right { display: none; }
+}
+@media (max-width: 820px) {
+  .menu-toggle { display: inline-flex; }
+  .workspace-body { grid-template-columns: 1fr; position: relative; }
+  .sidebar-left {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    z-index: 50;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 8px 0 30px rgba(0,0,0,0.6);
+  }
+  .sidebar-left.mobile-open { transform: translateX(0); }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .svg-stage { height: 330px; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="btn btn-sm menu-toggle" id="btnMenuToggle" aria-label="Toggle Menu">&#9776;</button>
+      <div class="brand-logo">M|W</div>
+      <div>
+        <div class="brand-title" id="appTitle">APTITUDE MASTER LAB – MIRROR &amp; WATER IMAGES</div>
+        <span class="brand-sub" id="appSubtitle">UNIT 40 • Offline Geometric Reflection Simulator (SSC / RRB / UPSC / TSPSC / APPSC)</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-primary btn-sm" id="btnLangToggle">తెలుగు / EN</button>
+      <button class="btn btn-emerald btn-sm" id="btnVerifyModal">Tests: <span id="testBadgeCount">...</span></button>
+      <button class="btn btn-sm" id="btnSettingsModal" data-i18n="settings">Settings</button>
+      <button class="btn btn-sm" id="btnFullscreen" data-i18n="fullscreen">Full Screen</button>
+      <button class="btn btn-rose btn-sm" id="btnResetModule" data-i18n="reset">Reset</button>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="workspace-body">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-left" id="sidebarLeft"></aside>
+
+    <!-- CENTRAL WORKSPACE -->
+    <main class="center-stage" id="centerStage"></main>
+
+    <!-- RIGHT INSPECTOR -->
+    <aside class="sidebar-right" id="sidebarRight"></aside>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-box">
+    <div class="card-title">
+      <span data-i18n="settingsTitle">Laboratory Settings</span>
+      <button class="btn btn-sm" id="btnCloseSettings">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <label class="telemetry-row">
+        <span data-i18n="showGrid">Show Coordinate Grid</span>
+        <input type="checkbox" id="setShowGrid" checked>
+      </label>
+      <label class="telemetry-row">
+        <span data-i18n="showCoords">Show Point Coordinates (x, y)</span>
+        <input type="checkbox" id="setShowCoords" checked>
+      </label>
+      <label class="telemetry-row">
+        <span data-i18n="showDist">Show Perpendicular Distance Lines</span>
+        <input type="checkbox" id="setShowDist" checked>
+      </label>
+      <label class="telemetry-row">
+        <span data-i18n="snapGrid">Snap Dragging to 0.5 Grid Units</span>
+        <input type="checkbox" id="setSnapGrid" checked>
+      </label>
+      <label class="telemetry-row">
+        <span data-i18n="glyphRenderer">Glyph Rendering Mode</span>
+        <select id="setGlyphMode">
+          <option value="vector">Bundled Geometric Vector Glyphs (Recommended)</option>
+          <option value="system">Offline System Sans-Serif SVG Transform</option>
+        </select>
+      </label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+        <button class="btn btn-rose btn-sm" id="btnClearProgress" data-i18n="clearProgress">Reset Saved Progress</button>
+        <button class="btn btn-primary btn-sm" id="btnSaveSettings" data-i18n="saveClose">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VERIFICATION MODAL -->
+<div class="modal-backdrop" id="verifyModal">
+  <div class="modal-box">
+    <div class="card-title">
+      <span data-i18n="verifyTitle">Automated Geometric &amp; Logical Verification Suite</span>
+      <button class="btn btn-sm" id="btnCloseVerify">✕</button>
+    </div>
+    <div id="verifyResultsBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function() {
+'use strict';
+
+/* ============================================================================
+   1. BILINGUAL DICTIONARY (ENGLISH & TELUGU - తెలుగు)
+   ============================================================================ */
+const I18N = {
+  en: {
+    appTitle: "APTITUDE MASTER LAB – MIRROR & WATER IMAGES",
+    appSubtitle: "UNIT 40 • Offline Geometric Reflection Simulator (SSC / RRB / UPSC / TSPSC / APPSC)",
+    settings: "Settings", fullscreen: "Full Screen", reset: "Reset",
+    settingsTitle: "Laboratory Settings", showGrid: "Show Coordinate Grid",
+    showCoords: "Show Point Coordinates (x, y)", showDist: "Show Perpendicular Distance Lines",
+    snapGrid: "Snap Dragging to 0.5 Grid Units", glyphRenderer: "Glyph Rendering Mode",
+    clearProgress: "Reset Saved Progress", saveClose: "Save & Close",
+    verifyTitle: "Automated Geometric & Logical Verification Suite",
+    mirrorImage: "Mirror Image", waterImage: "Water Image", reflection: "Reflection",
+    horizontalReflection: "Horizontal Reflection", verticalReflection: "Vertical Reflection",
+    doubleReflection: "Double Reflection (180°)", reflectionAxis: "Reflection Axis",
+    mirrorLine: "Mirror Line", waterSurface: "Water Surface",
+    object: "Object", image: "Image", symmetry: "Symmetry", asymmetry: "Asymmetry",
+    leftRightRev: "Left-Right Reversal", topBottomRev: "Top-Bottom Reversal",
+    orientation: "Orientation", distance: "Distance", position: "Position",
+    objDist: "Object Distance", imgDist: "Image Distance",
+    origCoords: "Original Coords", reflCoords: "Reflected Coords",
+    axisPos: "Axis Position", symStatus: "Symmetry Status",
+    examShortcut: "Exam Shortcut", bookmark: "Bookmark to Notebook",
+    animate: "Animate Reflection", resetView: "Reset View",
+    showOriginal: "Show Original", showAxis: "Show Axis", showOverlay: "Overlay Compare",
+    splitView: "Split View", ripples: "Water Ripples",
+    navGroups: {
+      core: "Core Foundations",
+      axes: "Axis Laboratories",
+      chars: "Letters, Numbers & Words",
+      geom: "Geometry & Simulators",
+      mastery: "Exam Mastery & Analytics"
+    },
+    modules: {
+      dashboard: "Dashboard & Progress",
+      fundamentals: "1. Mirror & Water Fundamentals",
+      mirror: "2. Mirror Images (Vertical)",
+      water: "3. Water Images (Horizontal)",
+      horizontal: "4. Horizontal Reflections Lab",
+      vertical: "5. Vertical Reflections Lab",
+      capitals: "6. Capital Letters (A–Z)",
+      lowercase: "7. Lowercase Letters (a–z)",
+      numbers: "8. Number Reflections (0–9)",
+      words: "9. Words & Sequences",
+      figures: "10. Geometrical Figures Lab",
+      symmetry: "11. Symmetry Analysis Lab",
+      movMirror: "12. Movable Mirror Lab",
+      movWater: "13. Movable Water Surface",
+      combined: "14. Combined / Double Lab",
+      compare: "15. Mirror vs Water Compare",
+      shortcuts: "16. Exam Shortcut Master",
+      editor: "17. Construction Editor",
+      examples: "18. Worked Examples Engine",
+      speed: "19. Visual Speed Training",
+      formulas: "20. Formula & Rule Reference",
+      analytics: "21. Progress Analytics",
+      notebook: "22. Mistake & Revision Notebook"
+    },
+    mirrorDef: "A mirror image is produced by reflecting an object across a vertical mirror line (x = c), resulting in a left-right reversal while top and bottom remain unchanged.",
+    waterDef: "A water image is produced by reflecting an object across a horizontal water surface (y = c), resulting in a top-bottom reversal while left and right remain unchanged.",
+    doubleDef: "Applying both a vertical reflection (x = c₁) and a horizontal reflection (y = c₂) is mathematically identical to a 180° rotation around their intersection point (c₁, c₂).",
+    inspectorTitle: "Live Geometric Telemetry",
+    markComplete: "Mark Module Complete",
+    completed: "Completed",
+    stepPrev: "Prev Step", stepNext: "Next Step", stepFull: "Full Reflection",
+    exportReport: "Export Progress Report (.txt)"
+  },
+  te: {
+    appTitle: "ఆప్టిట్యూడ్ మాస్టర్ ల్యాబ్ – దర్పణ & నీటి ప్రతిబింబాలు",
+    appSubtitle: "యూనిట్ 40 • ఆఫ్‌లైన్ జ్యామితీయ ప్రతిబింబ సిమ్యులేటర్ (SSC / RRB / UPSC / TSPSC / APPSC)",
+    settings: "సెట్టింగ్స్", fullscreen: "ఫుల్ స్క్రీన్", reset: "రీసెట్",
+    settingsTitle: "ప్రయోగశాల సెట్టింగ్స్", showGrid: "నిరూపక గ్రిడ్ చూపు",
+    showCoords: "బిందువుల నిరూపకాలు (x, y) చూపు", showDist: "లంబ దూర రేఖలు చూపు",
+    snapGrid: "0.5 గ్రిడ్ యూనిట్లకు స్నాప్ చేయి", glyphRenderer: "అక్షర రెండరింగ్ విధానం",
+    clearProgress: "సేవ్ చేసిన ప్రగతిని తొలగించు", saveClose: "సేవ్ & మూసివేయి",
+    verifyTitle: "స్వయంచాలక జ్యామితీయ & తార్కిక పరీక్షా సూట్",
+    mirrorImage: "దర్పణ ప్రతిబింబం", waterImage: "నీటి ప్రతిబింబం", reflection: "ప్రతిబింబం",
+    horizontalReflection: "క్షితిజ సమాంతర ప్రతిబింబం", verticalReflection: "నిలువు అక్ష ప్రతిబింబం",
+    doubleReflection: "ద్వంద్వ ప్రతిబింబం (180°)", reflectionAxis: "ప్రతిబింబ అక్షం",
+    mirrorLine: "దర్పణ రేఖ", waterSurface: "నీటి ఉపరితలం",
+    object: "వస్తువు", image: "ప్రతిబింబం", symmetry: "సమరూపత", asymmetry: "అసమరూపత",
+    leftRightRev: "ఎడమ-కుడి మార్పు", topBottomRev: "పై-కింద మార్పు",
+    orientation: "దిశానిర్దేశం", distance: "దూరం", position: "స్థానం",
+    objDist: "వస్తువు దూరం", imgDist: "ప్రతిబింబ దూరం",
+    origCoords: "అసలు నిరూపకాలు", reflCoords: "ప్రతిబింబ నిరూపకాలు",
+    axisPos: "అక్షం స్థానం", symStatus: "సమరూపత స్థితి",
+    examShortcut: "పరీక్షా షార్ట్‌కట్", bookmark: "నోట్‌బుక్‌లో సేవ్ చేయి",
+    animate: "ప్రతిబింబ యానిమేషన్", resetView: "వ్యూ రీసెట్",
+    showOriginal: "వస్తువు చూపు", showAxis: "అక్షం చూపు", showOverlay: "ఓవర్‌లే పోలిక",
+    splitView: "స్ప్లిట్ వ్యూ", ripples: "నీటి అలలు",
+    navGroups: {
+      core: "ప్రాథమిక అంశాలు",
+      axes: "అక్ష ప్రయోగశాలలు",
+      chars: "అక్షరాలు, సంఖ్యలు & పదాలు",
+      geom: "జ్యామితి & సిమ్యులేటర్లు",
+      mastery: "పరీక్షా నైపుణ్యం & ప్రగతి"
+    },
+    modules: {
+      dashboard: "డాష్‌బోర్డ్ & ప్రగతి",
+      fundamentals: "1. దర్పణ & నీటి ప్రాథమికాలు",
+      mirror: "2. దర్పణ ప్రతిబింబాలు (నిలువు)",
+      water: "3. నీటి ప్రతిబింబాలు (అడ్డం)",
+      horizontal: "4. క్షితిజ సమాంతర ప్రతిబింబ ల్యాబ్",
+      vertical: "5. నిలువు అక్ష ప్రతిబింబ ల్యాబ్",
+      capitals: "6. పెద్ద అక్షరాలు (A–Z)",
+      lowercase: "7. చిన్న అక్షరాలు (a–z)",
+      numbers: "8. సంఖ్యల ప్రతిబింబాలు (0–9)",
+      words: "9. పదాలు & సంఖ్యా శ్రేణులు",
+      figures: "10. జ్యామితీయ ఆకారాల ల్యాబ్",
+      symmetry: "11. సమరూపత విశ్లేషణ ల్యాబ్",
+      movMirror: "12. కదిలే దర్పణ సిమ్యులేటర్",
+      movWater: "13. కదిలే నీటి ఉపరితల ల్యాబ్",
+      combined: "14. ద్వంద్వ ప్రతిబింబ ల్యాబ్",
+      compare: "15. దర్పణ vs నీటి పోలిక",
+      shortcuts: "16. పరీక్షా షార్ట్‌కట్ మాస్టర్",
+      editor: "17. ప్రతిబింబ నిర్మాణ ఎడిటర్",
+      examples: "18. సాధించిన ఉదాహరణలు",
+      speed: "19. దృశ్య వేగ శిక్షణ",
+      formulas: "20. సూత్రాలు & నియమాలు",
+      analytics: "21. ప్రగతి విశ్లేషణ",
+      notebook: "22. తప్పులు & రివిజన్ నోట్‌బుక్"
+    },
+    mirrorDef: "ఒక వస్తువును నిలువు దర్పణ రేఖ (x = c) కు సంబంధించి ప్రతిబింబించినప్పుడు ఎడమ-కుడి మార్పుతో ఏర్పడే చిత్రాన్ని దర్పణ ప్రతిబింబం (Mirror Image) అంటారు. పై మరియు కింద భాగాలు మారవు.",
+    waterDef: "ఒక వస్తువును అడ్డంగా ఉన్న నీటి ఉపరితలం (y = c) కు సంబంధించి ప్రతిబింబించినప్పుడు పై-కింద మార్పుతో ఏర్పడే చిత్రాన్ని నీటి ప్రతిబింబం (Water Image) అంటారు. ఎడమ మరియు కుడి భాగాలు మారవు.",
+    doubleDef: "నిలువు ప్రతిబింబం (x = c₁) మరియు క్షితిజ సమాంతర ప్రతిబింబం (y = c₂) రెండింటినీ వరుసగా వర్తింపజేస్తే, అది వాటి ఖండన బిందువు (c₁, c₂) చుట్టూ 180° భ్రమణానికి (Rotation) సమానం.",
+    inspectorTitle: "జ్యామితీయ గణాంకాలు",
+    markComplete: "మాడ్యూల్ పూర్తయిందని గుర్తించు",
+    completed: "పూర్తయింది",
+    stepPrev: "మునుపటి దశ", stepNext: "తదుపరి దశ", stepFull: "పూర్తి ప్రతిబింబం",
+    exportReport: "ప్రగతి నివేదిక డౌన్‌లోడ్ (.txt)"
+  }
+};
+
+function t(key) {
+  const parts = key.split('.');
+  let cur = I18N[state.lang];
+  for (const p of parts) { cur = cur ? cur[p] : undefined; }
+  return cur !== undefined ? cur : key;
+}
+function bi(en, te) { return state.lang === 'te' ? te : en; }
+
+/* ============================================================================
+   2. MATHEMATICAL REFLECTION COMPUTATION ENGINE
+   ============================================================================ */
+const ReflectionEngine = {
+  // Mathematical coordinates: x right (+), y up (+)
+  reflectVertical(pt, c = 0) {
+    return { x: +(2 * c - pt.x).toFixed(4), y: +pt.y.toFixed(4) };
+  },
+  reflectHorizontal(pt, c = 0) {
+    return { x: +pt.x.toFixed(4), y: +(2 * c - pt.y).toFixed(4) };
+  },
+  reflectDouble(pt, cx = 0, cy = 0) {
+    return { x: +(2 * cx - pt.x).toFixed(4), y: +(2 * cy - pt.y).toFixed(4) };
+  },
+  // Arbitrary line through A with direction angle theta (radians)
+  reflectArbitraryLine(pt, ax, ay, angleRad) {
+    const ux = Math.cos(angleRad), uy = Math.sin(angleRad);
+    const dx = pt.x - ax, dy = pt.y - ay;
+    const proj = dx * ux + dy * uy;
+    const qx = ax + proj * ux, qy = ay + proj * uy;
+    return { x: +(2 * qx - pt.x).toFixed(4), y: +(2 * qy - pt.y).toFixed(4) };
+  },
+  rotatePoint(pt, cx, cy, deg) {
+    const r = (deg * Math.PI) / 180;
+    const cos = Math.cos(r), sin = Math.sin(r);
+    const dx = pt.x - cx, dy = pt.y - cy;
+    return { x: +(cx + dx * cos - dy * sin).toFixed(4), y: +(cy + dx * sin + dy * cos).toFixed(4) };
+  },
+  scalePoint(pt, cx, cy, s) {
+    return { x: +(cx + (pt.x - cx) * s).toFixed(4), y: +(cy + (pt.y - cy) * s).toFixed(4) };
+  },
+  distPoints(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  },
+  distToVertical(pt, c) {
+    return Math.abs(pt.x - c);
+  },
+  distToHorizontal(pt, c) {
+    return Math.abs(pt.y - c);
+  },
+  signedArea(pts) {
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+      a += (p1.x * p2.y - p2.x * p1.y);
+    }
+    return a / 2;
+  },
+  centroid(pts) {
+    if (!pts.length) return { x: 0, y: 0 };
+    const sx = pts.reduce((s, p) => s + p.x, 0);
+    const sy = pts.reduce((s, p) => s + p.y, 0);
+    return { x: +(sx / pts.length).toFixed(2), y: +(sy / pts.length).toFixed(2) };
+  },
+  transformPolygon(pts, mode, cx = 0, cy = 0, angleRad = 0) {
+    return pts.map(p => {
+      if (mode === 'vertical' || mode === 'mirror') return this.reflectVertical(p, cx);
+      if (mode === 'horizontal' || mode === 'water') return this.reflectHorizontal(p, cy);
+      if (mode === 'double') return this.reflectDouble(p, cx, cy);
+      if (mode === 'arbitrary') return this.reflectArbitraryLine(p, cx, cy, angleRad);
+      return { ...p };
+    });
+  },
+  // Check if reflected point set coincides with original point set within tolerance
+  checkSymmetry(pts, mode, cx = 0, cy = 0, angleRad = 0, tol = 0.06) {
+    const refl = this.transformPolygon(pts, mode, cx, cy, angleRad);
+    let maxErr = 0;
+    for (const rp of refl) {
+      let minD = Infinity;
+      for (const op of pts) {
+        const d = this.distPoints(rp, op);
+        if (d < minD) minD = d;
+      }
+      if (minD > maxErr) maxErr = minD;
+    }
+    return { symmetric: maxErr <= tol, maxError: +maxErr.toFixed(3) };
+  },
+  // Coordinate system mapping: Math (x right, y up) <-> SVG (sx right, sy down)
+  mathToSvg(pt, vp) {
+    return {
+      x: vp.ox + pt.x * vp.scale,
+      y: vp.oy - pt.y * vp.scale
+    };
+  },
+  svgToMath(sx, sy, vp) {
+    return {
+      x: (sx - vp.ox) / vp.scale,
+      y: (vp.oy - sy) / vp.scale
+    };
+  }
+};
+
+/* ============================================================================
+   3. BUNDLED GEOMETRIC VECTOR GLYPH ENGINE (A-Z, a-z, 0-9)
+      Standardized 0..100 box: Cap-top y=10, x-height y=38, Baseline y=80, Descender y=96
+      Center x=50. Designed for exact, font-independent reflection symmetry!
+   ============================================================================ */
+const VECTOR_GLYPHS = {
+  // CAPITALS (symmetric letters are mathematically symmetric about x=50 and/or y=45)
+  'A': 'M 20 80 L 50 10 L 80 80 M 32 54 L 68 54',
+  'B': 'M 26 10 L 26 80 M 26 10 L 56 10 C 74 10 74 45 56 45 L 26 45 M 26 45 L 56 45 C 74 45 74 80 56 80 L 26 80',
+  'C': 'M 74 22 C 66 12 56 10 46 10 C 26 10 22 28 22 45 C 22 62 26 80 46 80 C 56 80 66 78 74 68',
+  'D': 'M 26 10 L 26 80 M 26 10 L 48 10 C 74 10 76 28 76 45 C 76 62 74 80 48 80 L 26 80',
+  'E': 'M 72 10 L 28 10 L 28 80 L 72 80 M 28 45 L 64 45',
+  'F': 'M 72 10 L 28 10 L 28 80 M 28 45 L 62 45',
+  'G': 'M 74 22 C 66 12 56 10 46 10 C 26 10 22 28 22 45 C 22 62 26 80 48 80 C 66 80 74 70 74 52 L 50 52',
+  'H': 'M 26 10 L 26 80 M 74 10 L 74 80 M 26 45 L 74 45',
+  'I': 'M 32 10 L 68 10 M 50 10 L 50 80 M 32 80 L 68 80',
+  'J': 'M 34 10 L 70 10 M 58 10 L 58 62 C 58 76 48 80 38 80 C 28 80 24 72 24 64',
+  'K': 'M 28 10 L 28 80 M 74 10 L 28 45 L 74 80',
+  'L': 'M 28 10 L 28 80 L 74 80',
+  'M': 'M 20 80 L 20 10 L 50 52 L 80 10 L 80 80',
+  'N': 'M 24 80 L 24 10 L 76 80 L 76 10',
+  'O': 'M 50 10 C 72 10 78 26 78 45 C 78 64 72 80 50 80 C 28 80 22 64 22 45 C 22 26 28 10 50 10 Z',
+  'P': 'M 28 80 L 28 10 L 56 10 C 74 10 74 46 56 46 L 28 46',
+  'Q': 'M 50 10 C 72 10 78 26 78 45 C 78 64 72 80 50 80 C 28 80 22 64 22 45 C 22 26 28 10 50 10 Z M 56 62 L 80 84',
+  'R': 'M 28 80 L 28 10 L 56 10 C 74 10 74 45 56 45 L 28 45 M 52 45 L 74 80',
+  'S': 'M 72 22 C 66 12 56 10 46 10 C 30 10 24 18 24 28 C 24 40 36 42 50 45 C 66 48 76 52 76 64 C 76 74 66 80 50 80 C 36 80 28 76 24 68',
+  'T': 'M 20 10 L 80 10 M 50 10 L 50 80',
+  'U': 'M 24 10 L 24 54 C 24 72 34 80 50 80 C 66 80 76 72 76 54 L 76 10',
+  'V': 'M 20 10 L 50 80 L 80 10',
+  'W': 'M 14 10 L 30 80 L 50 38 L 70 80 L 86 10',
+  'X': 'M 22 10 L 78 80 M 78 10 L 22 80',
+  'Y': 'M 20 10 L 50 46 L 80 10 M 50 46 L 50 80',
+  'Z': 'M 22 10 L 78 10 L 22 80 L 78 80',
+
+  // LOWERCASE (with explicit ascenders y=10 and descenders y=96)
+  'a': 'M 32 46 C 36 38 64 38 68 48 L 68 80 M 68 58 C 56 54 30 56 30 68 C 30 78 42 82 54 80 C 62 78 66 74 68 70',
+  'b': 'M 30 10 L 30 80 M 30 58 C 30 42 42 38 52 38 C 66 38 72 48 72 59 C 72 70 66 80 52 80 C 42 80 30 76 30 59',
+  'c': 'M 70 46 C 64 40 56 38 48 38 C 34 38 28 48 28 59 C 28 70 34 80 48 80 C 56 80 64 78 70 72',
+  'd': 'M 70 10 L 70 80 M 70 58 C 70 42 58 38 48 38 C 34 38 28 48 28 59 C 28 70 34 80 48 80 C 58 80 70 76 70 59',
+  'e': 'M 28 58 L 72 58 C 72 44 62 38 50 38 C 36 38 28 48 28 59 C 28 72 38 80 52 80 C 60 80 66 77 70 72',
+  'f': 'M 66 14 C 58 10 46 12 46 24 L 46 80 M 32 42 L 62 42',
+  'g': 'M 70 38 L 70 82 C 70 94 58 98 46 98 C 38 98 32 95 30 90 M 70 58 C 70 42 58 38 48 38 C 34 38 28 48 28 59 C 28 70 34 80 48 80 C 58 80 70 76 70 59',
+  'h': 'M 30 10 L 30 80 M 30 54 C 34 42 46 38 56 38 C 66 38 70 46 70 56 L 70 80',
+  'i': 'M 50 38 L 50 80 M 50 20 L 50 24',
+  'j': 'M 56 38 L 56 84 C 56 94 48 98 38 96 M 56 20 L 56 24',
+  'k': 'M 30 10 L 30 80 M 68 38 L 30 60 L 70 80',
+  'l': 'M 50 10 L 50 80',
+  'm': 'M 18 80 L 18 38 M 18 52 C 22 40 34 38 42 40 C 48 42 50 48 50 56 L 50 80 M 50 52 C 54 40 66 38 74 40 C 80 42 82 48 82 56 L 82 80',
+  'n': 'M 30 80 L 30 38 M 30 54 C 34 42 46 38 56 38 C 66 38 70 46 70 56 L 70 80',
+  'o': 'M 50 38 C 66 38 72 47 72 59 C 72 71 66 80 50 80 C 34 80 28 71 28 59 C 28 47 34 38 50 38 Z',
+  'p': 'M 30 38 L 30 96 M 30 58 C 30 42 42 38 52 38 C 66 38 72 48 72 59 C 72 70 66 80 52 80 C 42 80 30 76 30 59',
+  'q': 'M 70 38 L 70 96 M 70 58 C 70 42 58 38 48 38 C 34 38 28 48 28 59 C 28 70 34 80 48 80 C 58 80 70 76 70 59',
+  'r': 'M 34 80 L 34 38 M 34 54 C 38 42 50 38 64 40',
+  's': 'M 68 46 C 62 39 54 38 46 38 C 34 38 30 44 30 50 C 30 58 40 58 50 60 C 62 62 70 64 70 71 C 70 77 62 80 48 80 C 38 80 32 77 28 72',
+  't': 'M 46 16 L 46 70 C 46 78 52 80 62 78 M 32 38 L 62 38',
+  'u': 'M 30 38 L 30 64 C 30 76 40 80 50 80 C 60 80 70 74 70 62 L 70 38 L 70 80',
+  'v': 'M 26 38 L 50 80 L 74 38',
+  'w': 'M 18 38 L 32 80 L 50 48 L 68 80 L 82 38',
+  'x': 'M 28 38 L 72 80 M 72 38 L 28 80',
+  'y': 'M 28 38 L 50 78 M 72 38 L 40 96',
+  'z': 'M 28 38 L 72 38 L 28 80 L 72 80',
+
+  // DIGITS 0-9 (0 and 8 symmetric both ways; 3 symmetric horizontally)
+  '0': 'M 50 10 C 70 10 74 26 74 45 C 74 64 70 80 50 80 C 30 80 26 64 26 45 C 26 26 30 10 50 10 Z',
+  '1': 'M 34 24 L 52 10 L 52 80 M 32 80 L 70 80',
+  '2': 'M 28 26 C 30 14 40 10 52 10 C 64 10 72 18 72 28 C 72 42 54 52 26 80 L 74 80',
+  '3': 'M 30 16 C 36 10 54 10 64 16 C 72 22 72 38 56 45 L 44 45 M 56 45 C 72 52 72 68 64 74 C 54 80 36 80 30 74',
+  '4': 'M 62 80 L 62 10 L 24 56 L 76 56',
+  '5': 'M 70 10 L 32 10 L 28 42 C 36 36 52 36 62 42 C 72 48 74 64 64 74 C 54 82 34 82 26 72',
+  '6': 'M 68 18 C 60 10 46 10 36 18 C 24 28 24 62 34 74 C 44 82 64 82 72 70 C 78 58 70 42 52 42 C 38 42 28 50 28 60',
+  '7': 'M 24 10 L 76 10 L 40 80',
+  '8': 'M 50 10 C 66 10 70 20 70 28 C 70 38 62 45 50 45 C 38 45 30 38 30 28 C 30 20 34 10 50 10 Z M 50 45 C 62 45 70 52 70 62 C 70 70 66 80 50 80 C 34 80 30 70 30 62 C 30 52 38 45 50 45 Z',
+  '9': 'M 32 72 C 40 80 54 80 64 72 C 76 62 76 28 66 16 C 56 8 36 8 28 20 C 22 32 30 48 48 48 C 62 48 72 40 72 30',
+  '.': 'M 48 74 L 52 74 L 52 78 L 48 78 Z',
+  '-': 'M 30 48 L 70 48',
+  ' ': ''
+};
+
+// Exact symmetry classification for bundled vector glyphs
+const GLYPH_SYMMETRY = {
+  capV: new Set(['A','H','I','M','O','T','U','V','W','X','Y']),
+  capH: new Set(['B','C','D','E','H','I','K','O','X']),
+  lowV: new Set(['i','l','o','v','w','x']),
+  lowH: new Set(['c','l','o','x']),
+  digV: new Set(['0','8']),
+  digH: new Set(['0','3','8']),
+  fontDep: new Set(['B','K','E','1','3','8','a','g','i','l','t','u','v','w','x'])
+};
+
+function getCharSymmetry(ch) {
+  let v = false, h = false;
+  if (ch >= 'A' && ch <= 'Z') { v = GLYPH_SYMMETRY.capV.has(ch); h = GLYPH_SYMMETRY.capH.has(ch); }
+  else if (ch >= 'a' && ch <= 'z') { v = GLYPH_SYMMETRY.lowV.has(ch); h = GLYPH_SYMMETRY.lowH.has(ch); }
+  else if (ch >= '0' && ch <= '9') { v = GLYPH_SYMMETRY.digV.has(ch); h = GLYPH_SYMMETRY.digH.has(ch); }
+  return { v, h, both: v && h, none: !v && !h, fontDep: GLYPH_SYMMETRY.fontDep.has(ch) };
+}
+
+// Render a string as an SVG group of true vector paths (or transformed SVG text in system mode)
+function renderGlyphStringSVG(text, opts = {}) {
+  const {
+    x = 0, y = 0, charW = 56, lineH = 72, scale = 0.65,
+    color = '#60a5fa', strokeW = 7, mode = state.settings.glyphMode
+  } = opts;
+  const lines = String(text || '').split('\n');
+  let out = `<g transform="translate(${x}, ${y})">`;
+  lines.forEach((line, li) => {
+    const ly = li * lineH * scale;
+    if (mode === 'system') {
+      out += `<text x="0" y="${ly + 60 * scale}" fill="${color}" font-family="system-ui, Arial, sans-serif" font-weight="700" font-size="${72 * scale}" letter-spacing="2">${escapeHtml(line)}</text>`;
+    } else {
+      for (let ci = 0; ci < line.length; ci++) {
+        const ch = line[ci];
+        const path = VECTOR_GLYPHS[ch];
+        const lx = ci * charW * scale;
+        if (path !== undefined) {
+          if (path) {
+            out += `<g transform="translate(${lx}, ${ly}) scale(${scale})"><path d="${path}" fill="none" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+          }
+        } else {
+          // Fallback for symbols/Telugu characters: genuine SVG text inside transformed group
+          out += `<text x="${lx + 8 * scale}" y="${ly + 66 * scale}" fill="${color}" font-family="system-ui, sans-serif" font-weight="700" font-size="${64 * scale}">${escapeHtml(ch)}</text>`;
+        }
+      }
+    }
+  });
+  out += `</g>`;
+  return out;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ============================================================================
+   4. SHAPE LIBRARY (MATHEMATICAL CARTESIAN COORDINATES)
+   ============================================================================ */
+const SHAPE_TEMPLATES = {
+  asymArrow: {
+    nameEn: 'Asymmetric Flag Arrow', nameTe: 'అసమరూప జెండా బాణం',
+    pts: [{x:-3,y:-1},{x:-3,y:2},{x:-1.2,y:2},{x:-1.2,y:0.6},{x:-2.3,y:0.6},{x:-2.3,y:-1}],
+    accentPt: {x:-1.2,y:2}
+  },
+  rightTri: {
+    nameEn: 'Right Triangle', nameTe: 'లంబకోణ త్రిభుజం',
+    pts: [{x:-3.5,y:-1.5},{x:-1,y:-1.5},{x:-3.5,y:2}]
+  },
+  equilTri: {
+    nameEn: 'Equilateral Triangle', nameTe: 'సమబాహు త్రిభుజం',
+    pts: [{x:-3.5,y:-1.2},{x:-1.1,y:-1.2},{x:-2.3,y:0.88}]
+  },
+  isosTri: {
+    nameEn: 'Isosceles Triangle', nameTe: 'సమద్విబాహు త్రిభుజం',
+    pts: [{x:-3.4,y:-1.5},{x:-1.4,y:-1.5},{x:-2.4,y:2}]
+  },
+  square: {
+    nameEn: 'Square', nameTe: 'చతురస్రం',
+    pts: [{x:-3.5,y:-1},{x:-1.5,y:-1},{x:-1.5,y:1},{x:-3.5,y:1}]
+  },
+  rectangle: {
+    nameEn: 'Rectangle', nameTe: 'దీర్ఘచతురస్రం',
+    pts: [{x:-4,y:-1},{x:-1.2,y:-1},{x:-1.2,y:1.2},{x:-4,y:1.2}]
+  },
+  rhombus: {
+    nameEn: 'Rhombus', nameTe: 'సమచతుర్భుజం',
+    pts: [{x:-2.5,y:-1.8},{x:-1.2,y:0},{x:-2.5,y:1.8},{x:-3.8,y:0}]
+  },
+  parallelogram: {
+    nameEn: 'Parallelogram', nameTe: 'సమాంతర చతుర్భుజం',
+    pts: [{x:-4.2,y:-0.8},{x:-1.2,y:-0.8},{x:-0.4,y:0.9},{x:-3.4,y:0.9}]
+  },
+  pentagon: {
+    nameEn: 'Pentagon', nameTe: 'పంచభుజి',
+    pts: Array.from({length:5}, (_,i) => {
+      const a = Math.PI/2 + (i*2*Math.PI)/5;
+      return {x: +(-2.5 + 1.5*Math.cos(a)).toFixed(2), y: +(0.2 + 1.5*Math.sin(a)).toFixed(2)};
+    })
+  },
+  hexagon: {
+    nameEn: 'Hexagon', nameTe: 'షడ్భుజి',
+    pts: Array.from({length:6}, (_,i) => {
+      const a = (i*2*Math.PI)/6;
+      return {x: +(-2.5 + 1.4*Math.cos(a)).toFixed(2), y: +(0.2 + 1.4*Math.sin(a)).toFixed(2)};
+    })
+  },
+  arrowUp: {
+    nameEn: 'Upward Arrow', nameTe: 'పైకి చూపే బాణం',
+    pts: [{x:-2.8,y:-1.5},{x:-2.2,y:-1.5},{x:-2.2,y:0.5},{x:-1.4,y:0.5},{x:-2.5,y:2},{x:-3.6,y:0.5},{x:-2.8,y:0.5}]
+  },
+  star: {
+    nameEn: '5-Point Star', nameTe: '5-కోణాల నక్షత్రం',
+    pts: Array.from({length:10}, (_,i) => {
+      const a = Math.PI/2 + (i*Math.PI)/5;
+      const r = i%2===0 ? 1.6 : 0.7;
+      return {x: +(-2.5 + r*Math.cos(a)).toFixed(2), y: +(0.2 + r*Math.sin(a)).toFixed(2)};
+    })
+  },
+  lShape: {
+    nameEn: 'Asymmetric L-Block', nameTe: 'అసమరూప L-ఆకారం',
+    pts: [{x:-3.5,y:-1.5},{x:-1.2,y:-1.5},{x:-1.2,y:-0.5},{x:-2.5,y:-0.5},{x:-2.5,y:2},{x:-3.5,y:2}]
+  },
+  semicircle: {
+    nameEn: 'Semicircle', nameTe: 'అర్ధవృత్తం',
+    pts: Array.from({length:13}, (_,i) => {
+      const a = (i*Math.PI)/12;
+      return {x: +(-2.5 + 1.5*Math.cos(a)).toFixed(2), y: +(-0.5 + 1.5*Math.sin(a)).toFixed(2)};
+    })
+  },
+  circle: {
+    nameEn: 'Circle (16-gon approx)', nameTe: 'వృత్తం',
+    pts: Array.from({length:16}, (_,i) => {
+      const a = (i*2*Math.PI)/16;
+      return {x: +(-2.5 + 1.4*Math.cos(a)).toFixed(2), y: +(0.2 + 1.4*Math.sin(a)).toFixed(2)};
+    })
+  }
+};
+
+/* ============================================================================
+   5. EXAM SHORTCUTS, WORKED EXAMPLES & FORMULAS DATA
+   ============================================================================ */
+const SHORTCUTS_DATA = [
+  { id:'S1', cat:'Axis', nameEn:'1. Identify the Reflection Axis First', nameTe:'1. ముందుగా ప్రతిబింబ అక్షాన్ని గుర్తించండి',
+    principle:'Vertical axis (x = c) → Mirror Image; Horizontal axis (y = c) → Water Image.',
+    when:'Always the very first step in any exam question.',
+    trad:'Mentally rotating the whole figure without checking where the mirror line MN is placed.',
+    fast:'Locate line MN/AB immediately. If placed right/left → Left-Right flip. If placed bottom/top → Top-Bottom flip.',
+    ex:'Mirror at right of "E" → backwards "Ǝ". Mirror at bottom of "E" → same "E" (horizontally symmetric).',
+    time:'Saves 8–10 seconds and prevents the #1 exam blunder.',
+    mistake:'Treating a bottom mirror line (PQ) as a vertical mirror.',
+    limit:'Watch for diagonal mirror lines (45°), which swap x and y.',
+    teExp:'ప్రశ్నలో దర్పణ రేఖ నిలువుగా ఉందో (ఎడమ-కుడి మార్పు) లేక అడ్డంగా ఉందో (పై-కింద మార్పు) ముందుగా గమనించాలి.' },
+  { id:'S2', cat:'Mirror', nameEn:'2. Mirror Means Left-Right Reversal Only', nameTe:'2. దర్పణం అంటే ఎడమ-కుడి మార్పు మాత్రమే',
+    principle:'(x, y) → (2c - x, y): y-coordinate never changes.',
+    when:'Any vertical mirror image question.',
+    trad:'Redrawing every line of the figure.',
+    fast:'Check the top-most and bottom-most elements. Any option that flips top and bottom is immediately eliminated!',
+    ex:'An upward arrow with a dot on its left becomes an upward arrow with a dot on its right.',
+    time:'Eliminates 2 out of 4 MCQ options in under 3 seconds.',
+    mistake:'Accidentally inverting triangles pointing up to point down.',
+    limit:'Applies strictly to vertical mirror axes.',
+    teExp:'నిలువు దర్పణంలో పై భాగం పైనే, కింద భాగం కిందే ఉంటుంది. కేవలం ఎడమ మరియు కుడి మాత్రమే మారుతాయి.' },
+  { id:'S3', cat:'Water', nameEn:'3. Water Means Top-Bottom Reversal Only', nameTe:'3. నీటి ప్రతిబింబం అంటే పై-కింద మార్పు మాత్రమే',
+    principle:'(x, y) → (x, 2c - y): x-coordinate never changes.',
+    when:'Water image or horizontal mirror placed at top/bottom.',
+    trad:'Flipping the whole word backwards like a mirror.',
+    fast:'First letter stays first (leftmost), last letter stays last (rightmost). Only each letter flips upside down!',
+    ex:'Water image of "CAT" still starts with C on the left and ends with inverted T on the right.',
+    time:'Eliminates reversed-order distractors in 2 seconds.',
+    mistake:'Reversing the word order in a water image.',
+    limit:'Applies strictly to horizontal water surfaces.',
+    teExp:'నీటి ప్రతిబింబంలో పదంలోని అక్షరాల క్రమం (ఎడమ నుండి కుడికి) మారదు; ప్రతి అక్షరం పైకి-కిందకు తలకిందులుగా మారుతుంది.' },
+  { id:'S4', cat:'Capitals', nameEn:'4. The 11 Vertically Symmetric Capitals (AHIMOTUVWXY)', nameTe:'4. నిలువు సమరూపత గల 11 పెద్ద అక్షరాలు',
+    principle:'Glyph geometry is invariant under x → 2c - x.',
+    when:'Capital letter & word mirror-image questions.',
+    trad:'Testing each letter individually.',
+    fast:'Memorize mnemonic "A HI MOTU VWXY" (11 letters). These look identical in a vertical mirror.',
+    ex:'"MOM", "WOW", "TOOT", "AHA" remain completely unchanged in a mirror!',
+    time:'Instant recognition in 1 second.',
+    mistake:'Including N, S, or Z (they have rotational symmetry, NOT mirror symmetry!).',
+    limit:'Font style must be symmetric geometric sans-serif.',
+    teExp:'A, H, I, M, O, T, U, V, W, X, Y అనే 11 పెద్ద అక్షరాలు నిలువు దర్పణంలో మారవు.' },
+  { id:'S5', cat:'Capitals', nameEn:'5. The 9 Horizontally Symmetric Capitals (BCDEHIKOX)', nameTe:'5. అడ్డ సమరూపత గల 9 పెద్ద అక్షరాలు',
+    principle:'Glyph geometry is invariant under y → 2c - y.',
+    when:'Water image of capital letters.',
+    trad:'Mentally flipping every letter upside down.',
+    fast:'Memorize "B C D E H I K O X" (9 letters). Their water image matches the original.',
+    ex:'"CODE", "HIDE", "BOX" stay unchanged in water image!',
+    time:'Instant elimination of altered letters.',
+    mistake:'Thinking A, M, W, or U are horizontally symmetric (M becomes W in water!).',
+    limit:'In some fonts, B has a slightly larger lower loop (font-dependent).',
+    teExp:'B, C, D, E, H, I, K, O, X అనే 9 పెద్ద అక్షరాలు నీటి ప్రతిబింబంలో మారవు.' },
+  { id:'S6', cat:'Lowercase', nameEn:'6. Ascender/Descender Swap Rule (b, d, p, q)', nameTe:'6. చిన్న అక్షరాల b, d, p, q మార్పు నియమం',
+    principle:'Vertical mirror swaps b↔d and p↔q. Water image swaps b↔p and d↔q.',
+    when:'Lowercase letter reflection problems.',
+    trad:'Confusing b/d/p/q under stress.',
+    fast:'Mirror: stem stays up/down, loop switches side (b↔d, p↔q). Water: loop stays same side, stem flips up/down (b↔p, d↔q).',
+    ex:'Mirror of "bd" is "bd"! Water image of "bp" is "bp"!',
+    time:'Solves tricky lowercase questions in 2 seconds.',
+    mistake:'Swapping b to q in a single reflection (that requires double reflection!).',
+    limit:'Valid for geometric sans-serif glyphs.',
+    teExp:'దర్పణంలో b↔d మరియు p↔q మారుతాయి. నీటి ప్రతిబింబంలో b↔p మరియు d↔q మారుతాయి.' },
+  { id:'S7', cat:'Numbers', nameEn:'7. Digit Mirror & Water Behaviour (0–9)', nameTe:'7. అంకెల (0–9) ప్రతిబింబ నియమం',
+    principle:'Only 0 and 8 are symmetric in both mirror & water; 3 is symmetric in water.',
+    when:'Number and clock/alphanumeric questions.',
+    trad:'Reversing digits without flipping shapes.',
+    fast:'In mirror image of "247", rightmost digit "7" comes closest to the mirror AND flips left-right.',
+    ex:'Mirror of "808" = "808". Water of "308" = "308".',
+    time:'Saves 5–8 seconds per number string.',
+    mistake:'Writing "742" with unflipped digits for the mirror image of "247".',
+    limit:'Check whether 1 has a top serif or flat base.',
+    teExp:'0 మరియు 8 దర్పణ & నీటి రెండింటిలోనూ మారవు. సంఖ్యా శ్రేణిలో అంకెల స్థానంతో పాటు ఆకారం కూడా మారుతుంది.' },
+  { id:'S8', cat:'Distance', nameEn:'8. Equal Perpendicular Distance Rule (Near Stays Near)', nameTe:'8. సమాన దూర నియమం (దగ్గరిది దగ్గరే)',
+    principle:'|x - c| = |x\' - c| and |y - c| = |y\' - c|.',
+    when:'Complex figures, words, and multi-object scenes.',
+    trad:'Checking the whole figure at once.',
+    fast:'Pick the element CLOSEST to the mirror/water line. In the image, it MUST also be the CLOSEST element.',
+    ex:'In "INDIA |", the last letter "A" is closest to mirror "|", so the mirror image starts with reflected "A" closest to "|".',
+    time:'Eliminates 2–3 options instantly.',
+    mistake:'Placing the farthest element nearest to the mirror.',
+    limit:'Universal geometric law — zero exceptions!',
+    teExp:'దర్పణానికి లేదా నీటి ఉపరితలానికి దగ్గరగా ఉన్న భాగం, ప్రతిబింబంలో కూడా అక్షానికి దగ్గరగానే ఉంటుంది.' },
+  { id:'S9', cat:'Geometry', nameEn:'9. Trace Asymmetric Features (Tails, Shading, Slants)', nameTe:'9. అసమరూప భాగాలను గుర్తించండి',
+    principle:'Diagonal slope m becomes -m under either vertical or horizontal reflection.',
+    when:'Complex geometric patterns and shaded grids.',
+    trad:'Comparing symmetric outer frames (squares/circles).',
+    fast:'Ignore symmetric outer borders. Track ONE slanted line (\\ becomes /) or ONE shaded corner.',
+    ex:'A top-right shaded quadrant moves to top-left in mirror, and bottom-right in water.',
+    time:'Cuts solving time by 60%.',
+    mistake:'Wasting time verifying symmetric circles or outer squares.',
+    limit:'Always confirm at least 2 asymmetric features if options are close.',
+    teExp:'సమరూప బాహ్య ఆకారాలను వదిలి, బాణాలు, వాలు గీతలు (\\ → /), షేడింగ్ ఉన్న మూలలను మాత్రమే పరిశీలించండి.' },
+  { id:'S10', cat:'Double', nameEn:'10. Double Perpendicular Reflection = 180° Rotation', nameTe:'10. ద్వంద్వ ప్రతిబింబం = 180° భ్రమణం',
+    principle:'(x, y) → (2c₁ - x, 2c₂ - y) is identical to 180° rotation about (c₁, c₂).',
+    when:'Mirror followed by Water (or Water followed by Mirror).',
+    trad:'Drawing two separate intermediate reflections.',
+    fast:'Just turn the figure upside down (180° rotation). Order of mirror vs water does NOT matter!',
+    ex:'"b" → mirror "d" → water "q". Rotating "b" by 180° gives "q" directly!',
+    time:'Solves 2-step problems in 1 step.',
+    mistake:'Thinking mirror-then-water differs from water-then-mirror.',
+    limit:'Requires the two axes to be perpendicular (90°).',
+    teExp:'నిలువు మరియు అడ్డ ప్రతిబింబాలు రెండూ చేస్తే అది 180° భ్రమణానికి సమానం. ఏది ముందు చేసినా ఫలితం ఒకటే.' },
+  { id:'S11', cat:'Elimination', nameEn:'11. First-and-Last Character Elimination', nameTe:'11. మొదటి మరియు చివరి అక్షరాల తొలగింపు',
+    principle:'Boundary characters determine overall string reflection validity.',
+    when:'Long 7–10 character alphanumeric strings in SSC/RRB.',
+    trad:'Checking all 10 characters left to right.',
+    fast:'Check only the 1st and last characters first; then check the most asymmetric middle character (like R, J, 2, 5, 7).',
+    ex:'For "SSC2026", check mirrored "6" at start and mirrored "S" at end.',
+    time:'Solves 10-char questions in under 5 seconds.',
+    mistake:'Stopping after checking only the first character when two options share it.',
+    limit:'Always verify middle asymmetric digits if 2 options remain.',
+    teExp:'పొడవైన పదాలలో ముందుగా మొదటి, చివరి అక్షరాలను, ఆపై R, J, 2, 5, 7 వంటి అసమరూప అక్షరాలను తనిఖీ చేయండి.' },
+  { id:'S12', cat:'Symmetry', nameEn:'12. True Symmetry vs Visual Balance Check', nameTe:'12. నిజమైన సమరూపత vs దృశ్య సమతుల్యత',
+    principle:'A figure is symmetric iff R(F) = F point-for-point.',
+    when:'Symmetry and "unchanged image" questions.',
+    trad:'Assuming balanced shapes like S, N, Z, or a parallelogram are mirror-symmetric.',
+    fast:'Fold mentally along the axis. If left half does not land exactly on right half, it is NOT mirror-symmetric.',
+    ex:'A parallelogram looks balanced (rotational symmetry) but has ZERO lines of reflection symmetry!',
+    time:'Prevents classic conceptual traps.',
+    mistake:'Confusing 180° rotational symmetry (N, S, Z, parallelogram) with line symmetry.',
+    limit:'Always check internal lines and shading too.',
+    teExp:'N, S, Z మరియు సమాంతర చతుర్భుజం సమతుల్యంగా కనిపించినా వాటికి ప్రతిబింబ సమరూపత లేదు.' }
+];
+
+const WORKED_EXAMPLES = [
+  { id:'EX1', cat:'Mirror', type:'mirror', kind:'shape', shape:'asymArrow', axis:0,
+    titleEn:'Asymmetric Flag Arrow – Mirror Image', titleTe:'అసమరూప బాణం – దర్పణ ప్రతిబింబం',
+    shortcut:'Near stays near; top stays top; left-right flips.',
+    en:'The vertical mirror at x = 0 maps every point (x, y) to (-x, y). The flag pointing right now points left, at the exact same vertical height.',
+    te:'x = 0 వద్ద నిలువు దర్పణం (x, y) ను (-x, y) గా మారుస్తుంది. కుడివైపు ఉన్న జెండా ఎడమవైపుకు మారుతుంది, ఎత్తు మారదు.' },
+  { id:'EX2', cat:'Water', type:'water', kind:'shape', shape:'arrowUp', axis:0,
+    titleEn:'Upward Arrow – Water Image', titleTe:'పైకి చూపే బాణం – నీటి ప్రతిబింబం',
+    shortcut:'Water flips top-bottom; horizontal x stays identical.',
+    en:'Across the horizontal water surface y = 0, (x, y) maps to (x, -y). The upward tip at y = +2 reflects to a downward tip at y = -2.',
+    te:'y = 0 నీటి ఉపరితలం వద్ద (x, y) → (x, -y) అవుతుంది. y = +2 వద్ద ఉన్న పై కొన y = -2 వద్ద కిందకు చూపుతుంది.' },
+  { id:'EX3', cat:'Capitals', type:'mirror', kind:'text', text:'EXAM', axis:0,
+    titleEn:'Word "EXAM" – Complete Mirror Reflection', titleTe:'"EXAM" పదం – పూర్తి దర్పణ ప్రతిబింబం',
+    shortcut:'M is nearest mirror (stays symmetric); E is farthest and flips.',
+    en:'Both character order and individual glyph shapes reflect across the vertical mirror. M and A are vertically symmetric, while E reverses its horizontal bars.',
+    te:'అక్షరాల క్రమంతో పాటు ప్రతి అక్షర ఆకారం మారుతుంది. M, X, A నిలువు సమరూపత కలిగి ఉంటాయి; E ఎడమ-కుడి తిరుగుతుంది.' },
+  { id:'EX4', cat:'Water', type:'water', kind:'text', text:'CODE', axis:0,
+    titleEn:'Word "CODE" – Water Image Symmetry', titleTe:'"CODE" పదం – నీటి ప్రతిబింబ సమరూపత',
+    shortcut:'C, O, D, E are all horizontally symmetric!',
+    en:'Every letter in CODE (C, O, D, E) has horizontal symmetry. Under y = 0 reflection, the word stays left-to-right and every glyph coincides with its original shape!',
+    te:'CODE లోని C, O, D, E అన్నీ అడ్డ సమరూపత కలిగి ఉంటాయి. అందువల్ల నీటి ప్రతిబింబం అసలు పదంలాగే కనిపిస్తుంది.' },
+  { id:'EX5', cat:'Numbers', type:'mirror', kind:'text', text:'2479', axis:0,
+    titleEn:'Number Sequence "2479" – Mirror Image', titleTe:'"2479" సంఖ్యా శ్రేణి – దర్పణ ప్రతిబింబం',
+    shortcut:'Rightmost digit 9 appears first next to mirror, flipped left-right.',
+    en:'All four digits (2, 4, 7, 9) are asymmetric. Across a vertical mirror, 9 is closest to the mirror and 2 is farthest, with every digit shape geometrically reversed.',
+    te:'2, 4, 7, 9 అన్నీ అసమరూప అంకెలు. దర్పణానికి దగ్గరగా ఉన్న 9 మొదటగా, ప్రతి అంకె ఆకారం తిరిగి కనిపిస్తుంది.' },
+  { id:'EX6', cat:'Lowercase', type:'mirror', kind:'text', text:'bdpq', axis:0,
+    titleEn:'Lowercase "bdpq" – Ascender/Descender Reflection', titleTe:'చిన్న అక్షరాలు "bdpq" – దర్పణ ప్రతిబింబం',
+    shortcut:'Mirror swaps b↔d and p↔q.',
+    en:'In a vertical mirror, q reflects into p, p into q, d into b, and b into d. Notice how ascenders remain above the baseline and descenders remain below.',
+    te:'నిలువు దర్పణంలో b↔d మరియు p↔q గా మారుతాయి. పైకి వెళ్లే గీతలు పైనే, కిందకు వెళ్లే గీతలు కిందే ఉంటాయి.' },
+  { id:'EX7', cat:'Double', type:'double', kind:'shape', shape:'lShape', axis:0,
+    titleEn:'Asymmetric L-Block – Double Reflection (180°)', titleTe:'అసమరూప L-ఆకారం – ద్వంద్వ ప్రతిబింబం',
+    shortcut:'Vertical + Horizontal reflection = 180° rotation about origin.',
+    en:'Applying x = 0 then y = 0 maps (x, y) → (-x, y) → (-x, -y). The L-block ends up rotated 180° in the opposite quadrant.',
+    te:'మొదట x = 0, తర్వాత y = 0 ప్రతిబింబం చేస్తే (x, y) → (-x, -y) అవుతుంది. ఇది 180° భ్రమణానికి సమానం.' },
+  { id:'EX8', cat:'Geometry', type:'mirror', kind:'shape', shape:'rightTri', axis:1,
+    titleEn:'Right Triangle – Shifted Mirror Line (x = 1)', titleTe:'లంబకోణ త్రిభుజం – కదిలిన దర్పణ రేఖ (x = 1)',
+    shortcut:'Use x\' = 2c - x with c = 1.',
+    en:'With mirror at x = 1, a vertex at (-1, -1.5) is 2 units left of the mirror, so its image is 2 units right at x\' = 2(1) - (-1) = +3.',
+    te:'దర్పణ రేఖ x = 1 వద్ద ఉన్నప్పుడు, (-1, -1.5) బిందువు 2 యూనిట్ల దూరంలో ఉంది. దాని ప్రతిబింబం x\' = 2(1) - (-1) = +3 వద్ద ఏర్పడుతుంది.' },
+  { id:'EX9', cat:'Symmetry', type:'mirror', kind:'shape', shape:'parallelogram', axis:0,
+    titleEn:'Parallelogram – Asymmetric Under Mirror', titleTe:'సమాంతర చతుర్భుజం – సమరూపత పరీక్ష',
+    shortcut:'Slant \\ reverses to / — NOT mirror symmetric!',
+    en:'Even though a parallelogram looks balanced, reflecting it vertically reverses its slant direction. Thus it has NO vertical or horizontal line of symmetry.',
+    te:'సమాంతర చతుర్భుజం సమతుల్యంగా కనిపించినా, దర్పణంలో దాని వాలు దిశ మారుతుంది. కాబట్టి దీనికి ప్రతిబింబ సమరూపత లేదు.' },
+  { id:'EX10', cat:'Water', type:'water', kind:'text', text:'SSC2026', axis:0,
+    titleEn:'Alphanumeric "SSC2026" – Water Image', titleTe:'"SSC2026" – నీటి ప్రతిబింబం',
+    shortcut:'Order stays S-S-C-2-0-2-6; C and 0 remain unchanged.',
+    en:'Under horizontal water reflection, character order is preserved left-to-right. C and 0 are horizontally symmetric; S, 2, and 6 invert top-to-bottom.',
+    te:'నీటి ప్రతిబింబంలో అక్షరాల క్రమం మారదు. C మరియు 0 మారకుండా ఉంటాయి; S, 2, 6 పైకి-కిందకు తిరుగుతాయి.' }
+];
+
+const FORMULAS_DATA = [
+  { id:'F1', titleEn:'Vertical Reflection (Mirror Image)', titleTe:'నిలువు ప్రతిబింబం (దర్పణ ప్రతిబింబం)',
+    formula:"P(x, y) → P'(2c − x, y)   [Axis: x = c]",
+    varsEn:'c = x-coordinate of vertical mirror line; when c = 0, P\' = (-x, y).',
+    varsTe:'c = నిలువు దర్పణ రేఖ x-నిరూపకం; c = 0 అయినప్పుడు P\' = (-x, y).',
+    ex:'Mirror at x = 2: P(-1, 3) → P\'(2(2) - (-1), 3) = (5, 3).',
+    shortcut:'y never changes; distance |x - c| stays equal.',
+    mistake:'Changing the sign of y instead of x.' },
+  { id:'F2', titleEn:'Horizontal Reflection (Water Image)', titleTe:'క్షితిజ సమాంతర ప్రతిబింబం (నీటి ప్రతిబింబం)',
+    formula:"P(x, y) → P'(x, 2c − y)   [Axis: y = c]",
+    varsEn:'c = y-coordinate of horizontal water surface; when c = 0, P\' = (x, -y).',
+    varsTe:'c = నీటి ఉపరితల y-నిరూపకం; c = 0 అయినప్పుడు P\' = (x, -y).',
+    ex:'Water at y = -1: P(4, 2) → P\'(4, 2(-1) - 2) = (4, -4).',
+    shortcut:'x never changes; vertical height above water equals depth below.',
+    mistake:'Reversing left-right order of words in water images.' },
+  { id:'F3', titleEn:'Combined Perpendicular Reflection (Double)', titleTe:'ద్వంద్వ లంబ ప్రతిబింబం',
+    formula:"P(x, y) → P''(2c₁ − x, 2c₂ − y) ≡ Rotate 180° about (c₁, c₂)",
+    varsEn:'(c₁, c₂) is the intersection of vertical axis x = c₁ and horizontal axis y = c₂.',
+    varsTe:'(c₁, c₂) అనేది నిలువు మరియు అడ్డ అక్షాల ఖండన బిందువు.',
+    ex:'Through origin (0, 0): P(3, 5) → (-3, -5).',
+    shortcut:'Same result whether Mirror or Water is applied first.',
+    mistake:'Thinking double reflection returns the original figure.' },
+  { id:'F4', titleEn:'Arbitrary Straight Line Reflection', titleTe:'ఏదైనా సరళ రేఖపై ప్రతిబింబం',
+    formula:"Q = A + ((P − A) · u) u ,   P' = 2Q − P",
+    varsEn:'A = point on axis, u = unit direction vector of axis, Q = perpendicular foot.',
+    varsTe:'A = రేఖపై బిందువు, u = యూనిట్ దిశా సదిశ, Q = లంబ పాదం.',
+    ex:'Across y = x: P(3, 7) → P\'(7, 3).',
+    shortcut:'For 45° line y = x, simply swap x and y coordinates.',
+    mistake:'Using non-unit direction vector u without dividing by |u|².' },
+  { id:'F5', titleEn:'Perpendicular Distance & Congruence Law', titleTe:'లంబ దూర మరియు సర్వసమానత్వ నియమం',
+    formula:"d(P, Axis) = d(P', Axis)   and   |P₁P₂| = |P₁'P₂'|",
+    varsEn:'Reflection is an isometry: lengths and angles are preserved; orientation reverses.',
+    varsTe:'ప్రతిబింబం దూరాలను, కోణాలను మార్చదు; కేవలం దిశానిర్దేశాన్ని మాత్రమే తిప్పుతుంది.',
+    ex:'If object moves 2 units closer to mirror, image also moves 2 units closer.',
+    shortcut:'Near object stays near; total distance between object and image = 2d.',
+    mistake:'Scaling or distorting the reflected image.' },
+  { id:'F6', titleEn:'Symmetry Invariance Rule', titleTe:'సమరూపత నియమం',
+    formula:"Figure F is symmetric about Axis L  ⟺  R_L(F) = F",
+    varsEn:'Every point of F must map onto another point of F under reflection R_L.',
+    varsTe:'ప్రతిబింబం తర్వాత ఆకారం అసలు ఆకారంతో పూర్తిగా ఏకీభవిస్తేనే అది సమరూపం.',
+    ex:'Equilateral triangle has 3 axes; square has 4; circle has ∞; parallelogram has 0.',
+    shortcut:'Check both outer boundary AND internal shading/arrows.',
+    mistake:'Confusing rotational symmetry with reflection symmetry.' }
+];
+
+/* ============================================================================
+   6. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+   ============================================================================ */
+const STORAGE_KEY = 'aptitude_lab_u40_state_v1';
+
+const defaultProgress = {
+  completedModules: [],
+  lettersExplored: [],
+  numbersExplored: [],
+  figuresReflected: 0,
+  examplesCompleted: [],
+  speedTimes: [],
+  bookmarks: [],
+  bookmarkedFormulas: [],
+  weeklyActivity: [2, 4, 3, 5, 6, 4, 1]
+};
+
+const state = {
+  lang: 'en',
+  activeModule: 'dashboard',
+  settings: {
+    showGrid: true,
+    showCoords: true,
+    showDist: true,
+    snapGrid: true,
+    glyphMode: 'vector'
+  },
+  progress: JSON.parse(JSON.stringify(defaultProgress)),
+  // Module-specific interactive states
+  fundMode: 'mirror',
+  mirrorSim: { shape: 'asymArrow', tx: 0, ty: 0, rot: 0, scale: 1, axisX: 0, hideOrig: false, hideAxis: false, split: false, animT: 1 },
+  waterSim: { shape: 'arrowUp', tx: 0, ty: 0, rot: 0, scale: 1, axisY: 0, opacity: 0.9, ripples: true, compareMirror: false, animT: 1 },
+  hLab: { axisY: 0, points: [{x:-3,y:2},{x:-1,y:3.5},{x:2,y:1.5}], tool: 'point', animT: 1 },
+  vLab: { axisX: 0, points: [{x:-3,y:2},{x:-1.5,y:-1},{x:-4,y:-1.5}], tool: 'point', animT: 1 },
+  capSelected: 'A',
+  capMode: 'both',
+  lowSelected: 'b',
+  lowMode: 'both',
+  numSelected: '2',
+  numSeq: '2479',
+  numMode: 'mirror',
+  wordText: 'MIRROR\n2026',
+  wordMode: 'mirror',
+  wordOverlay: false,
+  figSim: { shape: 'rightTri', mode: 'mirror', rot: 0, scale: 1, shading: true, dots: true, axisX: 0, axisY: 0 },
+  symSim: { shape: 'square', axisType: 'vertical', axisPos: 0, rot: 0 },
+  movMirror: { axisX: 0.5, mode: 'coord', showMirror: true, items: [
+    { id:1, kind:'shape', shape:'asymArrow', tx:0, ty:0.5, rot:0, scale:1 },
+    { id:2, kind:'text', text:'R7', tx:-2.2, ty:-2.2, rot:0, scale:0.8 }
+  ], selectedId: 1 },
+  movWater: { axisY: -0.5, mode: 'water', opacity: 0.85, ripples: true, items: [
+    { id:1, kind:'shape', shape:'arrowUp', tx:0, ty:1.5, rot:0, scale:1 },
+    { id:2, kind:'text', text:'B5', tx:1.5, ty:1.8, rot:0, scale:0.8 }
+  ], selectedId: 1 },
+  doubleSim: { shape: 'lShape', order: 'vh', step: 2, cx: 0, cy: 0, history: ['Init L-Block', 'Vertical (x=0)', 'Horizontal (y=0)'] },
+  compareSim: { shape: 'asymArrow', rot: 0, textMode: false, text: 'F4' },
+  editor: {
+    tool: 'shape', shape: 'rightTri', textInput: 'AB3', reflectMode: 'mirror',
+    axisX: 0, axisY: 0, filled: true,
+    elements: [
+      { id: 1, kind: 'poly', pts: [{x:-3.5,y:-1},{x:-1,y:-1},{x:-3.5,y:2}], filled: true, color: '#3b82f6' }
+    ],
+    undoStack: [], redoStack: [], drawingPts: []
+  },
+  exampleIdx: 0,
+  exampleStep: 4, // 0..4
+  speed: { idx: 0, running: false, startTs: 0, elapsed: 0, revealed: false, timerId: null, hits: 0, total: 0 },
+  formulaSearch: '',
+  shortcutFilter: 'ALL',
+  notebookFilter: 'ALL',
+  telemetry: {
+    type: 'Mirror Image', axis: 'x = 0', orig: '(-3.0, 2.0)', refl: '(3.0, 2.0)',
+    dObj: '3.0 u', dImg: '3.0 u', sym: 'Asymmetric', shortcut: 'Left-right reversal; top & bottom stay unchanged.'
+  },
+  verifyResults: []
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.lang === 'en' || saved.lang === 'te') state.lang = saved.lang;
+    if (saved.settings) Object.assign(state.settings, saved.settings);
+    if (saved.progress) Object.assign(state.progress, saved.progress);
+  } catch (e) { /* sandbox-safe fallback */ }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      lang: state.lang,
+      settings: state.settings,
+      progress: state.progress
+    }));
+  } catch (e) { /* sandbox-safe fallback */ }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function trackExploration(type, val) {
+  if (type === 'letter' && !state.progress.lettersExplored.includes(val)) {
+    state.progress.lettersExplored.push(val); saveState();
+  } else if (type === 'number' && !state.progress.numbersExplored.includes(val)) {
+    state.progress.numbersExplored.push(val); saveState();
+  } else if (type === 'figure') {
+    state.progress.figuresReflected++; saveState();
+  } else if (type === 'example' && !state.progress.examplesCompleted.includes(val)) {
+    state.progress.examplesCompleted.push(val); saveState();
+  } else if (type === 'module' && !state.progress.completedModules.includes(val)) {
+    state.progress.completedModules.push(val); saveState();
+  }
+}
+
+/* ============================================================================
+   7. AUTOMATED GEOMETRIC & LOGICAL VERIFICATION SUITE
+   ============================================================================ */
+function runVerificationSuite() {
+  const tests = [];
+  const check = (name, cond, detail) => tests.push({ name, pass: !!cond, detail });
+
+  // 1. Vertical reflection formula
+  const v1 = ReflectionEngine.reflectVertical({x:-3, y:4}, 0);
+  const v2 = ReflectionEngine.reflectVertical({x:-1, y:2}, 2);
+  check('Vertical Reflection (x = c)', v1.x === 3 && v1.y === 4 && v2.x === 5 && v2.y === 2,
+    `(-3,4)→(${v1.x},${v1.y}); x=2: (-1,2)→(${v2.x},${v2.y})`);
+
+  // 2. Horizontal reflection formula
+  const h1 = ReflectionEngine.reflectHorizontal({x:3, y:4}, 0);
+  const h2 = ReflectionEngine.reflectHorizontal({x:2, y:3}, -1);
+  check('Horizontal Reflection (y = c)', h1.x === 3 && h1.y === -4 && h2.x === 2 && h2.y === -5,
+    `(3,4)→(${h1.x},${h1.y}); y=-1: (2,3)→(${h2.x},${h2.y})`);
+
+  // 3. Double reflection == 180 deg rotation
+  const p0 = {x:2.5, y:-1.5};
+  const dVH = ReflectionEngine.reflectHorizontal(ReflectionEngine.reflectVertical(p0, 1), -2);
+  const dHV = ReflectionEngine.reflectVertical(ReflectionEngine.reflectHorizontal(p0, -2), 1);
+  const rot180 = ReflectionEngine.rotatePoint(p0, 1, -2, 180);
+  check('Double Reflection ≡ 180° Rotation (Commutative)',
+    Math.abs(dVH.x - rot180.x) < 1e-3 && Math.abs(dVH.y - rot180.y) < 1e-3 && dVH.x === dHV.x && dVH.y === dHV.y,
+    `VH=(${dVH.x},${dVH.y}), HV=(${dHV.x},${dHV.y}), Rot180=(${rot180.x},${rot180.y})`);
+
+  // 4. Arbitrary line reflection (y = x)
+  const diag = ReflectionEngine.reflectArbitraryLine({x:3, y:7}, 0, 0, Math.PI/4);
+  check('Arbitrary Line Reflection (y = x)', Math.abs(diag.x - 7) < 1e-3 && Math.abs(diag.y - 3) < 1e-3,
+    `(3,7) across y=x → (${diag.x},${diag.y})`);
+
+  // 5. Distance preservation (isometry)
+  const a = {x:-4, y:1}, b = {x:-1, y:5};
+  const aR = ReflectionEngine.reflectVertical(a, 1.5), bR = ReflectionEngine.reflectVertical(b, 1.5);
+  const dOrig = ReflectionEngine.distPoints(a, b), dRefl = ReflectionEngine.distPoints(aR, bR);
+  check('Isometry: Segment Length Preserved', Math.abs(dOrig - dRefl) < 1e-6,
+    `|AB|=${dOrig.toFixed(4)}, |A'B'|=${dRefl.toFixed(4)}`);
+
+  // 6. Equal perpendicular distances
+  const distO = ReflectionEngine.distToVertical(a, 1.5), distI = ReflectionEngine.distToVertical(aR, 1.5);
+  check('Equal Perpendicular Distances to Axis', Math.abs(distO - distI) < 1e-6,
+    `d(P,axis)=${distO}, d(P',axis)=${distI}`);
+
+  // 7. Involution R(R(P)) = P
+  const inv = ReflectionEngine.reflectVertical(aR, 1.5);
+  check('Involution Property R(R(P)) = P', inv.x === a.x && inv.y === a.y,
+    `R(R(-4,1)) = (${inv.x},${inv.y})`);
+
+  // 8. Orientation reversal (signed area flips sign)
+  const tri = SHAPE_TEMPLATES.rightTri.pts;
+  const triM = ReflectionEngine.transformPolygon(tri, 'mirror', 0);
+  const triD = ReflectionEngine.transformPolygon(tri, 'double', 0, 0);
+  const areaO = ReflectionEngine.signedArea(tri), areaM = ReflectionEngine.signedArea(triM), areaD = ReflectionEngine.signedArea(triD);
+  check('Orientation Reversal (Signed Area)', Math.abs(areaO + areaM) < 1e-3 && Math.abs(areaO - areaD) < 1e-3,
+    `Orig=${areaO.toFixed(2)}, Mirror=${areaM.toFixed(2)}, Double=${areaD.toFixed(2)}`);
+
+  // 9. Symmetry Engine check (Square symmetric, Parallelogram asymmetric)
+  const sqPts = [{x:-1,y:-1},{x:1,y:-1},{x:1,y:1},{x:-1,y:1}];
+  const paraPts = [{x:-2,y:-1},{x:1,y:-1},{x:2,y:1},{x:-1,y:1}];
+  const sqSym = ReflectionEngine.checkSymmetry(sqPts, 'vertical', 0);
+  const paSym = ReflectionEngine.checkSymmetry(paraPts, 'vertical', 0);
+  check('Symmetry Detection Engine', sqSym.symmetric === true && paSym.symmetric === false,
+    `Square V-sym=${sqSym.symmetric}, Parallelogram V-sym=${paSym.symmetric}`);
+
+  // 10. Vector Glyph Completeness (26 Cap + 26 Low + 10 Digits = 62)
+  const allChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let missing = [];
+  for (const ch of allChars) if (!VECTOR_GLYPHS[ch]) missing.push(ch);
+  check('Offline Vector Glyph Coverage (62/62)', missing.length === 0,
+    missing.length ? `Missing: ${missing.join(',')}` : 'All A-Z, a-z, 0-9 vector paths verified');
+
+  // 11. Capital symmetry classification counts (11 vertical, 9 horizontal, 4 both)
+  const bothCount = [...GLYPH_SYMMETRY.capV].filter(c => GLYPH_SYMMETRY.capH.has(c)).length;
+  check('Alphabet Symmetry Classification', GLYPH_SYMMETRY.capV.size === 11 && GLYPH_SYMMETRY.capH.size === 9 && bothCount === 4,
+    `V=11, H=9, Both=4 (H,I,O,X)`);
+
+  // 12. Bilingual EN & TE coverage
+  const enKeys = Object.keys(I18N.en.modules).length;
+  const teKeys = Object.keys(I18N.te.modules).length;
+  check('Bilingual Dictionary Completeness (EN/TE)', enKeys === teKeys && enKeys >= 22,
+    `${enKeys} English modules & ${teKeys} Telugu modules matched`);
+
+  state.verifyResults = tests;
+  const passed = tests.filter(x => x.pass).length;
+  const badge = document.getElementById('testBadgeCount');
+  if (badge) badge.textContent = `${passed}/${tests.length} PASS`;
+  return tests;
+}
+
+/* ============================================================================
+   8. SVG COORDINATE GRID & HELPER RENDERERS
+   ============================================================================ */
+function buildSvgGrid(vp, w, h) {
+  if (!state.settings.showGrid) return '';
+  let g = '<g opacity="0.28">';
+  const xMin = Math.floor(-vp.ox / vp.scale) - 1;
+  const xMax = Math.ceil((w - vp.ox) / vp.scale) + 1;
+  const yMin = Math.floor((vp.oy - h) / vp.scale) - 1;
+  const yMax = Math.ceil(vp.oy / vp.scale) + 1;
+  for (let x = xMin; x <= xMax; x++) {
+    const sx = vp.ox + x * vp.scale;
+    const isZero = x === 0;
+    g += `<line x1="${sx}" y1="0" x2="${sx}" y2="${h}" stroke="${isZero ? '#475569' : '#1e3a5f'}" stroke-width="${isZero ? 1.5 : 0.8}"/>`;
+    if (x % 2 === 0 && x !== 0) g += `<text x="${sx + 2}" y="${vp.oy + 12}" fill="#64748b" font-size="9" font-family="monospace">${x}</text>`;
+  }
+  for (let y = yMin; y <= yMax; y++) {
+    const sy = vp.oy - y * vp.scale;
+    const isZero = y === 0;
+    g += `<line x1="0" y1="${sy}" x2="${w}" y2="${sy}" stroke="${isZero ? '#475569' : '#1e3a5f'}" stroke-width="${isZero ? 1.5 : 0.8}"/>`;
+    if (y % 2 === 0 && y !== 0) g += `<text x="${vp.ox + 4}" y="${sy - 2}" fill="#64748b" font-size="9" font-family="monospace">${y}</text>`;
+  }
+  g += '</g>';
+  return g;
+}
+
+function getTransformedShapePts(shapeKey, tx = 0, ty = 0, rot = 0, scale = 1) {
+  const tpl = SHAPE_TEMPLATES[shapeKey] || SHAPE_TEMPLATES.asymArrow;
+  const c = ReflectionEngine.centroid(tpl.pts);
+  return tpl.pts.map(p => {
+    let q = ReflectionEngine.scalePoint(p, c.x, c.y, scale);
+    q = ReflectionEngine.rotatePoint(q, c.x, c.y, rot);
+    return { x: +(q.x + tx).toFixed(3), y: +(q.y + ty).toFixed(3) };
+  });
+}
+
+function ptsToSvgPath(pts, vp, close = true) {
+  if (!pts.length) return '';
+  return pts.map((p, i) => {
+    const s = ReflectionEngine.mathToSvg(p, vp);
+    return `${i === 0 ? 'M' : 'L'} ${s.x.toFixed(1)} ${s.y.toFixed(1)}`;
+  }).join(' ') + (close ? ' Z' : '');
+}
+
+function renderPointsAndDistances(origPts, reflPts, vp, mode, axisVal) {
+  let out = '';
+  const labels = 'ABCDEFGHIJKLMN';
+  const step = origPts.length > 8 ? Math.ceil(origPts.length / 4) : 1;
+  for (let i = 0; i < origPts.length; i += step) {
+    const o = origPts[i], r = reflPts[i];
+    const os = ReflectionEngine.mathToSvg(o, vp);
+    const rs = ReflectionEngine.mathToSvg(r, vp);
+    if (state.settings.showDist) {
+      out += `<line x1="${os.x}" y1="${os.y}" x2="${rs.x}" y2="${rs.y}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" opacity="0.65"/>`;
+    }
+    out += `<circle cx="${os.x}" cy="${os.y}" r="3.8" fill="#60a5fa" stroke="#fff" stroke-width="1"/>`;
+    out += `<circle cx="${rs.x}" cy="${rs.y}" r="3.8" fill="#10b981" stroke="#fff" stroke-width="1"/>`;
+    if (state.settings.showCoords && i < 4) {
+      const lbl = labels[i % labels.length];
+      out += `<text x="${os.x - 4}" y="${os.y - 8}" fill="#93c5fd" font-size="10" font-family="monospace">${lbl}(${o.x.toFixed(1)},${o.y.toFixed(1)})</text>`;
+      out += `<text x="${rs.x + 5}" y="${rs.y - 8}" fill="#6ee7b7" font-size="10" font-family="monospace">${lbl}'(${r.x.toFixed(1)},${r.y.toFixed(1)})</text>`;
+    }
+  }
+  return out;
+}
+
+function renderVerticalAxisSVG(axisX, vp, h, draggable = false) {
+  const sx = vp.ox + axisX * vp.scale;
+  let out = `<g ${draggable ? 'class="drag-axis-x" style="cursor:ew-resize"' : ''}>`;
+  out += `<line x1="${sx}" y1="0" x2="${sx}" y2="${h}" stroke="#f59e0b" stroke-width="3" stroke-dasharray="8 5"/>`;
+  // Mirror hatching ticks
+  for (let y = 16; y < h; y += 18) {
+    out += `<line x1="${sx}" y1="${y}" x2="${sx + 7}" y2="${y - 7}" stroke="#f59e0b" stroke-width="1.2" opacity="0.55"/>`;
+  }
+  out += `<rect x="${sx - 38}" y="8" width="76" height="20" rx="5" fill="#1e293b" stroke="#f59e0b"/>`;
+  out += `<text x="${sx}" y="22" text-anchor="middle" fill="#fcd34d" font-size="10.5" font-weight="700" font-family="monospace">x = ${axisX.toFixed(1)}</text>`;
+  if (draggable) {
+    out += `<circle cx="${sx}" cy="${h/2}" r="9" fill="#f59e0b" stroke="#070d19" stroke-width="2"/>`;
+    out += `<text x="${sx}" y="${h/2 + 3.5}" text-anchor="middle" fill="#070d19" font-size="10" font-weight="800">↔</text>`;
+  }
+  out += `</g>`;
+  return out;
+}
+
+function renderHorizontalAxisSVG(axisY, vp, w, draggable = false, ripples = false) {
+  const sy = vp.oy - axisY * vp.scale;
+  let out = `<g ${draggable ? 'class="drag-axis-y" style="cursor:ns-resize"' : ''}>`;
+  out += `<rect x="0" y="${sy}" width="${w}" height="${Math.max(0, 500 - sy)}" fill="rgba(6,182,212,0.08)" pointer-events="none"/>`;
+  out += `<line x1="0" y1="${sy}" x2="${w}" y2="${sy}" stroke="#22d3ee" stroke-width="3" stroke-dasharray="10 4"/>`;
+  if (ripples) {
+    out += `<path class="ripple-line" d="M 0 ${sy+12} Q 60 ${sy+8} 120 ${sy+12} T 240 ${sy+12} T 360 ${sy+12} T 480 ${sy+12} T 600 ${sy+12} T 720 ${sy+12}" fill="none" stroke="#22d3ee" stroke-width="1" opacity="0.45"/>`;
+    out += `<path class="ripple-line" d="M 0 ${sy+26} Q 80 ${sy+30} 160 ${sy+26} T 320 ${sy+26} T 480 ${sy+26} T 640 ${sy+26}" fill="none" stroke="#38bdf8" stroke-width="0.9" opacity="0.32"/>`;
+  }
+  out += `<rect x="${w - 86}" y="${sy - 24}" width="78" height="20" rx="5" fill="#0f2942" stroke="#22d3ee"/>`;
+  out += `<text x="${w - 47}" y="${sy - 10}" text-anchor="middle" fill="#67e8f9" font-size="10.5" font-weight="700" font-family="monospace">y = ${axisY.toFixed(1)}</text>`;
+  if (draggable) {
+    out += `<circle cx="${w/2}" cy="${sy}" r="9" fill="#22d3ee" stroke="#070d19" stroke-width="2"/>`;
+    out += `<text x="${w/2}" y="${sy + 3.5}" text-anchor="middle" fill="#070d19" font-size="10" font-weight="800">↕</text>`;
+  }
+  out += `</g>`;
+  return out;
+}
+
+/* ============================================================================
+   9. SIDEBAR & RIGHT INSPECTOR RENDERERS
+   ============================================================================ */
+const NAV_STRUCTURE = [
+  { group: 'core', items: ['dashboard', 'fundamentals', 'mirror', 'water'] },
+  { group: 'axes', items: ['horizontal', 'vertical', 'combined', 'compare'] },
+  { group: 'chars', items: ['capitals', 'lowercase', 'numbers', 'words'] },
+  { group: 'geom', items: ['figures', 'symmetry', 'movMirror', 'movWater', 'editor'] },
+  { group: 'mastery', items: ['shortcuts', 'examples', 'speed', 'formulas', 'analytics', 'notebook'] }
+];
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebarLeft');
+  let html = '';
+  for (const grp of NAV_STRUCTURE) {
+    html += `<div class="nav-group-label">${t('navGroups.' + grp.group)}</div>`;
+    for (const id of grp.items) {
+      const active = state.activeModule === id ? 'active' : '';
+      const done = state.progress.completedModules.includes(id);
+      html += `<button class="nav-item ${active}" data-nav="${id}">
+        <span>${t('modules.' + id)}</span>
+        ${done ? '<span class="nav-badge">✓</span>' : ''}
+      </button>`;
+    }
+  }
+  sb.innerHTML = html;
+  sb.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.speed.running && btn.dataset.nav !== 'speed') {
+        clearInterval(state.speed.timerId);
+        state.speed.running = false;
+      }
+      state.activeModule = btn.dataset.nav;
+      sb.classList.remove('mobile-open');
+      renderAll();
+    });
+  });
+}
+
+function renderInspector() {
+  const el = document.getElementById('sidebarRight');
+  const tm = state.telemetry;
+  const isDone = state.progress.completedModules.includes(state.activeModule);
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>${t('inspectorTitle')}</span><span class="pill pill-cyan">LIVE</span></div>
+      <div class="telemetry-row"><span class="telemetry-key">${t('reflection')}</span><span class="telemetry-val">${escapeHtml(tm.type)}</span></div>
+      <div class="telemetry-row"><span class="telemetry-key">${t('axisPos')}</span><span class="telemetry-val">${escapeHtml(tm.axis)}</span></div>
+      <div class="telemetry-row"><span class="telemetry-key">${t('origCoords')}</span><span class="telemetry-val">${escapeHtml(tm.orig)}</span></div>
+      <div class="telemetry-row"><span class="telemetry-key">${t('reflCoords')}</span><span class="telemetry-val">${escapeHtml(tm.refl)}</span></div>
+      <div class="telemetry-row"><span class="telemetry-key">${t('objDist')}</span><span class="telemetry-val">${escapeHtml(tm.dObj)}</span></div>
+      <div class="telemetry-row"><span class="telemetry-key">${t('imgDist')}</span><span class="telemetry-val">${escapeHtml(tm.dImg)}</span></div>
+      <div class="telemetry-row"><span class="telemetry-key">${t('symStatus')}</span><span class="telemetry-val">${escapeHtml(tm.sym)}</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>${t('examShortcut')}</span><span class="pill pill-amber">PRO</span></div>
+      <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">${escapeHtml(tm.shortcut)}</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>${bi('Terminology Quick Key','ముఖ్య పదాలు')}</span></div>
+      <div style="font-size:11.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:5px;">
+        <div><strong style="color:#fcd34d;">${t('mirrorImage')}:</strong> ${bi('Vertical axis (L ↔ R)','నిలువు అక్షం (ఎడమ ↔ కుడి)')}</div>
+        <div><strong style="color:#67e8f9;">${t('waterImage')}:</strong> ${bi('Horizontal axis (T ↔ B)','అడ్డ అక్షం (పై ↔ కింద)')}</div>
+        <div><strong style="color:#6ee7b7;">${t('doubleReflection')}:</strong> ${bi('180° Rotation','180° భ్రమణం')}</div>
+      </div>
+    </div>
+    <button class="btn ${isDone ? 'btn-emerald' : 'btn-primary'}" id="btnMarkModuleDone" style="width:100%;">
+      ${isDone ? '✓ ' + t('completed') : t('markComplete')}
+    </button>
+    <button class="btn" id="btnQuickBookmark" style="width:100%;">★ ${t('bookmark')}</button>
+  `;
+  const btnDone = document.getElementById('btnMarkModuleDone');
+  if (btnDone) btnDone.addEventListener('click', () => {
+    trackExploration('module', state.activeModule);
+    showToast(bi('Module marked completed!', 'మాడ్యూల్ పూర్తయిందని సేవ్ చేయబడింది!'));
+    renderSidebar(); renderInspector();
+  });
+  const btnBm = document.getElementById('btnQuickBookmark');
+  if (btnBm) btnBm.addEventListener('click', () => {
+    addBookmark(t('modules.' + state.activeModule), tm.type + ' | ' + tm.axis + ' | ' + tm.shortcut);
+  });
+}
+
+function addBookmark(moduleName, noteText) {
+  state.progress.bookmarks.unshift({
+    id: Date.now(),
+    module: moduleName,
+    note: noteText,
+    mastered: false,
+    date: new Date().toLocaleDateString()
+  });
+  saveState();
+  showToast(bi('Saved to Revision Notebook!', 'రివిజన్ నోట్‌బుక్‌లో సేవ్ చేయబడింది!'));
+}
+
+/* ============================================================================
+   10. MODULE RENDERERS (ALL 22 INTERACTIVE MODULES)
+   ============================================================================ */
+function renderModule() {
+  const stage = document.getElementById('centerStage');
+  const m = state.activeModule;
+  const map = {
+    dashboard: renderDashboard,
+    fundamentals: renderFundamentals,
+    mirror: renderMirrorModule,
+    water: renderWaterModule,
+    horizontal: renderHorizontalLab,
+    vertical: renderVerticalLab,
+    capitals: renderCapitalsLab,
+    lowercase: renderLowercaseLab,
+    numbers: renderNumbersLab,
+    words: renderWordsLab,
+    figures: renderFiguresLab,
+    symmetry: renderSymmetryLab,
+    movMirror: renderMovableMirror,
+    movWater: renderMovableWater,
+    combined: renderCombinedLab,
+    compare: renderCompareLab,
+    shortcuts: renderShortcutsModule,
+    editor: renderEditorModule,
+    examples: renderWorkedExamples,
+    speed: renderSpeedTraining,
+    formulas: renderFormulasModule,
+    analytics: renderAnalyticsModule,
+    notebook: renderNotebookModule
+  };
+  (map[m] || renderDashboard)(stage);
+}
+
+/* --- MODULE 0: DASHBOARD --- */
+function renderDashboard(stage) {
+  const p = state.progress;
+  const totalMods = 21;
+  const pct = Math.min(100, Math.round((p.completedModules.length / totalMods) * 100));
+  const avgSpeed = p.speedTimes.length ? (p.speedTimes.reduce((a,b)=>a+b,0)/p.speedTimes.length).toFixed(1) + 's' : '--';
+  state.telemetry = {
+    type: bi('Learning Dashboard','లెర్నింగ్ డాష్‌బోర్డ్'), axis: 'x = c & y = c',
+    orig: `${p.completedModules.length}/${totalMods} Mods`, refl: `${pct}%`,
+    dObj: `${p.lettersExplored.length}/52 Chars`, dImg: `${p.numbersExplored.length}/10 Digits`,
+    sym: `${p.figuresReflected} Figs`, shortcut: bi('Follow the 10-step learning sequence: Observe → Axis → Direction → Flip → Compare → Speed!','అవలోకనం → అక్షం → దిశ → ప్రతిబింబం → పోలిక → వేగ శిక్షణ క్రమాన్ని అనుసరించండి!')
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div>
+        <h1>${bi('Unit 40: Mirror & Water Images – Interactive Command Dashboard','యూనిట్ 40: దర్పణ & నీటి ప్రతిబింబాలు – ఇంటరాక్టివ్ డాష్‌బోర్డ్')}</h1>
+        <p>${bi('Master vertical & horizontal reflections for SSC CGL/CHSL, RRB NTPC, Banking, UPSC CSAT, TSPSC & APPSC.','SSC, RRB, బ్యాంకింగ్, UPSC CSAT, TSPSC & APPSC పరీక్షల కోసం నిలువు మరియు అడ్డ ప్రతిబింబాలను నేర్చుకోండి.')}</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" data-jump="fundamentals">${bi('Start Fundamentals →','ప్రాథమికాలు ప్రారంభించు →')}</button>
+        <button class="btn btn-emerald" data-jump="movMirror">${bi('Launch Mirror Lab','దర్పణ ల్యాబ్')}</button>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-val">${p.completedModules.length}/${totalMods}</div><div class="stat-lbl">${bi('Modules Completed','పూర్తయిన మాడ్యూల్స్')}</div></div>
+      <div class="stat-card"><div class="stat-val">${p.lettersExplored.length}/52</div><div class="stat-lbl">${bi('Letters Explored','పరిశీలించిన అక్షరాలు')}</div></div>
+      <div class="stat-card"><div class="stat-val">${p.numbersExplored.length}/10</div><div class="stat-lbl">${bi('Digits Explored','పరిశీలించిన అంకెలు')}</div></div>
+      <div class="stat-card"><div class="stat-val">${avgSpeed}</div><div class="stat-lbl">${bi('Avg Analysis Time','సగటు విశ్లేషణ సమయం')}</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>${bi('Overall Mastery Progress','మొత్తం ప్రగతి')}</span><span class="pill pill-emerald">${pct}%</span></div>
+        <div style="height:12px;background:#091122;border-radius:99px;overflow:hidden;border:1px solid var(--border);margin-bottom:12px;">
+          <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--emerald));transition:width 0.3s;"></div>
+        </div>
+        <svg viewBox="0 0 360 130" style="width:100%;height:130px;">
+          ${['Mirror','Water','Capitals','Numbers','Figures','Double'].map((lbl, idx) => {
+            const vals = [
+              p.completedModules.includes('mirror') ? 100 : 0,
+              p.completedModules.includes('water') ? 100 : 0,
+              Math.min(100, Math.round((p.lettersExplored.length / 52) * 100)),
+              Math.min(100, Math.round((p.numbersExplored.length / 10) * 100)),
+              Math.min(100, p.figuresReflected * 10),
+              p.completedModules.includes('combined') ? 100 : 0
+            ];
+            const bh = Math.max(4, (vals[idx] / 100) * 85);
+            const bx = 18 + idx * 56;
+            return `<rect x="${bx}" y="${102 - bh}" width="32" height="${bh}" rx="4" fill="url(#barGrad)"/>
+                    <text x="${bx+16}" y="118" text-anchor="middle" fill="#94a3b8" font-size="9.5">${lbl}</text>
+                    <text x="${bx+16}" y="${97 - bh}" text-anchor="middle" fill="#67e8f9" font-size="9">${vals[idx]}%</text>`;
+          }).join('')}
+          <defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>${bi('Core Conceptual Contrast','ప్రధాన తేడా')}</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;">
+          <div style="padding:10px;background:#0a1428;border-left:3px solid var(--amber);border-radius:6px;">
+            <strong style="color:#fcd34d;">${t('mirrorImage')} (x = c):</strong> ${t('mirrorDef')}
+          </div>
+          <div style="padding:10px;background:#0a1428;border-left:3px solid var(--cyan);border-radius:6px;">
+            <strong style="color:#67e8f9;">${t('waterImage')} (y = c):</strong> ${t('waterDef')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>${bi('Priority Interactive Simulators','ముఖ్య ఇంటరాక్టివ్ సిమ్యులేటర్లు')}</span></div>
+      <div class="grid-3">
+        ${[
+          ['movMirror', bi('1. Movable Mirror Lab','1. కదిలే దర్పణ ల్యాబ్'), bi('Drag vertical mirror & objects with live coordinates.','నిలువు దర్పణాన్ని కదిలిస్తూ నిరూపకాలను చూడండి.')],
+          ['movWater', bi('2. Water Surface Lab','2. నీటి ఉపరితల ల్యాబ్'), bi('Adjust horizontal water level with ripple preview.','నీటి మట్టాన్ని మారుస్తూ ప్రతిబింబాన్ని గమనించండి.')],
+          ['capitals', bi('3. Alphabet Lab (A-Z / a-z)','3. అక్షరాల ప్రయోగశాల'), bi('True vector glyph reflection & symmetry checker.','అసలు అక్షర ఆకారాల ప్రతిబింబం మరియు సమరూపత.')],
+          ['numbers', bi('4. Numbers & Sequences','4. సంఖ్యలు & శ్రేణులు'), bi('Reflect 0-9 & multi-digit strings geometrically.','0-9 అంకెలు మరియు సంఖ్యా శ్రేణుల ప్రతిబింబం.')],
+          ['figures', bi('5. Geometric Figures Lab','5. జ్యామితీయ ఆకారాలు'), bi('Rotate, shade & reflect 15+ geometric shapes.','15+ ఆకారాలను తిప్పి ప్రతిబింబాలను పరీక్షించండి.')],
+          ['combined', bi('6. Double Reflection Lab','6. ద్వంద్వ ప్రతిబింబ ల్యాబ్'), bi('Prove Vertical + Horizontal = 180° rotation.','నిలువు + అడ్డ ప్రతిబింబం = 180° భ్రమణం.')]
+        ].map(([id, title, desc]) => `
+          <div style="background:#0c172d;border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+            <div><strong style="color:#fff;font-size:13px;">${title}</strong><p style="font-size:12px;color:var(--text-muted);margin-top:4px;">${desc}</p></div>
+            <button class="btn btn-sm btn-primary" data-jump="${id}">${bi('Open Lab →','తెరువు →')}</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  stage.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+    state.activeModule = b.dataset.jump; renderAll();
+  }));
+}
+
+/* --- MODULE 1: FUNDAMENTALS --- */
+function renderFundamentals(stage) {
+  const isM = state.fundMode === 'mirror';
+  const vp = { ox: 320, oy: 200, scale: 36 };
+  const orig = getTransformedShapePts('asymArrow', 0, isM ? 0 : 1.4, 0, 1);
+  const refl = ReflectionEngine.transformPolygon(orig, isM ? 'mirror' : 'water', 0, 0);
+  const p0 = orig[2], r0 = refl[2];
+
+  state.telemetry = {
+    type: isM ? t('mirrorImage') : t('waterImage'),
+    axis: isM ? 'x = 0 (Vertical)' : 'y = 0 (Horizontal)',
+    orig: `(${p0.x.toFixed(1)}, ${p0.y.toFixed(1)})`,
+    refl: `(${r0.x.toFixed(1)}, ${r0.y.toFixed(1)})`,
+    dObj: (isM ? Math.abs(p0.x) : Math.abs(p0.y)).toFixed(1) + ' u',
+    dImg: (isM ? Math.abs(r0.x) : Math.abs(r0.y)).toFixed(1) + ' u',
+    sym: t('asymmetry'),
+    shortcut: isM ? bi('Mirror = Vertical axis → Left-Right flips, Top-Bottom unchanged.','దర్పణం = నిలువు అక్షం → ఎడమ-కుడి మారుతుంది.') : bi('Water = Horizontal axis → Top-Bottom flips, Left-Right unchanged.','నీటి ప్రతిబింబం = అడ్డ అక్షం → పై-కింద మారుతుంది.')
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div>
+        <h1>${t('modules.fundamentals')}</h1>
+        <p>${bi('Interactive comparison showing why Mirror Image (Vertical Axis) and Water Image (Horizontal Axis) are distinct geometric operations.','దర్పణ ప్రతిబింబం (నిలువు అక్షం) మరియు నీటి ప్రతిబింబం (అడ్డ అక్షం) మధ్య ప్రాథమిక తేడాను నేర్చుకోండి.')}</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn ${isM ? 'active' : ''}" id="fundBtnMirror">1. ${t('mirrorImage')} (x = 0)</button>
+      <button class="btn ${!isM ? 'active' : ''}" id="fundBtnWater">2. ${t('waterImage')} (y = 0)</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${isM ? bi('Vertical Axis (Left ↔ Right Reversal)','నిలువు అక్షం (ఎడమ ↔ కుడి మార్పు)') : bi('Horizontal Axis (Top ↔ Bottom Reversal)','అడ్డ అక్షం (పై ↔ కింద మార్పు)')}</div>
+      <svg class="svg-stage" viewBox="0 0 640 400">
+        ${buildSvgGrid(vp, 640, 400)}
+        ${isM ? renderVerticalAxisSVG(0, vp, 400, false) : renderHorizontalAxisSVG(0, vp, 640, false, true)}
+        <path d="${ptsToSvgPath(orig, vp)}" fill="rgba(59,130,246,0.3)" stroke="#60a5fa" stroke-width="2.5"/>
+        <path d="${ptsToSvgPath(refl, vp)}" fill="rgba(16,185,129,0.28)" stroke="#10b981" stroke-width="2.5"/>
+        ${renderPointsAndDistances(orig, refl, vp, isM ? 'mirror' : 'water', 0)}
+      </svg>
+      <div class="stage-legend">
+        <span><i class="legend-dot" style="background:#60a5fa;"></i>${t('object')}</span>
+        <span><i class="legend-dot" style="background:#10b981;"></i>${t('image')}</span>
+        <span><i class="legend-dot" style="background:${isM ? '#f59e0b' : '#22d3ee'};"></i>${t('reflectionAxis')}</span>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="step-box">
+        <strong style="color:#67e8f9;">${isM ? t('mirrorImage') : t('waterImage')}:</strong>
+        <p style="margin-top:6px;font-size:13px;">${isM ? t('mirrorDef') : t('waterDef')}</p>
+      </div>
+      <div class="card">
+        <div class="card-title">${bi('Changed vs Unchanged Properties','మారేవి vs మారనివి')}</div>
+        <div class="telemetry-row"><span class="telemetry-key">${bi('Changed Coordinates','మారిన నిరూపకాలు')}</span><span class="telemetry-val">${isM ? 'x → -x (Reversed)' : 'y → -y (Reversed)'}</span></div>
+        <div class="telemetry-row"><span class="telemetry-key">${bi('Unchanged Coordinates','మారని నిరూపకాలు')}</span><span class="telemetry-val">${isM ? 'y (Height preserved)' : 'x (Left-Right preserved)'}</span></div>
+        <div class="telemetry-row"><span class="telemetry-key">${bi('Shape Size & Angles','ఆకార పరిమాణం & కోణాలు')}</span><span class="telemetry-val">${bi('100% Preserved','100% సమానం')}</span></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('fundBtnMirror').addEventListener('click', () => { state.fundMode = 'mirror'; renderAll(); });
+  document.getElementById('fundBtnWater').addEventListener('click', () => { state.fundMode = 'water'; renderAll(); });
+}
+
+/* --- MODULE 2: MIRROR IMAGES SIMULATOR --- */
+function renderMirrorModule(stage) {
+  const s = state.mirrorSim;
+  const vp = { ox: 320, oy: 205, scale: 36 };
+  const orig = getTransformedShapePts(s.shape, s.tx, s.ty, s.rot, s.scale);
+  const reflFull = ReflectionEngine.transformPolygon(orig, 'mirror', s.axisX);
+  // Interpolate for animation
+  const refl = orig.map((o, i) => ({
+    x: o.x + (reflFull[i].x - o.x) * s.animT,
+    y: o.y + (reflFull[i].y - o.y) * s.animT
+  }));
+  const cO = ReflectionEngine.centroid(orig), cR = ReflectionEngine.centroid(reflFull);
+  const sym = ReflectionEngine.checkSymmetry(orig, 'mirror', s.axisX);
+
+  state.telemetry = {
+    type: t('mirrorImage'), axis: `x = ${s.axisX.toFixed(1)}`,
+    orig: `(${cO.x}, ${cO.y})`, refl: `(${cR.x}, ${cR.y})`,
+    dObj: ReflectionEngine.distToVertical(cO, s.axisX).toFixed(2) + ' u',
+    dImg: ReflectionEngine.distToVertical(cR, s.axisX).toFixed(2) + ' u',
+    sym: sym.symmetric ? t('symmetry') : t('asymmetry'),
+    shortcut: bi('P(x, y) → P\'(2c − x, y). Move object closer to mirror and watch image approach equally!','వస్తువును దర్పణానికి దగ్గరగా జరిపితే, ప్రతిబింబం కూడా అంతే దగ్గరగా వస్తుంది.')
+  };
+
+  const shapeOpts = Object.keys(SHAPE_TEMPLATES).map(k =>
+    `<option value="${k}" ${s.shape===k?'selected':''}>${bi(SHAPE_TEMPLATES[k].nameEn, SHAPE_TEMPLATES[k].nameTe)}</option>`
+  ).join('');
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.mirror')}</h1><p>${bi('Drag the blue object or the amber vertical mirror line directly on the canvas.','నీలం వస్తువును లేదా పసుపు నిలువు దర్పణ రేఖను నేరుగా డ్రాగ్ చేయండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <div class="control-group"><label>${bi('Shape','ఆకారం')}:</label><select id="mShape">${shapeOpts}</select></div>
+      <div class="control-group"><label>${bi('Mirror x','దర్పణం x')}:</label><input type="range" id="mAxis" min="-3" max="3" step="0.5" value="${s.axisX}"><span>${s.axisX}</span></div>
+      <div class="control-group"><label>${bi('Rotate','భ్రమణం')}:</label><input type="range" id="mRot" min="0" max="360" step="15" value="${s.rot}"><span>${s.rot}°</span></div>
+      <div class="control-group"><label>${bi('Scale','పరిమాణం')}:</label><input type="range" id="mScale" min="0.5" max="1.6" step="0.1" value="${s.scale}"><span>${s.scale}x</span></div>
+      <button class="btn btn-sm ${s.hideOrig?'active':''}" id="mHideOrig">${bi('Hide Original','వస్తువు దాచు')}</button>
+      <button class="btn btn-sm ${s.hideAxis?'active':''}" id="mHideAxis">${bi('Hide Mirror','దర్పణం దాచు')}</button>
+      <button class="btn btn-sm ${s.split?'active':''}" id="mSplit">${t('splitView')}</button>
+      <button class="btn btn-primary btn-sm" id="mAnimate">▶ ${t('animate')}</button>
+    </div>
+    ${s.split ? `
+      <div class="grid-2">
+        <div class="svg-stage-wrap"><div class="stage-overlay-badge">${t('object')}</div>
+          <svg class="svg-stage compact" viewBox="0 0 360 320">${buildSvgGrid({ox:220,oy:160,scale:32},360,320)}<path d="${ptsToSvgPath(orig,{ox:220,oy:160,scale:32})}" fill="rgba(59,130,246,0.35)" stroke="#60a5fa" stroke-width="2.5"/></svg>
+        </div>
+        <div class="svg-stage-wrap"><div class="stage-overlay-badge">${t('mirrorImage')}</div>
+          <svg class="svg-stage compact" viewBox="0 0 360 320">${buildSvgGrid({ox:140,oy:160,scale:32},360,320)}<path d="${ptsToSvgPath(reflFull,{ox:140,oy:160,scale:32})}" fill="rgba(16,185,129,0.35)" stroke="#10b981" stroke-width="2.5"/></svg>
+        </div>
+      </div>
+    ` : `
+      <div class="svg-stage-wrap">
+        <div class="stage-overlay-badge">x' = 2(${s.axisX.toFixed(1)}) − x  |  y' = y</div>
+        <svg class="svg-stage" id="mirrorSvg" viewBox="0 0 640 410">
+          ${buildSvgGrid(vp, 640, 410)}
+          ${!s.hideAxis ? renderVerticalAxisSVG(s.axisX, vp, 410, true) : ''}
+          ${!s.hideOrig ? `<path class="drag-obj" style="cursor:grab" d="${ptsToSvgPath(orig, vp)}" fill="rgba(59,130,246,0.32)" stroke="#60a5fa" stroke-width="2.5"/>` : ''}
+          <path d="${ptsToSvgPath(refl, vp)}" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="2.5"/>
+          ${!s.hideOrig ? renderPointsAndDistances(orig, refl, vp, 'mirror', s.axisX) : ''}
+        </svg>
+      </div>
+    `}
+  `;
+
+  document.getElementById('mShape').addEventListener('change', e => { s.shape = e.target.value; trackExploration('figure'); renderAll(); });
+  document.getElementById('mAxis').addEventListener('input', e => { s.axisX = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('mRot').addEventListener('input', e => { s.rot = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('mScale').addEventListener('input', e => { s.scale = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('mHideOrig').addEventListener('click', () => { s.hideOrig = !s.hideOrig; renderAll(); });
+  document.getElementById('mHideAxis').addEventListener('click', () => { s.hideAxis = !s.hideAxis; renderAll(); });
+  document.getElementById('mSplit').addEventListener('click', () => { s.split = !s.split; renderAll(); });
+  document.getElementById('mAnimate').addEventListener('click', () => animateProp(s, 'animT'));
+
+  if (!s.split) attachDragHandlers('mirrorSvg', vp, (dx, dy) => { s.tx += dx; s.ty += dy; }, (mx) => { s.axisX = Math.max(-5, Math.min(5, mx)); }, null);
+}
+
+/* --- MODULE 3: WATER IMAGES SIMULATOR --- */
+function renderWaterModule(stage) {
+  const s = state.waterSim;
+  const vp = { ox: 320, oy: 205, scale: 36 };
+  const orig = getTransformedShapePts(s.shape, s.tx + 2.5, s.ty + 1.8, s.rot, s.scale);
+  const reflFull = ReflectionEngine.transformPolygon(orig, s.compareMirror ? 'mirror' : 'water', 0, s.axisY);
+  const refl = orig.map((o, i) => ({
+    x: o.x + (reflFull[i].x - o.x) * s.animT,
+    y: o.y + (reflFull[i].y - o.y) * s.animT
+  }));
+  const cO = ReflectionEngine.centroid(orig), cR = ReflectionEngine.centroid(reflFull);
+
+  state.telemetry = {
+    type: s.compareMirror ? t('mirrorImage') : t('waterImage'),
+    axis: s.compareMirror ? 'x = 0 (Compare)' : `y = ${s.axisY.toFixed(1)}`,
+    orig: `(${cO.x}, ${cO.y})`, refl: `(${cR.x}, ${cR.y})`,
+    dObj: (s.compareMirror ? ReflectionEngine.distToVertical(cO, 0) : ReflectionEngine.distToHorizontal(cO, s.axisY)).toFixed(2) + ' u',
+    dImg: (s.compareMirror ? ReflectionEngine.distToVertical(cR, 0) : ReflectionEngine.distToHorizontal(cR, s.axisY)).toFixed(2) + ' u',
+    sym: ReflectionEngine.checkSymmetry(orig, s.compareMirror ? 'mirror' : 'water', 0, s.axisY).symmetric ? t('symmetry') : t('asymmetry'),
+    shortcut: bi('P(x, y) → P\'(x, 2c − y). Upward arrow points downward; left-right stays identical.','పైకి చూపే బాణం కిందకు చూపుతుంది; ఎడమ-కుడి మారదు.')
+  };
+
+  const shapeOpts = Object.keys(SHAPE_TEMPLATES).map(k =>
+    `<option value="${k}" ${s.shape===k?'selected':''}>${bi(SHAPE_TEMPLATES[k].nameEn, SHAPE_TEMPLATES[k].nameTe)}</option>`
+  ).join('');
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.water')}</h1><p>${bi('Drag the object or horizontal water surface up/down to observe top-bottom reversal.','వస్తువును లేదా నీటి ఉపరితలాన్ని పైకి-కిందకు జరుపుతూ ప్రతిబింబాన్ని చూడండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <div class="control-group"><label>${bi('Shape','ఆకారం')}:</label><select id="wShape">${shapeOpts}</select></div>
+      <div class="control-group"><label>${bi('Water y','నీటి మట్టం y')}:</label><input type="range" id="wAxis" min="-2.5" max="2.5" step="0.5" value="${s.axisY}"><span>${s.axisY}</span></div>
+      <div class="control-group"><label>${bi('Rotate','భ్రమణం')}:</label><input type="range" id="wRot" min="0" max="360" step="15" value="${s.rot}"><span>${s.rot}°</span></div>
+      <div class="control-group"><label>${bi('Visibility','స్పష్టత')}:</label><input type="range" id="wOp" min="0.2" max="1" step="0.1" value="${s.opacity}"></div>
+      <button class="btn btn-sm ${s.ripples?'active':''}" id="wRipples">${t('ripples')}</button>
+      <button class="btn btn-sm ${s.compareMirror?'active':''}" id="wCompare">${bi('Compare Mirror','దర్పణంతో పోల్చు')}</button>
+      <button class="btn btn-primary btn-sm" id="wAnimate">▶ ${t('animate')}</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${s.compareMirror ? 'Mirror Mode: x\' = -x' : `Water Mode: x' = x  |  y' = 2(${s.axisY.toFixed(1)}) − y`}</div>
+      <svg class="svg-stage" id="waterSvg" viewBox="0 0 640 410">
+        ${buildSvgGrid(vp, 640, 410)}
+        ${s.compareMirror ? renderVerticalAxisSVG(0, vp, 410, false) : renderHorizontalAxisSVG(s.axisY, vp, 640, true, s.ripples)}
+        <path class="drag-obj" style="cursor:grab" d="${ptsToSvgPath(orig, vp)}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.5"/>
+        <path d="${ptsToSvgPath(refl, vp)}" fill="rgba(6,182,212,0.28)" stroke="#22d3ee" stroke-width="2.5" opacity="${s.opacity}"/>
+        ${renderPointsAndDistances(orig, refl, vp, s.compareMirror ? 'mirror' : 'water', s.axisY)}
+      </svg>
+    </div>
+  `;
+
+  document.getElementById('wShape').addEventListener('change', e => { s.shape = e.target.value; trackExploration('figure'); renderAll(); });
+  document.getElementById('wAxis').addEventListener('input', e => { s.axisY = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('wRot').addEventListener('input', e => { s.rot = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('wOp').addEventListener('input', e => { s.opacity = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('wRipples').addEventListener('click', () => { s.ripples = !s.ripples; renderAll(); });
+  document.getElementById('wCompare').addEventListener('click', () => { s.compareMirror = !s.compareMirror; renderAll(); });
+  document.getElementById('wAnimate').addEventListener('click', () => animateProp(s, 'animT'));
+
+  attachDragHandlers('waterSvg', vp, (dx, dy) => { s.tx += dx; s.ty += dy; }, null, (my) => { s.axisY = Math.max(-3.5, Math.min(3.5, my)); });
+}
+
+/* --- MODULE 4 & 5: HORIZONTAL & VERTICAL REFLECTION COORDINATE LABS --- */
+function renderHorizontalLab(stage) { renderAxisCoordinateLab(stage, 'horizontal'); }
+function renderVerticalLab(stage) { renderAxisCoordinateLab(stage, 'vertical'); }
+
+function renderAxisCoordinateLab(stage, dir) {
+  const isH = dir === 'horizontal';
+  const lab = isH ? state.hLab : state.vLab;
+  const vp = { ox: 320, oy: 205, scale: 36 };
+  const axisVal = isH ? lab.axisY : lab.axisX;
+  const reflPts = lab.points.map(p => isH ? ReflectionEngine.reflectHorizontal(p, axisVal) : ReflectionEngine.reflectVertical(p, axisVal));
+  const lastO = lab.points[lab.points.length - 1] || {x:0,y:0};
+  const lastR = reflPts[reflPts.length - 1] || {x:0,y:0};
+
+  state.telemetry = {
+    type: isH ? t('horizontalReflection') : t('verticalReflection'),
+    axis: isH ? `y = ${axisVal.toFixed(1)}` : `x = ${axisVal.toFixed(1)}`,
+    orig: `(${lastO.x.toFixed(1)}, ${lastO.y.toFixed(1)})`,
+    refl: `(${lastR.x.toFixed(1)}, ${lastR.y.toFixed(1)})`,
+    dObj: (isH ? Math.abs(lastO.y - axisVal) : Math.abs(lastO.x - axisVal)).toFixed(2) + ' u',
+    dImg: (isH ? Math.abs(lastR.y - axisVal) : Math.abs(lastR.x - axisVal)).toFixed(2) + ' u',
+    sym: `${lab.points.length} ${bi('Points','బిందువులు')}`,
+    shortcut: isH ? 'y\' = 2c - y, x\' = x' : 'x\' = 2c - x, y\' = y'
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.' + dir)}</h1><p>${bi('Click anywhere on the grid to add points, or enter exact coordinates below.','గ్రిడ్‌పై క్లిక్ చేసి బిందువులను చేర్చండి లేదా ఖచ్చితమైన నిరూపకాలను నమోదు చేయండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <div class="control-group"><label>${isH ? 'Axis y' : 'Axis x'}:</label><input type="range" id="axSlider" min="-3" max="3" step="0.5" value="${axisVal}"><span>${axisVal}</span></div>
+      <div class="control-group"><label>X:</label><input type="number" id="inPtX" value="2" step="0.5" style="width:64px;"></div>
+      <div class="control-group"><label>Y:</label><input type="number" id="inPtY" value="3" step="0.5" style="width:64px;"></div>
+      <button class="btn btn-primary btn-sm" id="btnAddPt">+ ${bi('Add Point','బిందువు చేర్చు')}</button>
+      <button class="btn btn-rose btn-sm" id="btnClearPts">${bi('Clear Points','అన్నీ తొలగించు')}</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${bi('Click grid to place points • Drag axis handle','గ్రిడ్‌పై క్లిక్ చేయండి • అక్షాన్ని డ్రాగ్ చేయండి')}</div>
+      <svg class="svg-stage" id="axisLabSvg" viewBox="0 0 640 410">
+        ${buildSvgGrid(vp, 640, 410)}
+        ${isH ? renderHorizontalAxisSVG(axisVal, vp, 640, true, false) : renderVerticalAxisSVG(axisVal, vp, 410, true)}
+        ${lab.points.length >= 2 ? `<path d="${ptsToSvgPath(lab.points, vp, lab.points.length>=3)}" fill="rgba(59,130,246,0.22)" stroke="#60a5fa" stroke-width="2"/>` : ''}
+        ${reflPts.length >= 2 ? `<path d="${ptsToSvgPath(reflPts, vp, reflPts.length>=3)}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2"/>` : ''}
+        ${renderPointsAndDistances(lab.points, reflPts, vp, dir, axisVal)}
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-title">${bi('Coordinate Transformation Table','నిరూపక మార్పుల పట్టిక')}</div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>${t('origCoords')}</th><th>${t('reflCoords')}</th><th>${t('objDist')}</th><th>${t('imgDist')}</th></tr></thead>
+        <tbody>
+          ${lab.points.map((p, i) => {
+            const r = reflPts[i];
+            const d = (isH ? Math.abs(p.y - axisVal) : Math.abs(p.x - axisVal)).toFixed(2);
+            return `<tr><td>P${i+1}</td><td>(${p.x.toFixed(1)}, ${p.y.toFixed(1)})</td><td style="color:#6ee7b7;">(${r.x.toFixed(1)}, ${r.y.toFixed(1)})</td><td>${d}</td><td>${d}</td></tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  document.getElementById('axSlider').addEventListener('input', e => {
+    if (isH) lab.axisY = parseFloat(e.target.value); else lab.axisX = parseFloat(e.target.value);
+    renderAll();
+  });
+  document.getElementById('btnAddPt').addEventListener('click', () => {
+    const x = parseFloat(document.getElementById('inPtX').value) || 0;
+    const y = parseFloat(document.getElementById('inPtY').value) || 0;
+    lab.points.push({ x, y }); renderAll();
+  });
+  document.getElementById('btnClearPts').addEventListener('click', () => { lab.points = []; renderAll(); });
+
+  const svg = document.getElementById('axisLabSvg');
+  svg.addEventListener('click', e => {
+    if (e.target.closest('.drag-axis-x') || e.target.closest('.drag-axis-y')) return;
+    const pt = svgEventToMath(svg, e, vp);
+    const sx = state.settings.snapGrid ? Math.round(pt.x * 2) / 2 : +pt.x.toFixed(1);
+    const sy = state.settings.snapGrid ? Math.round(pt.y * 2) / 2 : +pt.y.toFixed(1);
+    lab.points.push({ x: sx, y: sy });
+    renderAll();
+  });
+  attachDragHandlers('axisLabSvg', vp, null,
+    isH ? null : (mx) => { lab.axisX = Math.max(-5, Math.min(5, mx)); },
+    isH ? (my) => { lab.axisY = Math.max(-4, Math.min(4, my)); } : null
+  );
+}
+
+/* --- MODULE 6 & 7: CAPITAL & LOWERCASE LETTERS LAB --- */
+function renderCapitalsLab(stage) { renderLetterLab(stage, true); }
+function renderLowercaseLab(stage) { renderLetterLab(stage, false); }
+
+function renderLetterLab(stage, isCap) {
+  const chars = (isCap ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'abcdefghijklmnopqrstuvwxyz').split('');
+  const sel = isCap ? state.capSelected : state.lowSelected;
+  trackExploration('letter', sel);
+  const sym = getCharSymmetry(sel);
+  const symLabel = sym.both ? bi('Both Vertical & Horizontal Symmetry','నిలువు & అడ్డ సమరూపత')
+    : sym.v ? bi('Vertically Symmetric (Mirror unchanged)','నిలువు సమరూపత (దర్పణంలో మారదు)')
+    : sym.h ? bi('Horizontally Symmetric (Water unchanged)','అడ్డ సమరూపత (నీటిలో మారదు)')
+    : bi('Asymmetric (Changes in both)','అసమరూపం (రెండింటిలో మారుతుంది)');
+
+  state.telemetry = {
+    type: isCap ? bi('Capital Letter Reflection','పెద్ద అక్షర ప్రతిబింబం') : bi('Lowercase Letter Reflection','చిన్న అక్షర ప్రతిబింబం'),
+    axis: 'Vertical & Horizontal', orig: sel, refl: `M(${sel}) / W(${sel})`,
+    dObj: 'Equal', dImg: 'Equal', sym: symLabel,
+    shortcut: isCap ? bi('11 Vertical: A H I M O T U V W X Y • 9 Horizontal: B C D E H I K O X','11 నిలువు: A H I M O T U V W X Y • 9 అడ్డ: B C D E H I K O X')
+      : bi('Watch ascenders/descenders: Mirror swaps b↔d, p↔q; Water swaps b↔p, d↔q.','దర్పణంలో b↔d, p↔q; నీటిలో b↔p, d↔q మారుతాయి.')
+  };
+
+  const renderBox = (label, transformStr, color) => `
+    <div class="card" style="text-align:center;">
+      <div style="font-size:12px;font-weight:700;color:${color};margin-bottom:6px;">${label}</div>
+      <svg viewBox="0 0 140 130" style="width:100%;max-width:160px;height:130px;background:#081020;border:1px solid var(--border);border-radius:8px;">
+        <line x1="70" y1="6" x2="70" y2="124" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+        <line x1="8" y1="65" x2="132" y2="65" stroke="#22d3ee" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+        ${!isCap ? `<line x1="8" y1="100" x2="132" y2="100" stroke="#475569" stroke-width="0.8" stroke-dasharray="2 2"/>` : ''}
+        <g transform="${transformStr}">
+          ${renderGlyphStringSVG(sel, { x: 20, y: 20, scale: 1.0, color, strokeW: 8 })}
+        </g>
+      </svg>
+    </div>
+  `;
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${isCap ? t('modules.capitals') : t('modules.lowercase')}</h1>
+      <p>${bi('Select any letter to inspect genuine geometric vector reflections (Mirror, Water, and Double).','ఏదైనా అక్షరాన్ని ఎంచుకుని దాని దర్పణ, నీటి మరియు ద్వంద్వ ప్రతిబింబాలను పరిశీలించండి.')}</p></div>
+      <span class="pill ${sym.both?'pill-emerald':sym.v?'pill-blue':sym.h?'pill-amber':'pill-rose'}">${symLabel}</span>
+    </div>
+    <div class="card">
+      <div class="glyph-grid">
+        ${chars.map(c => {
+          const cs = getCharSymmetry(c);
+          const cls = cs.both ? 'sym-both' : cs.v ? 'sym-v' : cs.h ? 'sym-h' : '';
+          return `<button class="glyph-btn ${cls} ${c===sel?'active':''}" data-ch="${c}">${c}</button>`;
+        }).join('')}
+      </div>
+      <div style="margin-top:10px;font-size:11.5px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap;">
+        <span><strong style="color:#6ee7b7;">▬</strong> ${bi('Both V & H Symmetric','రెండు సమరూపతలు')}</span>
+        <span><strong style="color:#60a5fa;">▬</strong> ${bi('Vertical Mirror Symmetric','నిలువు సమరూపత')}</span>
+        <span><strong style="color:#fcd34d;">▬</strong> ${bi('Horizontal Water Symmetric','అడ్డ సమరూపత')}</span>
+      </div>
+    </div>
+    <div class="grid-4">
+      ${renderBox(t('object') + ` (${sel})`, '', '#60a5fa')}
+      ${renderBox(t('mirrorImage'), 'translate(140, 0) scale(-1, 1)', '#10b981')}
+      ${renderBox(t('waterImage'), 'translate(0, 130) scale(1, -1)', '#22d3ee')}
+      ${renderBox(t('doubleReflection'), 'translate(140, 130) scale(-1, -1)', '#a78bfa')}
+    </div>
+    <div class="step-box">
+      <strong>${bi('Geometric Analysis for','జ్యామితీయ విశ్లేషణ')} "${sel}":</strong>
+      <p style="margin-top:5px;font-size:13px;">
+        ${sym.v ? bi(`"${sel}" is vertically symmetric: its left and right halves match, so its Mirror Image looks identical.`, `"${sel}" నిలువు సమరూపత కలిగి ఉంది: దర్పణ ప్రతిబింబం మారదు.`)
+          : bi(`"${sel}" is NOT vertically symmetric: its Mirror Image reverses left and right.`, `"${sel}" నిలువు సమరూపత కలిగి లేదు: దర్పణంలో ఎడమ-కుడి మారుతుంది.`)}
+        ${sym.h ? bi(` It is horizontally symmetric, so its Water Image matches the original.`, ` దీనికి అడ్డ సమరూపత ఉంది, కాబట్టి నీటి ప్రతిబింబం మారదు.`)
+          : bi(` It is NOT horizontally symmetric, so its Water Image flips upside down.`, ` దీనికి అడ్డ సమరూపత లేదు, కాబట్టి నీటి ప్రతిబింబం తలకిందులుగా మారుతుంది.`)}
+        ${sym.fontDep ? ' <span class="pill pill-amber">' + bi('Note: Symmetry can vary in serif/stylized fonts','గమనిక: కొన్ని ఫాంట్లలో ఆకారం మారవచ్చు') + '</span>' : ''}
+      </p>
+    </div>
+  `;
+  stage.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => {
+    if (isCap) state.capSelected = b.dataset.ch; else state.lowSelected = b.dataset.ch;
+    renderAll();
+  }));
+}
+
+/* --- MODULE 8: NUMBERS LAB --- */
+function renderNumbersLab(stage) {
+  const sel = state.numSelected;
+  trackExploration('number', sel);
+  const sym = getCharSymmetry(sel);
+  const seq = state.numSeq || '2479';
+  const mode = state.numMode;
+
+  state.telemetry = {
+    type: mode === 'mirror' ? t('mirrorImage') : mode === 'water' ? t('waterImage') : t('doubleReflection'),
+    axis: mode === 'mirror' ? 'Vertical (x = 0)' : mode === 'water' ? 'Horizontal (y = 0)' : 'Both Axes',
+    orig: seq, refl: bi('Geometric Glyph Transform','జ్యామితీయ అంకె ప్రతిబింబం'),
+    dObj: 'Equal', dImg: 'Equal',
+    sym: sym.both ? bi('Digit Symmetric (Both)','సమరూప అంకె') : sym.h ? bi('Horizontally Symmetric','అడ్డ సమరూపత') : bi('Asymmetric Digit','అసమరూప అంకె'),
+    shortcut: bi('Never just reverse digits! Each digit glyph must also flip geometrically.','అంకెల క్రమాన్ని మాత్రమే తిప్పకండి! ప్రతి అంకె ఆకారం కూడా తిరగాలి.')
+  };
+
+  const seqW = Math.max(1, seq.length) * 38;
+  const reflTransform = mode === 'mirror' ? `translate(${320 + seqW + 24}, 55) scale(-1, 1)`
+    : mode === 'water' ? `translate(${320 - seqW/2}, 254) scale(1, -1)`
+    : `translate(${320 + seqW/2}, 254) scale(-1, -1)`;
+  const origX = mode === 'mirror' ? (320 - seqW - 24) : (320 - seqW/2);
+  const origY = mode === 'mirror' ? 55 : 42;
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.numbers')}</h1><p>${bi('Explore digits 0–9 and reflect complete multi-digit sequences with genuine glyph geometry.','0–9 అంకెలు మరియు పూర్తి సంఖ్యా శ్రేణుల జ్యామితీయ ప్రతిబింబాలను అభ్యసించండి.')}</p></div>
+    </div>
+    <div class="card">
+      <div class="glyph-grid" style="grid-template-columns:repeat(10, 1fr);">
+        ${'0123456789'.split('').map(d => {
+          const ds = getCharSymmetry(d);
+          return `<button class="glyph-btn ${ds.both?'sym-both':ds.h?'sym-h':''} ${d===sel?'active':''}" data-dig="${d}">${d}</button>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="control-group"><label>${bi('Number Sequence','సంఖ్యా శ్రేణి')}:</label><input type="text" id="inNumSeq" value="${escapeHtml(seq)}" maxlength="12" style="width:150px;"></div>
+      <button class="btn btn-sm ${mode==='mirror'?'active':''}" data-nmode="mirror">${t('mirrorImage')}</button>
+      <button class="btn btn-sm ${mode==='water'?'active':''}" data-nmode="water">${t('waterImage')}</button>
+      <button class="btn btn-sm ${mode==='double'?'active':''}" data-nmode="double">${t('doubleReflection')}</button>
+      <button class="btn btn-sm" data-preset="2479">2479</button>
+      <button class="btn btn-sm" data-preset="808">808</button>
+      <button class="btn btn-sm" data-preset="36.95">36.95</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${bi('Genuine Geometric Reflection of','ఖచ్చితమైన జ్యామితీయ ప్రతిబింబం')} "${escapeHtml(seq)}"</div>
+      <svg class="svg-stage compact" viewBox="0 0 640 300">
+        ${mode === 'mirror' ? `<line x1="320" y1="10" x2="320" y2="290" stroke="#f59e0b" stroke-width="3" stroke-dasharray="8 5"/>`
+          : mode === 'water' ? `<line x1="10" y1="148" x2="630" y2="148" stroke="#22d3ee" stroke-width="3" stroke-dasharray="10 4"/>`
+          : `<line x1="320" y1="10" x2="320" y2="290" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/><line x1="10" y1="148" x2="630" y2="148" stroke="#22d3ee" stroke-width="2" stroke-dasharray="6 4"/>`}
+        <g transform="translate(${origX}, ${origY})">${renderGlyphStringSVG(seq, { charW: 58, scale: 0.65, color: '#60a5fa', strokeW: 8 })}</g>
+        <g transform="${reflTransform}">${renderGlyphStringSVG(seq, { charW: 58, scale: 0.65, color: '#10b981', strokeW: 8 })}</g>
+      </svg>
+    </div>
+  `;
+  stage.querySelectorAll('[data-dig]').forEach(b => b.addEventListener('click', () => {
+    state.numSelected = b.dataset.dig;
+    state.numSeq = b.dataset.dig;
+    renderAll();
+  }));
+  document.getElementById('inNumSeq').addEventListener('input', e => {
+    const pos = e.target.selectionStart;
+    state.numSeq = e.target.value;
+    renderAll();
+    const el = document.getElementById('inNumSeq');
+    if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+  });
+  stage.querySelectorAll('[data-nmode]').forEach(b => b.addEventListener('click', () => { state.numMode = b.dataset.nmode; renderAll(); }));
+  stage.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { state.numSeq = b.dataset.preset; renderAll(); }));
+}
+
+/* --- MODULE 9: WORDS & ALPHANUMERIC SEQUENCES --- */
+function renderWordsLab(stage) {
+  const txt = state.wordText || 'ABCD';
+  const mode = state.wordMode;
+  const lines = txt.split('\n');
+  const maxLen = Math.max(1, ...lines.map(l => l.length));
+  const sc = maxLen > 8 ? 0.45 : 0.6;
+  const wPx = maxLen * 56 * sc;
+  const hPx = lines.length * 76 * sc;
+
+  state.telemetry = {
+    type: mode === 'mirror' ? t('mirrorImage') : mode === 'water' ? t('waterImage') : t('doubleReflection'),
+    axis: mode === 'mirror' ? 'Vertical (x = 0)' : mode === 'water' ? 'Horizontal (y = 0)' : 'Both Axes',
+    orig: txt.replace(/\n/g,' / '), refl: bi('Full Glyph Reflection','పూర్తి అక్షర ప్రతిబింబం'),
+    dObj: 'Preserved', dImg: 'Preserved', sym: `${lines.length} ${bi('Line(s)','వరుసలు')}`,
+    shortcut: mode === 'mirror' ? bi('Mirror reflects BOTH character positions AND each letter shape.','దర్పణం అక్షరాల స్థానం మరియు ఆకారం రెండింటినీ తిప్పుతుంది.') : bi('Water flips each glyph vertically without reversing word order.','నీటి ప్రతిబింబంలో పదం క్రమం మారదు, అక్షరాలు తలకిందులవుతాయి.')
+  };
+
+  let origT = '', reflT = '';
+  if (state.wordOverlay) {
+    origT = `translate(${320 - wPx/2}, ${180 - hPx/2})`;
+    if (mode === 'mirror') reflT = `translate(${320 + wPx/2}, ${180 - hPx/2}) scale(-1, 1)`;
+    else if (mode === 'water') reflT = `translate(${320 - wPx/2}, ${180 + hPx/2}) scale(1, -1)`;
+    else reflT = `translate(${320 + wPx/2}, ${180 + hPx/2}) scale(-1, -1)`;
+  } else if (mode === 'mirror') {
+    origT = `translate(${300 - wPx}, ${180 - hPx/2})`;
+    reflT = `translate(${340 + wPx}, ${180 - hPx/2}) scale(-1, 1)`;
+  } else if (mode === 'water') {
+    origT = `translate(${320 - wPx/2}, ${155 - hPx})`;
+    reflT = `translate(${320 - wPx/2}, ${205 + hPx}) scale(1, -1)`;
+  } else {
+    origT = `translate(${300 - wPx}, ${155 - hPx})`;
+    reflT = `translate(${340 + wPx}, ${205 + hPx}) scale(-1, -1)`;
+  }
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.words')}</h1><p>${bi('Enter any word, name, alphanumeric code, or multi-line text for true geometric reflection.','ఏదైనా పదం, పేరు లేదా అక్షర-సంఖ్యా శ్రేణిని నమోదు చేసి జ్యామితీయ ప్రతిబింబాన్ని చూడండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <textarea id="inWordTxt" rows="2" style="width:200px;resize:none;">${escapeHtml(txt)}</textarea>
+      <button class="btn btn-sm ${mode==='mirror'?'active':''}" data-wmode="mirror">${t('mirrorImage')}</button>
+      <button class="btn btn-sm ${mode==='water'?'active':''}" data-wmode="water">${t('waterImage')}</button>
+      <button class="btn btn-sm ${mode==='double'?'active':''}" data-wmode="double">${t('doubleReflection')}</button>
+      <button class="btn btn-sm ${state.wordOverlay?'active':''}" id="btnWordOverlay">${t('showOverlay')}</button>
+      <button class="btn btn-sm" data-wpre="ABCD">ABCD</button>
+      <button class="btn btn-sm" data-wpre="SSC2026">SSC2026</button>
+      <button class="btn btn-sm" data-wpre="MOM\nCODE">MOM/CODE</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${bi('Blue = Original • Emerald = True Geometric Reflection','నీలం = వస్తువు • ఆకుపచ్చ = జ్యామితీయ ప్రతిబింబం')}</div>
+      <svg class="svg-stage" viewBox="0 0 640 360">
+        ${mode !== 'water' ? `<line x1="320" y1="10" x2="320" y2="350" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="8 5"/>` : ''}
+        ${mode !== 'mirror' ? `<line x1="10" y1="180" x2="630" y2="180" stroke="#22d3ee" stroke-width="2.5" stroke-dasharray="10 4"/>` : ''}
+        <g transform="${origT}">${renderGlyphStringSVG(txt, { scale: sc, color: '#60a5fa', strokeW: 8 })}</g>
+        <g transform="${reflT}" opacity="${state.wordOverlay ? 0.72 : 1}">${renderGlyphStringSVG(txt, { scale: sc, color: '#10b981', strokeW: 8 })}</g>
+      </svg>
+    </div>
+  `;
+  document.getElementById('inWordTxt').addEventListener('input', e => {
+    const pos = e.target.selectionStart;
+    state.wordText = e.target.value;
+    renderAll();
+    const el = document.getElementById('inWordTxt');
+    if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+  });
+  stage.querySelectorAll('[data-wmode]').forEach(b => b.addEventListener('click', () => { state.wordMode = b.dataset.wmode; renderAll(); }));
+  document.getElementById('btnWordOverlay').addEventListener('click', () => { state.wordOverlay = !state.wordOverlay; renderAll(); });
+  stage.querySelectorAll('[data-wpre]').forEach(b => b.addEventListener('click', () => { state.wordText = b.dataset.wpre; renderAll(); }));
+}
+
+/* --- MODULE 10: GEOMETRICAL FIGURES LAB --- */
+function renderFiguresLab(stage) {
+  const f = state.figSim;
+  const vp = { ox: 320, oy: 205, scale: 36 };
+  const orig = getTransformedShapePts(f.shape, 0, f.mode==='water' ? 1.5 : 0, f.rot, f.scale);
+  const refl = ReflectionEngine.transformPolygon(orig, f.mode, f.axisX, f.axisY);
+  const areaO = Math.abs(ReflectionEngine.signedArea(orig)).toFixed(2);
+  const areaR = Math.abs(ReflectionEngine.signedArea(refl)).toFixed(2);
+
+  state.telemetry = {
+    type: f.mode === 'mirror' ? t('mirrorImage') : f.mode === 'water' ? t('waterImage') : t('doubleReflection'),
+    axis: f.mode === 'mirror' ? `x = ${f.axisX}` : f.mode === 'water' ? `y = ${f.axisY}` : `(${f.axisX}, ${f.axisY})`,
+    orig: `Area: ${areaO} u²`, refl: `Area: ${areaR} u²`,
+    dObj: 'Congruent', dImg: 'Congruent',
+    sym: ReflectionEngine.checkSymmetry(orig, f.mode, f.axisX, f.axisY).symmetric ? t('symmetry') : t('asymmetry'),
+    shortcut: bi('Internal lines, dots, and shaded halves reflect along with the outer polygon!','లోపలి గీతలు, చుక్కలు మరియు షేడింగ్ కూడా ఆకారంతో పాటు ప్రతిబింబిస్తాయి.')
+  };
+
+  const shapeOpts = Object.keys(SHAPE_TEMPLATES).map(k =>
+    `<option value="${k}" ${f.shape===k?'selected':''}>${bi(SHAPE_TEMPLATES[k].nameEn, SHAPE_TEMPLATES[k].nameTe)}</option>`
+  ).join('');
+
+  // Internal diagonal & marker dot
+  const pA = orig[0], pB = orig[Math.floor(orig.length/2)];
+  const rA = refl[0], rB = refl[Math.floor(refl.length/2)];
+  const sPA = ReflectionEngine.mathToSvg(pA, vp), sPB = ReflectionEngine.mathToSvg(pB, vp);
+  const sRA = ReflectionEngine.mathToSvg(rA, vp), sRB = ReflectionEngine.mathToSvg(rB, vp);
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.figures')}</h1><p>${bi('Reflect 15 geometrical figures with internal diagonals, vertex dots, and shading preserved.','15 జ్యామితీయ ఆకారాలను లోపలి గీతలు మరియు షేడింగ్‌తో ప్రతిబింబించండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <select id="fShape">${shapeOpts}</select>
+      <button class="btn btn-sm ${f.mode==='mirror'?'active':''}" data-fmode="mirror">${t('mirrorImage')}</button>
+      <button class="btn btn-sm ${f.mode==='water'?'active':''}" data-fmode="water">${t('waterImage')}</button>
+      <button class="btn btn-sm ${f.mode==='double'?'active':''}" data-fmode="double">${t('doubleReflection')}</button>
+      <div class="control-group"><label>${bi('Rot','కోణం')}:</label><input type="range" id="fRot" min="0" max="360" step="15" value="${f.rot}"><span>${f.rot}°</span></div>
+      <div class="control-group"><label>${bi('Scale','స్కేల్')}:</label><input type="range" id="fScale" min="0.6" max="1.5" step="0.1" value="${f.scale}"></div>
+      <button class="btn btn-sm ${f.shading?'active':''}" id="fShade">${bi('Shading','షేడింగ్')}</button>
+      <button class="btn btn-sm ${f.dots?'active':''}" id="fDots">${bi('Internal Line','లోపలి రేఖ')}</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <svg class="svg-stage" viewBox="0 0 640 410">
+        ${buildSvgGrid(vp, 640, 410)}
+        ${f.mode !== 'water' ? renderVerticalAxisSVG(f.axisX, vp, 410, false) : ''}
+        ${f.mode !== 'mirror' ? renderHorizontalAxisSVG(f.axisY, vp, 640, false, false) : ''}
+        <path d="${ptsToSvgPath(orig, vp)}" fill="${f.shading ? 'rgba(59,130,246,0.32)' : 'none'}" stroke="#60a5fa" stroke-width="2.5"/>
+        <path d="${ptsToSvgPath(refl, vp)}" fill="${f.shading ? 'rgba(16,185,129,0.32)' : 'none'}" stroke="#10b981" stroke-width="2.5"/>
+        ${f.dots ? `
+          <line x1="${sPA.x}" y1="${sPA.y}" x2="${sPB.x}" y2="${sPB.y}" stroke="#f43f5e" stroke-width="2"/>
+          <line x1="${sRA.x}" y1="${sRA.y}" x2="${sRB.x}" y2="${sRB.y}" stroke="#f43f5e" stroke-width="2"/>
+          <circle cx="${sPA.x}" cy="${sPA.y}" r="5.5" fill="#f43f5e"/>
+          <circle cx="${sRA.x}" cy="${sRA.y}" r="5.5" fill="#f43f5e"/>
+        ` : ''}
+        ${renderPointsAndDistances(orig, refl, vp, f.mode, f.axisX)}
+      </svg>
+    </div>
+  `;
+  document.getElementById('fShape').addEventListener('change', e => { f.shape = e.target.value; trackExploration('figure'); renderAll(); });
+  stage.querySelectorAll('[data-fmode]').forEach(b => b.addEventListener('click', () => { f.mode = b.dataset.fmode; renderAll(); }));
+  document.getElementById('fRot').addEventListener('input', e => { f.rot = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('fScale').addEventListener('input', e => { f.scale = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('fShade').addEventListener('click', () => { f.shading = !f.shading; renderAll(); });
+  document.getElementById('fDots').addEventListener('click', () => { f.dots = !f.dots; renderAll(); });
+}
+
+/* --- MODULE 11: SYMMETRY ANALYSIS LAB --- */
+function renderSymmetryLab(stage) {
+  const sy = state.symSim;
+  const vp = { ox: 320, oy: 205, scale: 52 };
+  // Center shape at origin (0,0) for symmetry testing
+  const rawPts = SHAPE_TEMPLATES[sy.shape].pts;
+  const c0 = ReflectionEngine.centroid(rawPts);
+  const centered = rawPts.map(p => ReflectionEngine.rotatePoint({ x: p.x - c0.x, y: p.y - c0.y }, 0, 0, sy.rot));
+
+  const vSym = ReflectionEngine.checkSymmetry(centered, 'vertical', sy.axisPos, 0);
+  const hSym = ReflectionEngine.checkSymmetry(centered, 'horizontal', 0, sy.axisPos);
+  const d1Sym = ReflectionEngine.checkSymmetry(centered, 'arbitrary', 0, 0, Math.PI/4);
+  const testAngles = [0, 15, 18, 30, 36, 45, 54, 60, 72, 75, 90, 105, 108, 120, 126, 135, 144, 150, 162, 165];
+  let axesCount = 0;
+  for (const deg of testAngles) {
+    if (ReflectionEngine.checkSymmetry(centered, 'arbitrary', 0, 0, (deg * Math.PI) / 180).symmetric) axesCount++;
+  }
+
+  const activeRefl = sy.axisType === 'vertical' ? ReflectionEngine.transformPolygon(centered, 'vertical', sy.axisPos)
+    : sy.axisType === 'horizontal' ? ReflectionEngine.transformPolygon(centered, 'horizontal', 0, sy.axisPos)
+    : ReflectionEngine.transformPolygon(centered, 'arbitrary', 0, 0, Math.PI/4);
+  const activeCheck = sy.axisType === 'vertical' ? vSym : sy.axisType === 'horizontal' ? hSym : d1Sym;
+
+  state.telemetry = {
+    type: bi('Symmetry Checker','సమరూపత పరీక్ష'), axis: `${sy.axisType} (${sy.axisPos})`,
+    orig: `${bi('Axes Found','సమరూప అక్షాలు')}: ${axesCount}`, refl: activeCheck.symmetric ? bi('COINCIDES ✓','ఏకీభవిస్తుంది ✓') : bi('DIFFERENT ✗','భిన్నం ✗'),
+    dObj: `V: ${vSym.symmetric?'Yes':'No'}`, dImg: `H: ${hSym.symmetric?'Yes':'No'}`,
+    sym: activeCheck.symmetric ? t('symmetry') : t('asymmetry'),
+    shortcut: bi('If reflected emerald outline lands perfectly on blue original, that axis is a true line of symmetry!','ఆకుపచ్చ ప్రతిబింబం నీలం ఆకారంతో పూర్తిగా కలిసిపోతేనే అది నిజమైన సమరూప అక్షం!')
+  };
+
+  const shapeOpts = ['square','rectangle','equilTri','isosTri','rightTri','rhombus','parallelogram','pentagon','hexagon','star','lShape','semicircle','circle']
+    .map(k => `<option value="${k}" ${sy.shape===k?'selected':''}>${bi(SHAPE_TEMPLATES[k].nameEn, SHAPE_TEMPLATES[k].nameTe)}</option>`).join('');
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.symmetry')}</h1><p>${bi('Mathematically test vertical, horizontal, and diagonal line symmetry.','నిలువు, అడ్డ మరియు కర్ణ సమరూపతను జ్యామితీయంగా పరీక్షించండి.')}</p></div>
+      <span class="pill ${activeCheck.symmetric ? 'pill-emerald' : 'pill-rose'}">${activeCheck.symmetric ? bi('SYMMETRIC ABOUT AXIS ✓','అక్షం పరంగా సమరూపం ✓') : bi('NOT SYMMETRIC ABOUT AXIS ✗','సమరూపం కాదు ✗')}</span>
+    </div>
+    <div class="toolbar">
+      <select id="symShape">${shapeOpts}</select>
+      <button class="btn btn-sm ${sy.axisType==='vertical'?'active':''}" data-stype="vertical">${bi('Vertical Axis','నిలువు అక్షం')}</button>
+      <button class="btn btn-sm ${sy.axisType==='horizontal'?'active':''}" data-stype="horizontal">${bi('Horizontal Axis','అడ్డ అక్షం')}</button>
+      <button class="btn btn-sm ${sy.axisType==='diagonal'?'active':''}" data-stype="diagonal">${bi('Diagonal (y = x)','కర్ణం (y = x)')}</button>
+      <div class="control-group"><label>${bi('Shift Axis','అక్షం జరుపు')}:</label><input type="range" id="symShift" min="-1.5" max="1.5" step="0.25" value="${sy.axisPos}"><span>${sy.axisPos}</span></div>
+      <div class="control-group"><label>${bi('Rotate','భ్రమణం')}:</label><input type="range" id="symRot" min="0" max="180" step="15" value="${sy.rot}"><span>${sy.rot}°</span></div>
+    </div>
+    <div class="svg-stage-wrap">
+      <svg class="svg-stage" viewBox="0 0 640 410">
+        ${buildSvgGrid(vp, 640, 410)}
+        ${sy.axisType === 'vertical' ? renderVerticalAxisSVG(sy.axisPos, vp, 410, false)
+          : sy.axisType === 'horizontal' ? renderHorizontalAxisSVG(sy.axisPos, vp, 640, false, false)
+          : `<line x1="120" y1="405" x2="520" y2="5" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="8 5"/>`}
+        <path d="${ptsToSvgPath(centered, vp)}" fill="rgba(59,130,246,0.28)" stroke="#60a5fa" stroke-width="3"/>
+        <path d="${ptsToSvgPath(activeRefl, vp)}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6 4"/>
+      </svg>
+    </div>
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-val" style="color:${vSym.symmetric?'#6ee7b7':'#fda4af'}">${vSym.symmetric?'YES':'NO'}</div><div class="stat-lbl">${bi('Vertical Symmetry','నిలువు సమరూపత')}</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:${hSym.symmetric?'#6ee7b7':'#fda4af'}">${hSym.symmetric?'YES':'NO'}</div><div class="stat-lbl">${bi('Horizontal Symmetry','అడ్డ సమరూపత')}</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:${d1Sym.symmetric?'#6ee7b7':'#fda4af'}">${d1Sym.symmetric?'YES':'NO'}</div><div class="stat-lbl">${bi('Diagonal (y=x)','కర్ణ సమరూపత')}</div></div>
+      <div class="stat-card"><div class="stat-val">${sy.shape==='circle'?'∞':axesCount}</div><div class="stat-lbl">${bi('Detected Axes','గుర్తించిన అక్షాలు')}</div></div>
+    </div>
+  `;
+  document.getElementById('symShape').addEventListener('change', e => { sy.shape = e.target.value; sy.axisPos = 0; sy.rot = 0; renderAll(); });
+  stage.querySelectorAll('[data-stype]').forEach(b => b.addEventListener('click', () => { sy.axisType = b.dataset.stype; renderAll(); }));
+  document.getElementById('symShift').addEventListener('input', e => { sy.axisPos = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('symRot').addEventListener('input', e => { sy.rot = parseFloat(e.target.value); renderAll(); });
+}
+
+/* --- MODULE 12 & 13: MOVABLE MIRROR & WATER SURFACE LABS --- */
+function renderMovableMirror(stage) {
+  const m = state.movMirror;
+  const vp = { ox: 320, oy: 205, scale: 36 };
+  const selItem = m.items.find(i => i.id === m.selectedId) || m.items[0];
+  const mirrorSvgX = vp.ox + m.axisX * vp.scale;
+
+  state.telemetry = {
+    type: t('mirrorImage') + ` (${m.mode.toUpperCase()})`, axis: `x = ${m.axisX.toFixed(1)}`,
+    orig: `${m.items.length} Objects`, refl: `${m.items.length} Images`,
+    dObj: selItem ? Math.abs((selItem.kind==='shape' ? ReflectionEngine.centroid(getTransformedShapePts(selItem.shape, selItem.tx, selItem.ty, selItem.rot, selItem.scale)).x : selItem.tx) - m.axisX).toFixed(2)+' u' : '--',
+    dImg: selItem ? Math.abs((selItem.kind==='shape' ? ReflectionEngine.centroid(getTransformedShapePts(selItem.shape, selItem.tx, selItem.ty, selItem.rot, selItem.scale)).x : selItem.tx) - m.axisX).toFixed(2)+' u' : '--',
+    sym: bi('Live Movable Mirror','కదిలే దర్పణం'),
+    shortcut: bi('Moving the mirror by Δx shifts the reflected image by 2Δx!','దర్పణాన్ని Δx జరిపితే, ప్రతిబింబం 2Δx దూరం జరుగుతుంది!')
+  };
+
+  let itemsSvg = '';
+  for (const it of m.items) {
+    if (it.kind === 'shape') {
+      const pts = getTransformedShapePts(it.shape, it.tx, it.ty, it.rot, it.scale);
+      const rpts = ReflectionEngine.transformPolygon(pts, 'mirror', m.axisX);
+      itemsSvg += `<path data-itemid="${it.id}" class="drag-obj" style="cursor:grab" d="${ptsToSvgPath(pts, vp)}" fill="rgba(59,130,246,0.34)" stroke="${it.id===m.selectedId?'#fff':'#60a5fa'}" stroke-width="2.5"/>`;
+      itemsSvg += `<path d="${ptsToSvgPath(rpts, vp)}" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="2.5"/>`;
+      if (m.mode === 'coord') itemsSvg += renderPointsAndDistances(pts, rpts, vp, 'mirror', m.axisX);
+    } else {
+      const s = ReflectionEngine.mathToSvg({x: it.tx, y: it.ty}, vp);
+      itemsSvg += `<g data-itemid="${it.id}" class="drag-obj" style="cursor:grab" transform="translate(${s.x}, ${s.y})">${renderGlyphStringSVG(it.text, { scale: 0.45*it.scale, color:'#60a5fa', strokeW:8 })}</g>`;
+      itemsSvg += `<g transform="translate(${2*mirrorSvgX - s.x}, ${s.y}) scale(-1, 1)">${renderGlyphStringSVG(it.text, { scale: 0.45*it.scale, color:'#10b981', strokeW:8 })}</g>`;
+    }
+  }
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.movMirror')}</h1><p>${bi('Drag the mirror panel left/right and combine shapes, letters, and numbers in Basic, Coordinate, or Exam Mode.','దర్పణాన్ని ఎడమ/కుడి జరుపుతూ ఆకారాలు, అక్షరాలు మరియు సంఖ్యలను పరీక్షించండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <div class="control-group"><label>${bi('Mirror x','దర్పణం x')}:</label><input type="range" id="mmAxis" min="-4" max="4" step="0.5" value="${m.axisX}"><span>${m.axisX}</span></div>
+      <button class="btn btn-sm ${m.mode==='basic'?'active':''}" data-mmode="basic">${bi('Basic','సాధారణ')}</button>
+      <button class="btn btn-sm ${m.mode==='coord'?'active':''}" data-mmode="coord">${bi('Coordinate','నిరూపక')}</button>
+      <button class="btn btn-sm ${m.mode==='exam'?'active':''}" data-mmode="exam">${bi('Exam Mode','పరీక్షా మోడ్')}</button>
+      <button class="btn btn-sm btn-primary" id="mmAddShape">+ ${bi('Shape','ఆకారం')}</button>
+      <button class="btn btn-sm btn-emerald" id="mmAddText">+ ${bi('Text','అక్షరం')}</button>
+      <button class="btn btn-sm" id="mmToggleAxis">${m.showMirror ? bi('Hide Mirror','దర్పణం దాచు') : bi('Show Mirror','దర్పణం చూపు')}</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <svg class="svg-stage" id="movMirrorSvg" viewBox="0 0 640 410">
+        ${m.mode !== 'exam' ? buildSvgGrid(vp, 640, 410) : ''}
+        ${m.showMirror ? renderVerticalAxisSVG(m.axisX, vp, 410, true) : ''}
+        ${itemsSvg}
+      </svg>
+    </div>
+  `;
+  document.getElementById('mmAxis').addEventListener('input', e => { m.axisX = parseFloat(e.target.value); renderAll(); });
+  stage.querySelectorAll('[data-mmode]').forEach(b => b.addEventListener('click', () => { m.mode = b.dataset.mmode; renderAll(); }));
+  document.getElementById('mmToggleAxis').addEventListener('click', () => { m.showMirror = !m.showMirror; renderAll(); });
+  document.getElementById('mmAddShape').addEventListener('click', () => {
+    const keys = ['rightTri','star','lShape','pentagon'];
+    const id = Date.now();
+    m.items.push({ id, kind:'shape', shape: keys[m.items.length % keys.length], tx: -1, ty: (m.items.length%3)-1, rot: 0, scale: 0.85 });
+    m.selectedId = id; renderAll();
+  });
+  document.getElementById('mmAddText').addEventListener('click', () => {
+    const id = Date.now();
+    const samples = ['A4','K9','E2','P7'];
+    m.items.push({ id, kind:'text', text: samples[m.items.length % samples.length], tx: -4.5, ty: 2.5 - (m.items.length%3), rot: 0, scale: 0.85 });
+    m.selectedId = id; renderAll();
+  });
+
+  attachDragHandlers('movMirrorSvg', vp, (dx, dy) => { if (selItem) { selItem.tx += dx; selItem.ty += dy; } }, (mx) => { m.axisX = Math.max(-5, Math.min(5, mx)); }, null, (id) => { m.selectedId = Number(id); });
+}
+
+function renderMovableWater(stage) {
+  const w = state.movWater;
+  const vp = { ox: 320, oy: 205, scale: 36 };
+  const selItem = w.items.find(i => i.id === w.selectedId) || w.items[0];
+  const waterSvgY = vp.oy - w.axisY * vp.scale;
+
+  state.telemetry = {
+    type: w.mode === 'water' ? t('waterImage') : t('mirrorImage'),
+    axis: w.mode === 'water' ? `y = ${w.axisY.toFixed(1)}` : 'x = 0 (Mirror Compare)',
+    orig: `${w.items.length} Objects`, refl: `${w.items.length} Images`,
+    dObj: 'Equal Height', dImg: 'Equal Depth',
+    sym: bi('Movable Water Surface','కదిలే నీటి ఉపరితలం'),
+    shortcut: bi('Raising the water level by Δy brings the submerged image closer by 2Δy!','నీటి మట్టాన్ని Δy పెంచితే, ప్రతిబింబం 2Δy దగ్గరగా వస్తుంది!')
+  };
+
+  let itemsSvg = '';
+  for (const it of w.items) {
+    if (it.kind === 'shape') {
+      const pts = getTransformedShapePts(it.shape, it.tx, it.ty, it.rot, it.scale);
+      const rpts = ReflectionEngine.transformPolygon(pts, w.mode, 0, w.axisY);
+      itemsSvg += `<path data-itemid="${it.id}" class="drag-obj" style="cursor:grab" d="${ptsToSvgPath(pts, vp)}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.5"/>`;
+      itemsSvg += `<path d="${ptsToSvgPath(rpts, vp)}" fill="rgba(6,182,212,0.28)" stroke="#22d3ee" stroke-width="2.5" opacity="${w.opacity}"/>`;
+    } else {
+      const s = ReflectionEngine.mathToSvg({x: it.tx, y: it.ty}, vp);
+      itemsSvg += `<g data-itemid="${it.id}" class="drag-obj" style="cursor:grab" transform="translate(${s.x}, ${s.y})">${renderGlyphStringSVG(it.text, { scale: 0.45*it.scale, color:'#60a5fa', strokeW:8 })}</g>`;
+      const tStr = w.mode === 'water' ? `translate(${s.x}, ${2*waterSvgY - s.y}) scale(1, -1)` : `translate(${2*vp.ox - s.x}, ${s.y}) scale(-1, 1)`;
+      itemsSvg += `<g transform="${tStr}" opacity="${w.opacity}">${renderGlyphStringSVG(it.text, { scale: 0.45*it.scale, color:'#22d3ee', strokeW:8 })}</g>`;
+    }
+  }
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.movWater')}</h1><p>${bi('Drag the cyan water surface up/down and switch between Water and Mirror comparison.','నీటి ఉపరితలాన్ని పైకి-కిందకు జరుపుతూ ప్రతిబింబాన్ని గమనించండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <div class="control-group"><label>${bi('Water y','నీటి మట్టం y')}:</label><input type="range" id="mwAxis" min="-3" max="3" step="0.5" value="${w.axisY}"><span>${w.axisY}</span></div>
+      <button class="btn btn-sm ${w.mode==='water'?'active':''}" data-mwmode="water">${t('waterImage')}</button>
+      <button class="btn btn-sm ${w.mode==='mirror'?'active':''}" data-mwmode="mirror">${bi('Mirror Compare','దర్పణ పోలిక')}</button>
+      <button class="btn btn-sm ${w.ripples?'active':''}" id="mwRipples">${t('ripples')}</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <svg class="svg-stage" id="movWaterSvg" viewBox="0 0 640 410">
+        ${buildSvgGrid(vp, 640, 410)}
+        ${w.mode === 'water' ? renderHorizontalAxisSVG(w.axisY, vp, 640, true, w.ripples) : renderVerticalAxisSVG(0, vp, 410, false)}
+        ${itemsSvg}
+      </svg>
+    </div>
+  `;
+  document.getElementById('mwAxis').addEventListener('input', e => { w.axisY = parseFloat(e.target.value); renderAll(); });
+  stage.querySelectorAll('[data-mwmode]').forEach(b => b.addEventListener('click', () => { w.mode = b.dataset.mwmode; renderAll(); }));
+  document.getElementById('mwRipples').addEventListener('click', () => { w.ripples = !w.ripples; renderAll(); });
+
+  attachDragHandlers('movWaterSvg', vp, (dx, dy) => { if (selItem) { selItem.tx += dx; selItem.ty += dy; } }, null, (my) => { w.axisY = Math.max(-3.5, Math.min(3.5, my)); }, (id) => { w.selectedId = Number(id); });
+}
+
+/* --- MODULE 14: COMBINED / DOUBLE REFLECTION LAB --- */
+function renderCombinedLab(stage) {
+  const d = state.doubleSim;
+  const vp = { ox: 320, oy: 205, scale: 36 };
+  const orig = getTransformedShapePts(d.shape, 0, 1.5, 0, 0.9);
+  const first = d.order === 'vh' ? ReflectionEngine.transformPolygon(orig, 'vertical', d.cx) : ReflectionEngine.transformPolygon(orig, 'horizontal', 0, d.cy);
+  const final = ReflectionEngine.transformPolygon(orig, 'double', d.cx, d.cy);
+  const rot180 = orig.map(p => ReflectionEngine.rotatePoint(p, d.cx, d.cy, 180));
+
+  state.telemetry = {
+    type: t('doubleReflection'), axis: `x = ${d.cx} & y = ${d.cy}`,
+    orig: `(${orig[0].x.toFixed(1)}, ${orig[0].y.toFixed(1)})`,
+    refl: `(${final[0].x.toFixed(1)}, ${final[0].y.toFixed(1)})`,
+    dObj: `Rot180: (${rot180[0].x.toFixed(1)}, ${rot180[0].y.toFixed(1)})`,
+    dImg: 'Exact Match ✓',
+    sym: d.order === 'vh' ? 'Mirror → Water' : 'Water → Mirror',
+    shortcut: t('doubleDef')
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.combined')}</h1><p>${t('doubleDef')}</p></div>
+    </div>
+    <div class="toolbar">
+      <select id="dShape">${['lShape','asymArrow','rightTri','parallelogram'].map(k=>`<option value="${k}" ${d.shape===k?'selected':''}>${bi(SHAPE_TEMPLATES[k].nameEn,SHAPE_TEMPLATES[k].nameTe)}</option>`).join('')}</select>
+      <button class="btn btn-sm ${d.order==='vh'?'active':''}" id="dOrdVH">${bi('1. Mirror → 2. Water','1. దర్పణం → 2. నీరు')}</button>
+      <button class="btn btn-sm ${d.order==='hv'?'active':''}" id="dOrdHV">${bi('1. Water → 2. Mirror','1. నీరు → 2. దర్పణం')}</button>
+      <button class="btn btn-sm ${d.step===0?'active':''}" data-dstep="0">${bi('Original Only','అసలు మాత్రమే')}</button>
+      <button class="btn btn-sm ${d.step===1?'active':''}" data-dstep="1">${bi('Step 1','దశ 1')}</button>
+      <button class="btn btn-sm ${d.step===2?'active':''}" data-dstep="2">${bi('Step 2 (Final = 180°)','దశ 2 (180° భ్రమణం)')}</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${bi('Blue = Original • Amber = Step 1 • Violet = Final (180° Rotation)','నీలం = వస్తువు • పసుపు = దశ 1 • ఊదా = తుది (180° భ్రమణం)')}</div>
+      <svg class="svg-stage" viewBox="0 0 640 410">
+        ${buildSvgGrid(vp, 640, 410)}
+        ${renderVerticalAxisSVG(d.cx, vp, 410, false)}
+        ${renderHorizontalAxisSVG(d.cy, vp, 640, false, false)}
+        <path d="${ptsToSvgPath(orig, vp)}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.5"/>
+        ${d.step >= 1 ? `<path d="${ptsToSvgPath(first, vp)}" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
+        ${d.step >= 2 ? `<path d="${ptsToSvgPath(final, vp)}" fill="rgba(139,92,246,0.34)" stroke="#a78bfa" stroke-width="2.5"/>` : ''}
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-title">${bi('Transformation Sequence History','మార్పుల క్రమం')}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;">
+        <span class="pill pill-blue">0. Original: P(x, y)</span> →
+        <span class="pill pill-amber">1. ${d.order==='vh' ? 'Vertical Mirror: (-x, y)' : 'Horizontal Water: (x, -y)'}</span> →
+        <span class="pill pill-emerald">2. Final Double: (-x, -y) ≡ Rotate 180°</span>
+      </div>
+    </div>
+  `;
+  document.getElementById('dShape').addEventListener('change', e => { d.shape = e.target.value; renderAll(); });
+  document.getElementById('dOrdVH').addEventListener('click', () => { d.order = 'vh'; renderAll(); });
+  document.getElementById('dOrdHV').addEventListener('click', () => { d.order = 'hv'; renderAll(); });
+  stage.querySelectorAll('[data-dstep]').forEach(b => b.addEventListener('click', () => { d.step = Number(b.dataset.dstep); renderAll(); }));
+}
+
+/* --- MODULE 15: SIDE-BY-SIDE COMPARISON --- */
+function renderCompareLab(stage) {
+  const c = state.compareSim;
+  const vpL = { ox: 180, oy: 155, scale: 28 };
+  const vpR = { ox: 180, oy: 155, scale: 28 };
+  const origM = getTransformedShapePts(c.shape, 0.2, 0.5, c.rot, 0.9);
+  const reflM = ReflectionEngine.transformPolygon(origM, 'mirror', 0);
+  const origW = getTransformedShapePts(c.shape, 2.2, 1.8, c.rot, 0.9);
+  const reflW = ReflectionEngine.transformPolygon(origW, 'water', 0);
+
+  state.telemetry = {
+    type: bi('Side-by-Side Comparison','సమాంతర పోలిక'), axis: 'x = 0 vs y = 0',
+    orig: c.textMode ? c.text : SHAPE_TEMPLATES[c.shape].nameEn, refl: 'Mirror vs Water',
+    dObj: 'Identical', dImg: 'Identical', sym: bi('Contrast View','పోలిక వ్యూ'),
+    shortcut: bi('Compare how top-bottom stays fixed on the left panel while left-right stays fixed on the right panel!','ఎడమ ప్యానెల్‌లో పై-కింద మారవు; కుడి ప్యానెల్‌లో ఎడమ-కుడి మారవు!')
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.compare')}</h1><p>${bi('Inspect the exact same figure simultaneously under Mirror Image (Left) and Water Image (Right).','ఒకే ఆకారాన్ని దర్పణ ప్రతిబింబం మరియు నీటి ప్రతిబింబంలో పక్కపక్కనే పోల్చి చూడండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <select id="cmpShape">${Object.keys(SHAPE_TEMPLATES).map(k=>`<option value="${k}" ${c.shape===k?'selected':''}>${bi(SHAPE_TEMPLATES[k].nameEn,SHAPE_TEMPLATES[k].nameTe)}</option>`).join('')}</select>
+      <div class="control-group"><label>${bi('Rotate','భ్రమణం')}:</label><input type="range" id="cmpRot" min="0" max="360" step="15" value="${c.rot}"><span>${c.rot}°</span></div>
+      <button class="btn btn-sm ${c.textMode?'active':''}" id="cmpToggleTxt">${bi('Switch to Text ("F4")','అక్షర మోడ్ ("F4")')}</button>
+    </div>
+    <div class="grid-2">
+      <div class="svg-stage-wrap">
+        <div class="stage-overlay-badge">${t('mirrorImage')} (x = 0)</div>
+        <svg class="svg-stage compact" viewBox="0 0 360 310">
+          ${buildSvgGrid(vpL, 360, 310)}
+          ${renderVerticalAxisSVG(0, vpL, 310, false)}
+          ${c.textMode
+            ? `<g transform="translate(80, 120)">${renderGlyphStringSVG(c.text, {scale:0.65, color:'#60a5fa'})}</g><g transform="translate(280, 120) scale(-1,1)">${renderGlyphStringSVG(c.text, {scale:0.65, color:'#10b981'})}</g>`
+            : `<path d="${ptsToSvgPath(origM, vpL)}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.5"/><path d="${ptsToSvgPath(reflM, vpL)}" fill="rgba(16,185,129,0.32)" stroke="#10b981" stroke-width="2.5"/>`}
+        </svg>
+      </div>
+      <div class="svg-stage-wrap">
+        <div class="stage-overlay-badge">${t('waterImage')} (y = 0)</div>
+        <svg class="svg-stage compact" viewBox="0 0 360 310">
+          ${buildSvgGrid(vpR, 360, 310)}
+          ${renderHorizontalAxisSVG(0, vpR, 360, false, true)}
+          ${c.textMode
+            ? `<g transform="translate(145, 75)">${renderGlyphStringSVG(c.text, {scale:0.65, color:'#60a5fa'})}</g><g transform="translate(145, 235) scale(1,-1)">${renderGlyphStringSVG(c.text, {scale:0.65, color:'#22d3ee'})}</g>`
+            : `<path d="${ptsToSvgPath(origW, vpR)}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.5"/><path d="${ptsToSvgPath(reflW, vpR)}" fill="rgba(6,182,212,0.32)" stroke="#22d3ee" stroke-width="2.5"/>`}
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th>${bi('Property','లక్షణం')}</th><th>${t('mirrorImage')}</th><th>${t('waterImage')}</th></tr></thead>
+        <tbody>
+          <tr><td>${t('reflectionAxis')}</td><td>${bi('Vertical (x = c)','నిలువు (x = c)')}</td><td>${bi('Horizontal (y = c)','అడ్డం (y = c)')}</td></tr>
+          <tr><td>${bi('Main Reversal','ప్రధాన మార్పు')}</td><td>${t('leftRightRev')}</td><td>${t('topBottomRev')}</td></tr>
+          <tr><td>${bi('Vertical Position','నిలువు స్థానం')}</td><td style="color:#6ee7b7;">${bi('Preserved','మారదు')}</td><td style="color:#fda4af;">${bi('Reversed','మారుతుంది')}</td></tr>
+          <tr><td>${bi('Horizontal Position','అడ్డ స్థానం')}</td><td style="color:#fda4af;">${bi('Reversed','మారుతుంది')}</td><td style="color:#6ee7b7;">${bi('Preserved','మారదు')}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('cmpShape').addEventListener('change', e => { c.shape = e.target.value; renderAll(); });
+  document.getElementById('cmpRot').addEventListener('input', e => { c.rot = parseFloat(e.target.value); renderAll(); });
+  document.getElementById('cmpToggleTxt').addEventListener('click', () => { c.textMode = !c.textMode; renderAll(); });
+}
+
+/* --- MODULE 16: EXAM SHORTCUT LIBRARY --- */
+function renderShortcutsModule(stage) {
+  const cats = ['ALL', ...new Set(SHORTCUTS_DATA.map(s => s.cat))];
+  const list = state.shortcutFilter === 'ALL' ? SHORTCUTS_DATA : SHORTCUTS_DATA.filter(s => s.cat === state.shortcutFilter);
+  state.telemetry = {
+    type: bi('Exam Shortcut Master','పరీక్షా షార్ట్‌కట్ మాస్టర్'), axis: `${list.length} Shortcuts`,
+    orig: 'SSC / RRB / UPSC', refl: 'Time-Saving Logic', dObj: '12 Categories', dImg: 'Bilingual',
+    sym: 'Verified Proofs', shortcut: bi('Every shortcut is backed by its exact geometrical law — never memorize blindly!','ప్రతి షార్ట్‌కట్ వెనుక ఉన్న జ్యామితీయ సూత్రాన్ని అర్థం చేసుకోండి.')
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${bi('MIRROR AND WATER IMAGES – EXAM SHORTCUT MASTER','దర్పణ & నీటి ప్రతిబింబాలు – పరీక్షా షార్ట్‌కట్ మాస్టర్')}</h1>
+      <p>${bi('12 high-speed competitive exam shortcuts with mathematical reasons, examples, and common mistake alerts.','12 వేగవంతమైన పరీక్షా షార్ట్‌కట్‌లు, జ్యామితీయ కారణాలు మరియు సాధారణ తప్పులు.')}</p></div>
+    </div>
+    <div class="toolbar">
+      ${cats.map(c => `<button class="btn btn-sm ${state.shortcutFilter===c?'active':''}" data-scat="${c}">${c}</button>`).join('')}
+    </div>
+    <div class="grid-2">
+      ${list.map(s => `
+        <div class="card" style="display:flex;flex-direction:column;gap:7px;">
+          <div class="card-title"><span>${bi(s.nameEn, s.nameTe)}</span><span class="pill pill-cyan">${s.cat}</span></div>
+          <div style="font-size:12px;"><strong style="color:#fcd34d;">${bi('Principle','సూత్రం')}:</strong> ${escapeHtml(s.principle)}</div>
+          <div style="font-size:12px;"><strong style="color:#6ee7b7;">${bi('Fast Exam Method','వేగవంతమైన పద్ధతి')}:</strong> ${escapeHtml(s.fast)}</div>
+          <div style="font-size:12px;"><strong style="color:#93c5fd;">${bi('Example','ఉదాహరణ')}:</strong> ${escapeHtml(s.ex)}</div>
+          <div style="font-size:12px;"><strong style="color:#fda4af;">${bi('Common Mistake','సాధారణ తప్పు')}:</strong> ${escapeHtml(s.mistake)}</div>
+          <div style="font-size:12px;padding:7px;background:#091224;border-radius:6px;color:#e2e8f0;"><strong>తెలుగు:</strong> ${escapeHtml(s.teExp)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  stage.querySelectorAll('[data-scat]').forEach(b => b.addEventListener('click', () => { state.shortcutFilter = b.dataset.scat; renderAll(); }));
+}
+
+/* --- MODULE 17: INTERACTIVE CONSTRUCTION EDITOR --- */
+function renderEditorModule(stage) {
+  const ed = state.editor;
+  const vp = { ox: 320, oy: 205, scale: 36 };
+  const axSvgX = vp.ox + ed.axisX * vp.scale;
+  const axSvgY = vp.oy - ed.axisY * vp.scale;
+
+  state.telemetry = {
+    type: bi('Construction Editor','నిర్మాణ ఎడిటర్'),
+    axis: ed.reflectMode === 'mirror' ? `x = ${ed.axisX}` : ed.reflectMode === 'water' ? `y = ${ed.axisY}` : `(${ed.axisX}, ${ed.axisY})`,
+    orig: `${ed.elements.length} Elements`, refl: `${ed.elements.length} Reflected`,
+    dObj: `Undo: ${ed.undoStack.length}`, dImg: `Redo: ${ed.redoStack.length}`,
+    sym: ed.reflectMode.toUpperCase(),
+    shortcut: bi('Build custom exam figures with shapes, lines, and text, then reflect instantly!','స్వంతంగా ఆకారాలు, గీతలు, అక్షరాలు గీసి వెంటనే ప్రతిబింబం చూడండి!')
+  };
+
+  let elemSvg = '';
+  for (const el of ed.elements) {
+    if (el.kind === 'poly') {
+      const rpts = ReflectionEngine.transformPolygon(el.pts, ed.reflectMode, ed.axisX, ed.axisY);
+      const isLine = el.pts.length === 2;
+      elemSvg += `<path d="${ptsToSvgPath(el.pts, vp, !isLine)}" fill="${el.filled && !isLine ? 'rgba(59,130,246,0.32)' : 'none'}" stroke="#60a5fa" stroke-width="2.5"/>`;
+      elemSvg += `<path d="${ptsToSvgPath(rpts, vp, !isLine)}" fill="${el.filled && !isLine ? 'rgba(16,185,129,0.3)' : 'none'}" stroke="#10b981" stroke-width="2.5"/>`;
+    } else if (el.kind === 'text') {
+      const s = ReflectionEngine.mathToSvg({x: el.x, y: el.y}, vp);
+      elemSvg += `<g transform="translate(${s.x}, ${s.y})">${renderGlyphStringSVG(el.text, {scale:0.45, color:'#60a5fa', strokeW:8})}</g>`;
+      const tStr = ed.reflectMode === 'mirror' ? `translate(${2*axSvgX - s.x}, ${s.y}) scale(-1, 1)`
+        : ed.reflectMode === 'water' ? `translate(${s.x}, ${2*axSvgY - s.y}) scale(1, -1)`
+        : `translate(${2*axSvgX - s.x}, ${2*axSvgY - s.y}) scale(-1, -1)`;
+      elemSvg += `<g transform="${tStr}">${renderGlyphStringSVG(el.text, {scale:0.45, color:'#10b981', strokeW:8})}</g>`;
+    }
+  }
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.editor')}</h1><p>${bi('Construct custom figures with shapes, text, and grid clicks. Full Undo/Redo supported.','ఆకారాలు, అక్షరాలు మరియు గ్రిడ్ క్లిక్‌లతో మీ స్వంత ప్రతిబింబ సమస్యలను నిర్మించండి.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <select id="edShape">${Object.keys(SHAPE_TEMPLATES).map(k=>`<option value="${k}" ${ed.shape===k?'selected':''}>${bi(SHAPE_TEMPLATES[k].nameEn,SHAPE_TEMPLATES[k].nameTe)}</option>`).join('')}</select>
+      <button class="btn btn-sm btn-primary" id="edAddShape">+ ${bi('Add Shape','ఆకారం')}</button>
+      <input type="text" id="edTextIn" value="${escapeHtml(ed.textInput)}" maxlength="8" style="width:90px;">
+      <button class="btn btn-sm btn-emerald" id="edAddText">+ ${bi('Add Text','అక్షరం')}</button>
+      <button class="btn btn-sm ${ed.reflectMode==='mirror'?'active':''}" data-edmode="mirror">${t('mirrorImage')}</button>
+      <button class="btn btn-sm ${ed.reflectMode==='water'?'active':''}" data-edmode="water">${t('waterImage')}</button>
+      <button class="btn btn-sm ${ed.reflectMode==='double'?'active':''}" data-edmode="double">${t('doubleReflection')}</button>
+      <button class="btn btn-sm" id="edUndo">↶ Undo</button>
+      <button class="btn btn-sm" id="edRedo">↷ Redo</button>
+      <button class="btn btn-sm btn-rose" id="edClear">${bi('Clear','క్లియర్')}</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${bi('Click grid to add custom vertex dot/segment','బిందువు లేదా రేఖ చేర్చడానికి గ్రిడ్‌పై క్లిక్ చేయండి')}</div>
+      <svg class="svg-stage" id="editorSvg" viewBox="0 0 640 410">
+        ${buildSvgGrid(vp, 640, 410)}
+        ${ed.reflectMode !== 'water' ? renderVerticalAxisSVG(ed.axisX, vp, 410, true) : ''}
+        ${ed.reflectMode !== 'mirror' ? renderHorizontalAxisSVG(ed.axisY, vp, 640, true, false) : ''}
+        ${elemSvg}
+      </svg>
+    </div>
+  `;
+
+  const pushUndo = () => { ed.undoStack.push(JSON.stringify(ed.elements)); ed.redoStack = []; };
+  document.getElementById('edShape').addEventListener('change', e => { ed.shape = e.target.value; });
+  document.getElementById('edTextIn').addEventListener('input', e => { ed.textInput = e.target.value; });
+  document.getElementById('edAddShape').addEventListener('click', () => {
+    pushUndo();
+    const offset = (ed.elements.length % 4) * 0.6 - 0.6;
+    ed.elements.push({ id: Date.now(), kind:'poly', pts: getTransformedShapePts(ed.shape, offset, offset, 0, 0.85), filled: ed.filled });
+    trackExploration('figure'); renderAll();
+  });
+  document.getElementById('edAddText').addEventListener('click', () => {
+    pushUndo();
+    ed.elements.push({ id: Date.now(), kind:'text', text: ed.textInput || 'A1', x: -4.5, y: 2.5 - (ed.elements.length % 4) });
+    renderAll();
+  });
+  stage.querySelectorAll('[data-edmode]').forEach(b => b.addEventListener('click', () => { ed.reflectMode = b.dataset.edmode; renderAll(); }));
+  document.getElementById('edUndo').addEventListener('click', () => {
+    if (!ed.undoStack.length) return;
+    ed.redoStack.push(JSON.stringify(ed.elements));
+    ed.elements = JSON.parse(ed.undoStack.pop());
+    renderAll();
+  });
+  document.getElementById('edRedo').addEventListener('click', () => {
+    if (!ed.redoStack.length) return;
+    ed.undoStack.push(JSON.stringify(ed.elements));
+    ed.elements = JSON.parse(ed.redoStack.pop());
+    renderAll();
+  });
+  document.getElementById('edClear').addEventListener('click', () => { pushUndo(); ed.elements = []; ed.drawingPts = []; renderAll(); });
+
+  const svg = document.getElementById('editorSvg');
+  svg.addEventListener('click', e => {
+    if (e.target.closest('.drag-axis-x') || e.target.closest('.drag-axis-y')) return;
+    const pt = svgEventToMath(svg, e, vp);
+    const sx = Math.round(pt.x * 2) / 2, sy = Math.round(pt.y * 2) / 2;
+    ed.drawingPts.push({x: sx, y: sy});
+    if (ed.drawingPts.length === 2) {
+      pushUndo();
+      ed.elements.push({ id: Date.now(), kind:'poly', pts: [...ed.drawingPts], filled: false });
+      ed.drawingPts = [];
+      renderAll();
+    } else {
+      showToast(bi('Click second point to complete line segment','రేఖను పూర్తి చేయడానికి రెండవ బిందువుపై క్లిక్ చేయండి'));
+    }
+  });
+  attachDragHandlers('editorSvg', vp, null, (mx) => { ed.axisX = Math.max(-5, Math.min(5, mx)); }, (my) => { ed.axisY = Math.max(-4, Math.min(4, my)); });
+}
+
+/* --- MODULE 18: WORKED EXAMPLES & STEP-BY-STEP VISUAL EXPLANATION ENGINE --- */
+function renderWorkedExamples(stage) {
+  const ex = WORKED_EXAMPLES[state.exampleIdx];
+  trackExploration('example', ex.id);
+  const step = state.exampleStep; // 0: Original, 1: Axis, 2: Distance Lines, 3: Reflection, 4: Full + Shortcut
+  const vp = { ox: 320, oy: 175, scale: 34 };
+
+  const stepTitles = [
+    bi('Step 1: Observe Original Object','దశ 1: అసలు వస్తువును గమనించండి'),
+    bi('Step 2: Identify Reflection Axis','దశ 2: ప్రతిబింబ అక్షాన్ని గుర్తించండి'),
+    bi('Step 3: Measure Equal Distances','దశ 3: సమాన దూరాలను కొలవండి'),
+    bi('Step 4: Apply Coordinate Reflection','దశ 4: ప్రతిబింబాన్ని వర్తింపజేయండి'),
+    bi('Step 5: Full Analysis & Exam Shortcut','దశ 5: పూర్తి విశ్లేషణ & షార్ట్‌కట్')
+  ];
+
+  state.telemetry = {
+    type: ex.type.toUpperCase(), axis: ex.type === 'water' ? `y = ${ex.axis}` : `x = ${ex.axis}`,
+    orig: ex.kind === 'text' ? ex.text : SHAPE_TEMPLATES[ex.shape].nameEn,
+    refl: `Step ${step+1}/5`, dObj: 'Verified', dImg: 'Verified', sym: ex.cat, shortcut: ex.shortcut
+  };
+
+  let diagSvg = '';
+  if (ex.kind === 'shape') {
+    const orig = getTransformedShapePts(ex.shape, ex.type==='water'?2.5:0, 0, 0, 1.0);
+    const refl = ReflectionEngine.transformPolygon(orig, ex.type, ex.axis, ex.axis);
+    diagSvg += `<path d="${ptsToSvgPath(orig, vp)}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.5"/>`;
+    if (step >= 3) diagSvg += `<path d="${ptsToSvgPath(refl, vp)}" fill="rgba(16,185,129,0.32)" stroke="#10b981" stroke-width="2.5"/>`;
+    if (step >= 2) diagSvg += renderPointsAndDistances(orig, refl, vp, ex.type, ex.axis);
+  } else {
+    const wPx = ex.text.length * 36;
+    const ox = ex.type === 'mirror' ? (300 - wPx) : (320 - wPx/2);
+    const oy = ex.type === 'mirror' ? 140 : 82;
+    diagSvg += `<g transform="translate(${ox}, ${oy})">${renderGlyphStringSVG(ex.text, {scale:0.6, color:'#60a5fa', strokeW:8})}</g>`;
+    if (step >= 3) {
+      const rt = ex.type === 'mirror' ? `translate(${340 + wPx}, 140) scale(-1, 1)` : `translate(${320 - wPx/2}, 268) scale(1, -1)`;
+      diagSvg += `<g transform="${rt}">${renderGlyphStringSVG(ex.text, {scale:0.6, color:'#10b981', strokeW:8})}</g>`;
+    }
+  }
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.examples')}</h1><p>${bi('Instructional Worked Examples with interactive 5-step visual breakdown.','5-దశల ఇంటరాక్టివ్ దృశ్య వివరణతో సాధించిన ఉదాహరణలు.')}</p></div>
+      <span class="pill pill-blue">${bi('Instructional Example','బోధనా ఉదాహరణ')} ${state.exampleIdx + 1}/${WORKED_EXAMPLES.length}</span>
+    </div>
+    <div class="toolbar">
+      <select id="exSelect" style="flex:1;min-width:220px;">
+        ${WORKED_EXAMPLES.map((e, i) => `<option value="${i}" ${i===state.exampleIdx?'selected':''}>${i+1}. ${bi(e.titleEn, e.titleTe)}</option>`).join('')}
+      </select>
+      <button class="btn btn-sm" id="exPrevStep">◀ ${t('stepPrev')}</button>
+      <button class="btn btn-sm btn-primary" id="exNextStep">${t('stepNext')} ▶</button>
+      <button class="btn btn-sm btn-emerald" id="exFull">${t('stepFull')}</button>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${stepTitles[step]}</div>
+      <svg class="svg-stage compact" viewBox="0 0 640 350">
+        ${buildSvgGrid(vp, 640, 350)}
+        ${step >= 1 && ex.type !== 'water' ? renderVerticalAxisSVG(ex.axis, vp, 350, false) : ''}
+        ${step >= 1 && ex.type !== 'mirror' ? renderHorizontalAxisSVG(ex.axis, vp, 640, false, ex.type==='water') : ''}
+        ${diagSvg}
+      </svg>
+    </div>
+    <div class="step-box">
+      <div class="step-pills">
+        ${stepTitles.map((st, idx) => `<span class="step-pill ${idx===step?'active':''}" data-setstep="${idx}">${idx+1}</span>`).join('')}
+      </div>
+      <p style="font-size:13px;margin-bottom:6px;"><strong>${bi('Explanation','వివరణ')}:</strong> ${bi(ex.en, ex.te)}</p>
+      ${step === 4 ? `<p style="font-size:12.5px;color:#fcd34d;"><strong>⚡ ${t('examShortcut')}:</strong> ${escapeHtml(ex.shortcut)}</p>` : ''}
+    </div>
+  `;
+  document.getElementById('exSelect').addEventListener('change', e => { state.exampleIdx = Number(e.target.value); state.exampleStep = 0; renderAll(); });
+  document.getElementById('exPrevStep').addEventListener('click', () => { state.exampleStep = Math.max(0, state.exampleStep - 1); renderAll(); });
+  document.getElementById('exNextStep').addEventListener('click', () => { state.exampleStep = Math.min(4, state.exampleStep + 1); renderAll(); });
+  document.getElementById('exFull').addEventListener('click', () => { state.exampleStep = 4; renderAll(); });
+  stage.querySelectorAll('[data-setstep]').forEach(p => p.addEventListener('click', () => { state.exampleStep = Number(p.dataset.setstep); renderAll(); }));
+}
+
+/* --- MODULE 19: VISUAL SPEED TRAINING (STOPWATCH RECOGNITION) --- */
+function renderSpeedTraining(stage) {
+  const sp = state.speed;
+  const ex = WORKED_EXAMPLES[sp.idx % WORKED_EXAMPLES.length];
+  const vp = { ox: 320, oy: 165, scale: 34 };
+  const avg = state.progress.speedTimes.length ? (state.progress.speedTimes.reduce((a,b)=>a+b,0)/state.progress.speedTimes.length).toFixed(2) : '--';
+
+  state.telemetry = {
+    type: bi('Visual Speed Drill','దృశ్య వేగ శిక్షణ'), axis: ex.type.toUpperCase(),
+    orig: `${sp.elapsed.toFixed(1)} s`, refl: `Avg: ${avg} s`,
+    dObj: `Logged: ${state.progress.speedTimes.length}`, dImg: ex.cat,
+    sym: sp.revealed ? bi('Revealed','చూపబడింది') : bi('Analyzing...','విశ్లేషిస్తున్నారు...'),
+    shortcut: ex.shortcut
+  };
+
+  let origSvg = '', reflSvg = '';
+  if (ex.kind === 'shape') {
+    const orig = getTransformedShapePts(ex.shape, ex.type==='water'?2.5:0, 0, 0, 1.0);
+    const refl = ReflectionEngine.transformPolygon(orig, ex.type, ex.axis, ex.axis);
+    origSvg = `<path d="${ptsToSvgPath(orig, vp)}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.5"/>`;
+    reflSvg = `<path d="${ptsToSvgPath(refl, vp)}" fill="rgba(16,185,129,0.34)" stroke="#10b981" stroke-width="2.5"/>`;
+  } else {
+    const wPx = ex.text.length * 36;
+    const ox = ex.type === 'mirror' ? (300 - wPx) : (320 - wPx/2);
+    const oy = ex.type === 'mirror' ? 130 : 75;
+    origSvg = `<g transform="translate(${ox}, ${oy})">${renderGlyphStringSVG(ex.text, {scale:0.6, color:'#60a5fa', strokeW:8})}</g>`;
+    const rt = ex.type === 'mirror' ? `translate(${340 + wPx}, 130) scale(-1, 1)` : `translate(${320 - wPx/2}, 255) scale(1, -1)`;
+    reflSvg = `<g transform="${rt}">${renderGlyphStringSVG(ex.text, {scale:0.6, color:'#10b981', strokeW:8})}</g>`;
+  }
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.speed')}</h1><p>${bi('Train visual recognition speed: mentally visualize the reflected image, stop the timer, and verify against the exact geometric transformation.','ప్రతిబింబాన్ని మనసులో ఊహించి, టైమర్ ఆపి, ఖచ్చితమైన జ్యామితీయ ప్రతిబింబంతో సరిపోల్చండి.')}</p></div>
+      <div class="stat-val" id="speedClock" style="font-size:24px;">${sp.elapsed.toFixed(1)}s</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary btn-sm" id="spStart">${sp.running ? bi('Stop & Reveal Image','ఆపి ప్రతిబింబం చూపు') : bi('Start Stopwatch','టైమర్ ప్రారంభించు')}</button>
+      <button class="btn btn-emerald btn-sm" id="spNext">${bi('Next Challenge →','తదుపరి ఉదాహరణ →')}</button>
+      <span class="pill pill-cyan">${bi('Target','లక్ష్యం')}: ${ex.type.toUpperCase()}</span>
+      <span class="pill pill-amber">${bi('Personal Avg','సగటు సమయం')}: ${avg}s</span>
+    </div>
+    <div class="svg-stage-wrap">
+      <div class="stage-overlay-badge">${bi('Visualize the','ఊహించండి:')} ${ex.type.toUpperCase()} ${bi('of this figure','ప్రతిబింబం')}</div>
+      <svg class="svg-stage compact" viewBox="0 0 640 330">
+        ${buildSvgGrid(vp, 640, 330)}
+        ${ex.type !== 'water' ? renderVerticalAxisSVG(ex.axis, vp, 330, false) : ''}
+        ${ex.type !== 'mirror' ? renderHorizontalAxisSVG(ex.axis, vp, 640, false, ex.type==='water') : ''}
+        ${origSvg}
+        ${sp.revealed ? reflSvg : `<text x="${ex.type==='mirror'?460:320}" y="${ex.type==='mirror'?170:250}" text-anchor="middle" fill="#64748b" font-size="14" font-weight="700">${bi('Mental Visualization Area (?)','మనసులో ఊహించండి (?)')}</text>`}
+      </svg>
+    </div>
+    ${sp.revealed ? `<div class="step-box"><strong>${bi('Verified Answer','ధృవీకరించిన వివరణ')}:</strong> ${bi(ex.en, ex.te)}<br><span style="color:#fcd34d;">⚡ ${escapeHtml(ex.shortcut)}</span></div>` : ''}
+  `;
+
+  document.getElementById('spStart').addEventListener('click', () => {
+    if (!sp.running) {
+      clearInterval(sp.timerId);
+      sp.running = true; sp.revealed = false; sp.startTs = performance.now(); sp.elapsed = 0;
+      sp.timerId = setInterval(() => {
+        sp.elapsed = (performance.now() - sp.startTs) / 1000;
+        const clk = document.getElementById('speedClock');
+        if (clk) clk.textContent = sp.elapsed.toFixed(1) + 's';
+      }, 100);
+      renderAll();
+    } else {
+      clearInterval(sp.timerId);
+      sp.running = false; sp.revealed = true;
+      state.progress.speedTimes.push(+sp.elapsed.toFixed(2));
+      saveState();
+      renderAll();
+    }
+  });
+  document.getElementById('spNext').addEventListener('click', () => {
+    clearInterval(sp.timerId);
+    sp.running = false; sp.revealed = false; sp.elapsed = 0;
+    sp.idx = (sp.idx + 1) % WORKED_EXAMPLES.length;
+    renderAll();
+  });
+}
+
+/* --- MODULE 20: FORMULA & RULE REFERENCE --- */
+function renderFormulasModule(stage) {
+  const q = state.formulaSearch.toLowerCase();
+  const list = FORMULAS_DATA.filter(f => (f.titleEn + f.titleTe + f.formula + f.varsEn).toLowerCase().includes(q));
+  state.telemetry = {
+    type: bi('Formula Reference','సూత్రాల పట్టిక'), axis: 'Cartesian (x right, y up)',
+    orig: `${list.length}/${FORMULAS_DATA.length} Rules`, refl: `${state.progress.bookmarkedFormulas.length} Bookmarked`,
+    dObj: 'Exact Math', dImg: 'Verified', sym: 'Offline', shortcut: bi('Bookmark key formulas for quick pre-exam revision.','పరీక్ష ముందు రివిజన్ కోసం ముఖ్య సూత్రాలను బుక్‌మార్క్ చేయండి.')
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.formulas')}</h1><p>${bi('Searchable geometric reflection formulas using standard Cartesian coordinates (y increasing upward).','ప్రామాణిక కార్టీసియన్ నిరూపకాలతో శోధించదగిన ప్రతిబింబ సూత్రాలు.')}</p></div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="inFormSearch" placeholder="${bi('Search formulas (e.g. vertical, water, 180, distance)...','సూత్రాలను శోధించండి...')}" value="${escapeHtml(state.formulaSearch)}" style="flex:1;">
+    </div>
+    <div class="grid-2">
+      ${list.map(f => {
+        const bm = state.progress.bookmarkedFormulas.includes(f.id);
+        return `
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="card-title">
+            <span>${bi(f.titleEn, f.titleTe)}</span>
+            <button class="btn btn-sm ${bm?'btn-amber':''}" data-bmf="${f.id}">${bm ? '★ Saved' : '☆ Save'}</button>
+          </div>
+          <div style="padding:10px;background:#071020;border:1px solid var(--cyan);border-radius:6px;font-family:var(--font-mono);color:#67e8f9;font-size:13px;font-weight:700;">${escapeHtml(f.formula)}</div>
+          <div style="font-size:12px;color:#cbd5e1;">${bi(f.varsEn, f.varsTe)}</div>
+          <div style="font-size:12px;"><strong style="color:#6ee7b7;">${bi('Example','ఉదాహరణ')}:</strong> ${escapeHtml(f.ex)}</div>
+          <div style="font-size:12px;"><strong style="color:#fcd34d;">${bi('Shortcut','షార్ట్‌కట్')}:</strong> ${escapeHtml(f.shortcut)}</div>
+          <div style="font-size:12px;"><strong style="color:#fda4af;">${bi('Avoid','తప్పు')}:</strong> ${escapeHtml(f.mistake)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('inFormSearch').addEventListener('input', e => {
+    const pos = e.target.selectionStart;
+    state.formulaSearch = e.target.value;
+    renderAll();
+    const el = document.getElementById('inFormSearch');
+    if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+  });
+  stage.querySelectorAll('[data-bmf]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.bmf;
+    const idx = state.progress.bookmarkedFormulas.indexOf(id);
+    if (idx >= 0) state.progress.bookmarkedFormulas.splice(idx, 1);
+    else state.progress.bookmarkedFormulas.push(id);
+    saveState(); renderAll();
+  }));
+}
+
+/* --- MODULE 21: PROGRESS ANALYTICS --- */
+function renderAnalyticsModule(stage) {
+  const p = state.progress;
+  const avg = p.speedTimes.length ? (p.speedTimes.reduce((a,b)=>a+b,0)/p.speedTimes.length).toFixed(2) : '0.0';
+  state.telemetry = {
+    type: bi('Progress Analytics','ప్రగతి విశ్లేషణ'), axis: 'LocalStorage',
+    orig: `${p.completedModules.length} Modules`, refl: `${p.examplesCompleted.length} Examples`,
+    dObj: `${p.lettersExplored.length} Letters`, dImg: `${p.numbersExplored.length} Digits`,
+    sym: `${p.bookmarks.length} Notes`, shortcut: bi('Export your progress report anytime as a standalone offline file.','మీ ప్రగతి నివేదికను ఎప్పుడైనా డౌన్‌లోడ్ చేసుకోవచ్చు.')
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.analytics')}</h1><p>${bi('Offline learning telemetry stored locally in your browser.','మీ బ్రౌజర్‌లో ఆఫ్‌లైన్‌లో సేవ్ చేయబడిన అభ్యాస ప్రగతి వివరాలు.')}</p></div>
+      <button class="btn btn-primary btn-sm" id="btnExportReport">⬇ ${t('exportReport')}</button>
+    </div>
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-val">${p.completedModules.length}/21</div><div class="stat-lbl">${bi('Modules Completed','పూర్తయిన మాడ్యూల్స్')}</div></div>
+      <div class="stat-card"><div class="stat-val">${p.examplesCompleted.length}/${WORKED_EXAMPLES.length}</div><div class="stat-lbl">${bi('Worked Examples','సాధించిన ఉదాహరణలు')}</div></div>
+      <div class="stat-card"><div class="stat-val">${p.figuresReflected}</div><div class="stat-lbl">${bi('Figures Reflected','ప్రతిబింబించిన ఆకారాలు')}</div></div>
+      <div class="stat-card"><div class="stat-val">${avg}s</div><div class="stat-lbl">${bi('Avg Recognition Time','సగటు సమయం')}</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">${bi('Speed Training Trend (Seconds)','వేగ శిక్షణ ట్రెండ్ (సెకన్లు)')}</div>
+        <svg viewBox="0 0 360 150" style="width:100%;height:150px;background:#081020;border-radius:8px;">
+          ${(() => {
+            if (!p.speedTimes.length) {
+              return `<text x="180" y="78" text-anchor="middle" fill="#64748b" font-size="12">${bi('Complete a Visual Speed Training drill to log your times','మీ సమయాలను చూడటానికి దృశ్య వేగ శిక్షణ పూర్తి చేయండి')}</text>`;
+            }
+            const pts = p.speedTimes.slice(-8);
+            const maxV = Math.max(6, ...pts);
+            const coords = pts.map((v, i) => ({ x: pts.length === 1 ? 180 : 30 + i * (300 / (pts.length - 1)), y: 125 - (v / maxV) * 95 }));
+            const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+            return (pts.length > 1 ? `<polyline points="${poly}" fill="none" stroke="#22d3ee" stroke-width="2.5"/>` : '') +
+              coords.map((c, i) => `<circle cx="${c.x}" cy="${c.y}" r="4" fill="#10b981"/><text x="${c.x}" y="${c.y - 8}" text-anchor="middle" fill="#94a3b8" font-size="9">${pts[i]}s</text>`).join('');
+          })()}
+        </svg>
+      </div>
+      <div class="card">
+        <div class="card-title">${bi('Strong & Focus Topics','బలమైన & దృష్టి పెట్టవలసిన అంశాలు')}</div>
+        <div class="telemetry-row"><span class="telemetry-key">${bi('Strong Topics','బలమైన అంశాలు')}</span><span class="telemetry-val" style="color:#6ee7b7;">${p.completedModules.length ? p.completedModules.slice(0,3).join(', ') : bi('Start exploring modules','మాడ్యూల్స్ ప్రారంభించండి')}</span></div>
+        <div class="telemetry-row"><span class="telemetry-key">${bi('Focus Next','తదుపరి అభ్యాసం')}</span><span class="telemetry-val" style="color:#fcd34d;">${bi('Double Reflection, Lowercase b/d/p/q','ద్వంద్వ ప్రతిబింబం, చిన్న అక్షరాలు')}</span></div>
+        <div class="telemetry-row"><span class="telemetry-key">${bi('Bookmarked Notes','సేవ్ చేసిన నోట్స్')}</span><span class="telemetry-val">${p.bookmarks.length}</span></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('btnExportReport').addEventListener('click', () => {
+    const txt = [
+      'APTITUDE MASTER LAB – UNIT 40: MIRROR & WATER IMAGES PROGRESS REPORT',
+      `Date: ${new Date().toLocaleString()}`,
+      `Modules Completed: ${p.completedModules.length}/21 (${p.completedModules.join(', ') || 'None'})`,
+      `Letters Explored: ${p.lettersExplored.length}/52`,
+      `Digits Explored: ${p.numbersExplored.length}/10`,
+      `Figures Reflected: ${p.figuresReflected}`,
+      `Worked Examples Completed: ${p.examplesCompleted.length}/${WORKED_EXAMPLES.length}`,
+      `Average Visual Analysis Time: ${avg}s`,
+      `Saved Revision Notes: ${p.bookmarks.length}`
+    ].join('\n');
+    const blob = new Blob([txt], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Mirror_Water_Images_Progress_Report.txt';
+    a.click();
+    showToast(bi('Progress report exported!','ప్రగతి నివేదిక డౌన్‌లోడ్ చేయబడింది!'));
+  });
+}
+
+/* --- MODULE 22: MISTAKE & REVISION NOTEBOOK --- */
+function renderNotebookModule(stage) {
+  const bms = state.progress.bookmarks;
+  state.telemetry = {
+    type: bi('Revision Notebook','రివిజన్ నోట్‌బుక్'), axis: 'Saved Locally',
+    orig: `${bms.length} Entries`, refl: `${bms.filter(b=>b.mastered).length} Mastered`,
+    dObj: 'Offline', dImg: 'Persistent', sym: 'Editable',
+    shortcut: bi('Log tricky letters (like b/d/p/q or 2/5/7) and mark them mastered once you recognize them in < 2s.','కష్టమైన అక్షరాలు మరియు ఆకారాలను ఇక్కడ నమోదు చేసి పునశ్చరణ చేయండి.')
+  };
+
+  stage.innerHTML = `
+    <div class="module-header">
+      <div><h1>${t('modules.notebook')}</h1><p>${bi('Save difficult mirror/water image observations, filter by topic, and mark concepts as mastered.','కష్టమైన ఉదాహరణలు మరియు వ్యక్తిగత గమనికలను ఇక్కడ సేవ్ చేసి పునశ్చరణ చేయండి.')}</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title">${bi('Add New Revision Note','కొత్త రివిజన్ నోట్ చేర్చండి')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="nbMod">
+          <option value="Mirror Images">Mirror Images</option>
+          <option value="Water Images">Water Images</option>
+          <option value="Capital/Lowercase Letters">Letters (A-Z / a-z)</option>
+          <option value="Numbers & Sequences">Numbers (0-9)</option>
+          <option value="Geometrical Figures">Geometrical Figures</option>
+          <option value="Double Reflection">Double Reflection</option>
+        </select>
+        <input type="text" id="nbText" placeholder="${bi('Write your tricky observation or mistake to avoid...','మీ గమనిక లేదా నివారించవలసిన తప్పును రాయండి...')}" style="flex:1;min-width:220px;">
+        <button class="btn btn-primary btn-sm" id="nbAdd">+ ${bi('Save Note','సేవ్ చేయి')}</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>${bi('Saved Entries','సేవ్ చేసిన నోట్స్')} (${bms.length})</span></div>
+      ${bms.length === 0 ? `<p style="color:var(--text-muted);font-size:13px;">${bi('No notes yet. Click "Bookmark to Notebook" from any module or add a note above.','ఇంకా నోట్స్ లేవు. ఏదైనా మాడ్యూల్ నుండి బుక్‌మార్క్ చేయండి లేదా పైన చేర్చండి.')}</p>`
+        : `<div style="display:flex;flex-direction:column;gap:8px;">
+            ${bms.map(b => `
+              <div style="padding:10px;background:#0a1326;border:1px solid ${b.mastered?'var(--emerald)':'var(--border)'};border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <span class="pill pill-cyan">${escapeHtml(b.module)}</span>
+                  <span style="font-size:11px;color:var(--text-muted);margin-left:6px;">${escapeHtml(b.date)}</span>
+                  <div style="margin-top:5px;font-size:13px;${b.mastered?'text-decoration:line-through;opacity:0.7;':''}">${escapeHtml(b.note)}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm ${b.mastered?'btn-emerald':''}" data-nbmast="${b.id}">${b.mastered ? '✓ Mastered' : 'Mark Mastered'}</button>
+                  <button class="btn btn-sm btn-rose" data-nbdel="${b.id}">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>`}
+    </div>
+  `;
+  document.getElementById('nbAdd').addEventListener('click', () => {
+    const mod = document.getElementById('nbMod').value;
+    const txt = document.getElementById('nbText').value.trim();
+    if (!txt) { showToast(bi('Please enter a note first.','దయచేసి నోట్ రాయండి.')); return; }
+    addBookmark(mod, txt); renderAll();
+  });
+  stage.querySelectorAll('[data-nbmast]').forEach(btn => btn.addEventListener('click', () => {
+    const item = state.progress.bookmarks.find(x => x.id === Number(btn.dataset.nbmast));
+    if (item) { item.mastered = !item.mastered; saveState(); renderAll(); }
+  }));
+  stage.querySelectorAll('[data-nbdel]').forEach(btn => btn.addEventListener('click', () => {
+    state.progress.bookmarks = state.progress.bookmarks.filter(x => x.id !== Number(btn.dataset.nbdel));
+    saveState(); renderAll();
+  }));
+}
+
+/* ============================================================================
+   11. INTERACTIVE DRAG, TOUCH & ANIMATION UTILITIES
+   ============================================================================ */
+function svgEventToMath(svg, ev, vp) {
+  const rect = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+  const cy = (ev.touches ? ev.touches[0].clientY : ev.clientY) - rect.top;
+  const sx = vb.x + (cx / rect.width) * vb.width;
+  const sy = vb.y + (cy / rect.height) * vb.height;
+  return ReflectionEngine.svgToMath(sx, sy, vp);
+}
+
+let _activeDragCleanup = null;
+const _dragSession = { svgId: null, mode: null, lastPt: null };
+function attachDragHandlers(svgId, vp, onObjDrag, onAxisXDrag, onAxisYDrag, onSelectId) {
+  if (_activeDragCleanup) { _activeDragCleanup(); _activeDragCleanup = null; }
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+
+  const start = (ev) => {
+    const tEl = ev.target;
+    if (onAxisXDrag && tEl.closest('.drag-axis-x')) { _dragSession.mode = 'axisX'; }
+    else if (onAxisYDrag && tEl.closest('.drag-axis-y')) { _dragSession.mode = 'axisY'; }
+    else if (onObjDrag && tEl.closest('.drag-obj')) {
+      _dragSession.mode = 'obj';
+      const itemEl = tEl.closest('[data-itemid]');
+      if (itemEl && onSelectId) onSelectId(itemEl.dataset.itemid);
+    } else return;
+    ev.preventDefault();
+    _dragSession.svgId = svgId;
+    _dragSession.lastPt = svgEventToMath(svg, ev, vp);
+  };
+
+  const move = (ev) => {
+    if (!_dragSession.mode || _dragSession.svgId !== svgId) return;
+    ev.preventDefault();
+    const liveSvg = document.getElementById(svgId);
+    if (!liveSvg) { _dragSession.mode = null; return; }
+    const cur = svgEventToMath(liveSvg, ev, vp);
+    const snap = v => state.settings.snapGrid ? Math.round(v * 2) / 2 : +v.toFixed(2);
+    if (_dragSession.mode === 'axisX') onAxisXDrag(snap(cur.x));
+    else if (_dragSession.mode === 'axisY') onAxisYDrag(snap(cur.y));
+    else if (_dragSession.mode === 'obj') {
+      const dx = cur.x - _dragSession.lastPt.x, dy = cur.y - _dragSession.lastPt.y;
+      onObjDrag(dx, dy);
+      _dragSession.lastPt = cur;
+    }
+    renderModule(); renderInspector();
+  };
+
+  const end = () => { _dragSession.mode = null; _dragSession.svgId = null; };
+  const onWheel = (ev) => {
+    ev.preventDefault();
+    const vb = svg.viewBox.baseVal;
+    const factor = ev.deltaY > 0 ? 1.08 : 0.92;
+    const nw = Math.max(260, Math.min(1100, vb.width * factor));
+    const nh = Math.max(180, Math.min(720, vb.height * factor));
+    vb.x += (vb.width - nw) / 2;
+    vb.y += (vb.height - nh) / 2;
+    vb.width = nw; vb.height = nh;
+  };
+
+  svg.addEventListener('mousedown', start);
+  svg.addEventListener('touchstart', start, { passive: false });
+  svg.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  window.addEventListener('touchmove', move, { passive: false });
+  window.addEventListener('touchend', end);
+
+  _activeDragCleanup = () => {
+    window.removeEventListener('mousemove', move);
+    window.removeEventListener('mouseup', end);
+    window.removeEventListener('touchmove', move);
+    window.removeEventListener('touchend', end);
+  };
+}
+
+let activeAnimId = null;
+function animateProp(obj, prop) {
+  cancelAnimationFrame(activeAnimId);
+  obj[prop] = 0;
+  const start = performance.now(), dur = 750;
+  function tick(now) {
+    const tNorm = Math.min(1, (now - start) / dur);
+    obj[prop] = tNorm * (2 - tNorm); // ease-out
+    renderModule();
+    if (tNorm < 1) activeAnimId = requestAnimationFrame(tick);
+  }
+  activeAnimId = requestAnimationFrame(tick);
+}
+
+/* ============================================================================
+   12. GLOBAL UI BINDINGS & INITIALIZATION
+   ============================================================================ */
+function updateStaticI18n() {
+  document.getElementById('appTitle').textContent = t('appTitle');
+  document.getElementById('appSubtitle').textContent = t('appSubtitle');
+  document.getElementById('btnLangToggle').textContent = state.lang === 'en' ? 'తెలుగులోకి మార్చు' : 'Switch to English';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+}
+
+function renderAll() {
+  updateStaticI18n();
+  renderSidebar();
+  renderModule();
+  renderInspector();
+}
+
+function initApp() {
+  loadState();
+  runVerificationSuite();
+
+  document.getElementById('btnMenuToggle').addEventListener('click', () => {
+    document.getElementById('sidebarLeft').classList.toggle('mobile-open');
+  });
+  document.getElementById('btnLangToggle').addEventListener('click', () => {
+    state.lang = state.lang === 'en' ? 'te' : 'en';
+    saveState();
+    renderAll();
+    showToast(state.lang === 'te' ? 'తెలుగు భాష ప్రారంభించబడింది!' : 'Switched to English!');
+  });
+  document.getElementById('btnFullscreen').addEventListener('click', () => {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    } catch (e) { showToast('Full screen toggled'); }
+  });
+  document.getElementById('btnResetModule').addEventListener('click', () => {
+    state.mirrorSim = { shape: 'asymArrow', tx: 0, ty: 0, rot: 0, scale: 1, axisX: 0, hideOrig: false, hideAxis: false, split: false, animT: 1 };
+    state.waterSim = { shape: 'arrowUp', tx: 0, ty: 0, rot: 0, scale: 1, axisY: 0, opacity: 0.9, ripples: true, compareMirror: false, animT: 1 };
+    renderAll();
+    showToast(bi('Workspace reset to default!','వర్క్‌స్పేస్ రీసెట్ చేయబడింది!'));
+  });
+
+  // Settings Modal
+  const setModal = document.getElementById('settingsModal');
+  document.getElementById('btnSettingsModal').addEventListener('click', () => {
+    document.getElementById('setShowGrid').checked = state.settings.showGrid;
+    document.getElementById('setShowCoords').checked = state.settings.showCoords;
+    document.getElementById('setShowDist').checked = state.settings.showDist;
+    document.getElementById('setSnapGrid').checked = state.settings.snapGrid;
+    document.getElementById('setGlyphMode').value = state.settings.glyphMode;
+    setModal.classList.add('open');
+  });
+  document.getElementById('btnCloseSettings').addEventListener('click', () => setModal.classList.remove('open'));
+  document.getElementById('btnSaveSettings').addEventListener('click', () => {
+    state.settings.showGrid = document.getElementById('setShowGrid').checked;
+    state.settings.showCoords = document.getElementById('setShowCoords').checked;
+    state.settings.showDist = document.getElementById('setShowDist').checked;
+    state.settings.snapGrid = document.getElementById('setSnapGrid').checked;
+    state.settings.glyphMode = document.getElementById('setGlyphMode').value;
+    saveState();
+    setModal.classList.remove('open');
+    renderAll();
+    showToast(bi('Settings saved!','సెట్టింగ్స్ సేవ్ చేయబడ్డాయి!'));
+  });
+  document.getElementById('btnClearProgress').addEventListener('click', () => {
+    state.progress = JSON.parse(JSON.stringify(defaultProgress));
+    saveState();
+    setModal.classList.remove('open');
+    renderAll();
+    showToast(bi('Saved progress cleared!','ప్రగతి తొలగించబడింది!'));
+  });
+
+  // Verification Modal
+  const verModal = document.getElementById('verifyModal');
+  document.getElementById('btnVerifyModal').addEventListener('click', () => {
+    const res = runVerificationSuite();
+    document.getElementById('verifyResultsBody').innerHTML = `
+      <table class="data-table">
+        <thead><tr><th>Test Case</th><th>Status</th><th>Verified Output</th></tr></thead>
+        <tbody>
+          ${res.map(r => `<tr><td>${escapeHtml(r.name)}</td><td><span class="pill ${r.pass?'pill-emerald':'pill-rose'}">${r.pass?'PASS':'FAIL'}</span></td><td style="font-family:var(--font-mono);font-size:11.5px;">${escapeHtml(r.detail)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+    verModal.classList.add('open');
+  });
+  document.getElementById('btnCloseVerify').addEventListener('click', () => verModal.classList.remove('open'));
+
+  renderAll();
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+})();
+</script>
+
+<a href="index.html" style="position:fixed;bottom:16px;right:16px;background:#2563eb;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,0.3);z-index:9999;">&larr; Back to Portal</a>
+</body>
+</html>

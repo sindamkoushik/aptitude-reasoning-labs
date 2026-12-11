@@ -1,0 +1,3598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Aptitude Master Lab – Unit 41: Cubes and Dice Reasoning Simulator</title>
+<style>
+:root {
+  --bg-deep: #060d1f;
+  --bg-navy: #0b1630;
+  --bg-card: #101e3d;
+  --bg-card-hover: #15274e;
+  --bg-input: #081126;
+  --border: #1e3566;
+  --border-bright: #2a4c8f;
+  --text-main: #f0f6ff;
+  --text-muted: #94a8cf;
+  --text-dim: #6278a6;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-cyan-glow: rgba(6, 182, 212, 0.25);
+  --accent-green: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-purple: #a855f7;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", "Gautami", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius: 10px;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-card);
+  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: 7px;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px var(--accent-cyan-glow);
+}
+
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+button.primary {
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+  border-color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+button.active {
+  background: rgba(6, 182, 212, 0.2);
+  border-color: var(--accent-cyan);
+  color: #67e8f9;
+  font-weight: 600;
+}
+
+button.danger {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+input[type="text"], input[type="number"], select, textarea {
+  background: var(--bg-input);
+  border: 1px solid var(--border-bright);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: var(--text-main);
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent-cyan);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+/* App Shell */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Top Navbar */
+.topbar {
+  height: 56px;
+  min-height: 56px;
+  background: linear-gradient(90deg, #071026, #0d1c3d 50%, #07142b);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 10px;
+  z-index: 40;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 0 14px var(--accent-cyan-glow);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  background: var(--bg-input);
+  border: 1px solid var(--border-bright);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.lang-toggle button {
+  border: none;
+  border-radius: 0;
+  padding: 5px 10px;
+  font-size: 12px;
+  background: transparent;
+}
+
+.lang-toggle button.active {
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+  color: #fff;
+}
+
+.mobile-menu-btn { display: none; }
+
+/* Main 3-Column Body */
+.main-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 256px 1fr 296px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Left Sidebar */
+.sidebar-left {
+  background: var(--bg-navy);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 8px;
+}
+
+.nav-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  padding: 10px 10px 4px;
+}
+
+.nav-item {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.nav-item:hover {
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--text-main);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.25), rgba(6, 182, 212, 0.14));
+  border-color: rgba(6, 182, 212, 0.45);
+  color: #fff;
+  font-weight: 600;
+}
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+/* Central Workspace */
+.center-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  gap: 14px;
+  background: radial-gradient(circle at top center, #0d1d42 0%, #060d1f 70%);
+}
+
+.module-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+
+.module-header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.module-header p {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* 3D Viewport Card */
+.viewport-card {
+  background: #040917;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  position: relative;
+  overflow: hidden;
+  min-height: 360px;
+  height: 410px;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+
+#glCanvas, #fallbackCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#glCanvas:active, #fallbackCanvas:active { cursor: grabbing; }
+
+.viewport-hud-top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  gap: 8px;
+}
+
+.hud-pill {
+  pointer-events: auto;
+  background: rgba(8, 17, 38, 0.82);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-bright);
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.viewport-hud-bottom {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.hud-btn-group {
+  pointer-events: auto;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  background: rgba(8, 17, 38, 0.82);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.hud-btn-group button {
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 5px;
+}
+
+/* Panels & Cards */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.panel-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+.stat-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.stat-label { font-size: 11px; color: var(--text-muted); }
+.stat-val { font-size: 20px; font-weight: 700; color: #fff; margin-top: 2px; }
+.stat-sub { font-size: 11px; color: var(--accent-cyan); margin-top: 2px; }
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.control-group label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Right Sidebar */
+.sidebar-right {
+  background: var(--bg-navy);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inspector-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.inspector-table td, .inspector-table th {
+  padding: 5px 6px;
+  border-bottom: 1px solid rgba(30, 53, 102, 0.6);
+  text-align: left;
+}
+
+.inspector-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+}
+
+.tag.green { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+.tag.amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+.tag.red { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+.tag.cyan { background: rgba(6, 182, 212, 0.18); border-color: rgba(6, 182, 212, 0.45); color: #67e8f9; }
+
+.color-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.color-swatch.active { border-color: #fff; transform: scale(1.1); }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 18, 0.78);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal-box {
+  background: var(--bg-navy);
+  border: 1px solid var(--border-bright);
+  border-radius: 12px;
+  max-width: 760px;
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  background: #0f244d;
+  border: 1px solid var(--accent-cyan);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 120;
+  box-shadow: var(--shadow);
+  display: none;
+}
+
+.formula-box {
+  background: #071026;
+  border-left: 3px solid var(--accent-cyan);
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #bae6fd;
+  margin: 6px 0;
+}
+
+.step-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.step-card.active-step {
+  border-color: var(--accent-cyan);
+  background: rgba(6, 182, 212, 0.08);
+}
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .main-body {
+    grid-template-columns: 220px 1fr;
+  }
+  .sidebar-right {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .mobile-menu-btn { display: inline-flex; }
+  .main-body {
+    grid-template-columns: 1fr;
+  }
+  .sidebar-left {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    bottom: 0;
+    width: 265px;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .sidebar-left.open { transform: translateX(0); }
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .viewport-card { height: 320px; min-height: 280px; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="mobile-menu-btn" id="btnToggleMenu" title="Menu">☰</button>
+      <div class="brand-logo">3D</div>
+      <div class="brand-text">
+        <div class="brand-title" id="appTitle">APTITUDE MASTER LAB – CUBES & DICE</div>
+        <div class="brand-sub" id="appSubtitle">Unit 41: Interactive 3D Spatial Reasoning (SSC, RRB, UPSC CSAT, TSPSC, APPSC)</div>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="btnLangEn" class="active">English</button>
+        <button id="btnLangTe">తెలుగు</button>
+      </div>
+      <button id="btnProjToggle" title="Perspective / Orthographic">Perspective</button>
+      <button id="btnModeToggle" title="Solid / Wireframe / Transparent">Solid</button>
+      <button id="btnExplodeToggle" title="Exploded View">Explode</button>
+      <button id="btnLabelsToggle" class="active" title="Show Face/Dimension Labels">Labels</button>
+      <button id="btnResetCam" title="Reset Camera">Reset View</button>
+      <button id="btnFullscreen" title="Fullscreen">⛶</button>
+      <button id="btnVerifySuite" class="primary" title="Tests & Settings">✓ Verify</button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN WORKSPACE -->
+  <div class="main-body">
+    <!-- LEFT SIDEBAR -->
+    <nav class="sidebar-left" id="sidebarLeft" aria-label="Modules"></nav>
+
+    <!-- CENTRAL WORKSPACE -->
+    <main class="center-workspace" id="centerWorkspace">
+      <div class="module-header">
+        <div>
+          <h1 id="modTitle">Dashboard</h1>
+          <p id="modDesc"></p>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="btnMarkComplete">✓ Mark Complete</button>
+          <button id="btnBookmarkMod">★ Bookmark</button>
+        </div>
+      </div>
+
+      <!-- 3D VIEWPORT -->
+      <div class="viewport-card" id="viewportCard">
+        <canvas id="glCanvas"></canvas>
+        <canvas id="fallbackCanvas" style="display:none;"></canvas>
+        <div class="viewport-hud-top">
+          <div class="hud-pill" id="hudStatus">WebGL 3D Active • Drag: Rotate | Scroll: Zoom | Shift+Drag: Pan | Click: Inspect</div>
+          <div class="hud-pill" id="hudCounters">Cubes: 1</div>
+        </div>
+        <div class="viewport-hud-bottom">
+          <div class="hud-btn-group" id="camPresets">
+            <button data-cam="iso">Iso</button>
+            <button data-cam="front">Front</button>
+            <button data-cam="back">Back</button>
+            <button data-cam="top">Top</button>
+            <button data-cam="bottom">Bottom</button>
+            <button data-cam="left">Left</button>
+            <button data-cam="right">Right</button>
+          </div>
+          <div class="hud-btn-group">
+            <button id="btnZoomIn">+</button>
+            <button id="btnZoomOut">−</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC MODULE CONTROLS & VISUALS -->
+      <div id="moduleContent"></div>
+
+      <!-- BOTTOM WORKED EXAMPLES & STEP-BY-STEP ENGINE -->
+      <div class="panel" id="bottomStepPanel"></div>
+    </main>
+
+    <!-- RIGHT SIDEBAR INSPECTOR -->
+    <aside class="sidebar-right" id="sidebarRight"></aside>
+  </div>
+</div>
+
+<!-- VERIFICATION & SETTINGS MODAL -->
+<div class="modal-backdrop" id="verifyModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 id="modalTitle" style="font-size:17px;">Mathematical & Geometrical Verification Suite</h2>
+      <button id="btnCloseModal">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. BILINGUAL DICTIONARY (ENGLISH & TELUGU)
+  // =========================================================================
+  const I18N = {
+    en: {
+      appTitle: "APTITUDE MASTER LAB – CUBES & DICE",
+      appSub: "Unit 41: Interactive 3D Spatial Reasoning (SSC, RRB, UPSC CSAT, TSPSC, APPSC)",
+      perspective: "Perspective",
+      orthographic: "Orthographic",
+      solid: "Solid",
+      wireframe: "Wireframe",
+      transparent: "Transparent",
+      explode: "Explode",
+      labels: "Labels",
+      resetView: "Reset View",
+      verifyBtn: "✓ Verify",
+      markComplete: "✓ Mark Complete",
+      completed: "✓ Completed",
+      bookmark: "★ Bookmark",
+      hudHelp: "WebGL 3D Active • Drag: Rotate | Scroll: Zoom | Shift+Drag: Pan | Click: Inspect",
+      fallbackNotice: "WebGL unavailable — running 2D/SVG Canvas fallback (full 3D lighting disabled).",
+      inspectorTitle: "Live 3D Inspector",
+      dimensions: "Dimensions",
+      faceLabelsTitle: "Face Positions & Labels",
+      oppositePairs: "Opposite Pairs",
+      adjacentFaces: "Adjacent Faces",
+      selectedCube: "Selected Unit Cube / Face",
+      shortcutCard: "Exam Shortcut",
+      stepEngineTitle: "Step-by-Step Solution Engine & Traditional vs Fast Method",
+      prevStep: "◀ Prev Step",
+      nextStep: "Next Step ▶",
+      showFull: "Show All Steps",
+      replayAnim: "▶ Replay 3D",
+      resetSteps: "Reset",
+      tradMethod: "Method A: Traditional Analytical",
+      fastMethod: "Method B: Fast Visual Shortcut",
+      faces: { Top: "Top", Bottom: "Bottom", Front: "Front", Back: "Back", Left: "Left", Right: "Right" },
+      roles: { Corner: "Corner (3 exposed)", Edge: "Edge (2 exposed)", FaceCentre: "Face Centre (1 exposed)", Interior: "Interior (0 exposed)" },
+      groups: {
+        overview: "Overview",
+        cubes: "Cubes & Painting",
+        dice: "Dice & Orientation",
+        counting: "Counting & Layers",
+        mastery: "Exam Mastery"
+      },
+      modules: {
+        dashboard: { name: "Dashboard", desc: "Overview of your 3D Cubes & Dice mastery, metrics, and quick launch." },
+        fundamentals: { name: "1. Cube Fundamentals", desc: "6 square faces, 12 equal edges, 8 vertices, face & space diagonals, volume & surface area." },
+        painted: { name: "2. Painted Cube Lab", desc: "Paint selected faces (Modes A–G), cut into smaller cubes, and inspect every piece." },
+        cutting: { name: "3. Cube Cutting Lab", desc: "Horizontal, vertical & depth cuts. Compare cuts (k) vs divisions (n = k+1) and N = n³." },
+        classification: { name: "4. Painted & Unpainted", desc: "3-face (8), 2-face 12(n−2), 1-face 6(n−2)², 0-face (n−2)³ formulas & reverse problems." },
+        partial: { name: "5. Partial & Multi-Color", desc: "Paint any combination of 6 faces with custom colors. Exact coordinate-based counting." },
+        interior: { name: "6. Interior & Unpainted", desc: "Peel outer layers to inspect the unpainted inner core and layer distribution." },
+        dice_fund: { name: "7. Dice Fundamentals", desc: "Standard numbered die (opposite sum = 7) vs Custom dice (letters, symbols, colors)." },
+        dice_rot: { name: "8. Dice Rotation Lab", desc: "24-orientation 3D engine: horizontal/vertical 90°, 180°, 270° & face-tracking." },
+        opposite: { name: "9. Opposite Faces", desc: "Highlight opposite pairs and run the multi-view 24-orientation inference engine." },
+        adjacent: { name: "10. Adjacent Faces", desc: "4 adjacent + 1 opposite per face, unfolded cube net, and pairwise adjacency checker." },
+        visible: { name: "11. Visible Faces", desc: "Distinguish camera-visible faces from exposed surface faces across 7 viewpoints." },
+        multiview: { name: "12. Multi-View & Custom Dice", desc: "Save 2–3 views, eliminate impossible orientations from 24, or build custom dice." },
+        counting: { name: "13. Cube Counting Lab", desc: "Build 3D arrangements (Staircase, Pyramid, Cuboid, Irregular) and count occupied cubes." },
+        hidden: { name: "14. Hidden & Visible Cubes", desc: "Compare camera-visible cubes with total occupied cubes using X-ray transparency." },
+        layers: { name: "15. Layer-Based Counting", desc: "Separate layers, inspect top-down footprints, and verify running totals." },
+        construction: { name: "16. 3D Construction Lab", desc: "Full 3D sandbox with Cube, Dice, Paint, Cut, and Arrangement tools + Undo/Redo." },
+        shortcuts: { name: "17. Shortcut Library", desc: "15 Exam Shortcuts with mathematical principles, conditions, and time-saving comparisons." },
+        formulas: { name: "18. Formula Reference", desc: "Searchable and bookmarkable rules for Cubes, Cutting, Painting, Dice & Counting." },
+        examples: { name: "19. Worked Examples", desc: "Step-by-step instructional examples for SSC, RRB, CSAT, TSPSC & APPSC." },
+        speed: { name: "20. Visual Speed Training", desc: "Stopwatch-guided analysis drills on worked examples to boost spatial speed." },
+        analytics: { name: "21. Progress Analytics", desc: "Offline SVG charts of your learning metrics, strong/weak topics & exportable report." },
+        notebook: { name: "22. Mistake Notebook", desc: "Bookmarked problems, personal notes, and mastered-concept tracker." }
+      }
+    },
+    te: {
+      appTitle: "ఆప్టిట్యూడ్ మాస్టర్ ల్యాబ్ – ఘనాలు & పాచికలు",
+      appSub: "యూనిట్ 41: 3D తార్కిక అభ్యాస సిమ్యులేటర్ (SSC, RRB, UPSC CSAT, TSPSC, APPSC)",
+      perspective: "పర్స్పెక్టివ్",
+      orthographic: "ఆర్థోగ్రాఫిక్",
+      solid: "ఘన రూపం (Solid)",
+      wireframe: "వైర్‌ఫ్రేమ్",
+      transparent: "పారదర్శకం",
+      explode: "విడదీయు (Explode)",
+      labels: "లేబుల్స్",
+      resetView: "రీసెట్ వ్యూ",
+      verifyBtn: "✓ పరీక్షించు",
+      markComplete: "✓ పూర్తయింది",
+      completed: "✓ పూర్తి చేశారు",
+      bookmark: "★ బుక్‌మార్క్",
+      hudHelp: "WebGL 3D సిద్ధంగా ఉంది • డ్రాగ్: తిప్పండి | స్క్రోల్: జూమ్ | Shift+డ్రాగ్: పాన్ | క్లిక్: పరిశీలించండి",
+      fallbackNotice: "WebGL అందుబాటులో లేదు — 2D/SVG ఫాల్‌బ్యాక్ మోడ్ నడుస్తోంది.",
+      inspectorTitle: "లైవ్ 3D ఇన్‌స్పెక్టర్",
+      dimensions: "కొలతలు (Dimensions)",
+      faceLabelsTitle: "ముఖాల స్థానాలు & లేబుల్స్",
+      oppositePairs: "వ్యతిరేక ముఖాలు (Opposite)",
+      adjacentFaces: "ప్రక్కనే ఉన్న ముఖాలు (Adjacent)",
+      selectedCube: "ఎంచుకున్న చిన్న ఘనం / ముఖం",
+      shortcutCard: "పరీక్షా షార్ట్‌కట్",
+      stepEngineTitle: "దశలవారీ సాధన ఇంజిన్ & సాంప్రదాయ vs వేగవంతమైన పద్ధతి",
+      prevStep: "◀ వెనుకకు",
+      nextStep: "తదుపరి దశ ▶",
+      showFull: "అన్ని దశలు చూపు",
+      replayAnim: "▶ 3D రీప్లే",
+      resetSteps: "రీసెట్",
+      tradMethod: "పద్ధతి A: సాంప్రదాయ విధానం",
+      fastMethod: "పద్ధతి B: వేగవంతమైన దృశ్య షార్ట్‌కట్",
+      faces: { Top: "పైభాగం (Top)", Bottom: "అడుగుభాగం (Bottom)", Front: "ముందు (Front)", Back: "వెనుక (Back)", Left: "ఎడమ (Left)", Right: "కుడి (Right)" },
+      roles: { Corner: "శీర్షం / మూల (Corner - 3)", Edge: "అంచు (Edge - 2)", FaceCentre: "ముఖ మధ్యభాగం (1)", Interior: "లోపలి ఘనం (Interior - 0)" },
+      groups: {
+        overview: "సారాంశం",
+        cubes: "ఘనాలు & రంగులు",
+        dice: "పాచికలు & భ్రమణం",
+        counting: "లెక్కింపు & పొరలు",
+        mastery: "పరీక్షా నైపుణ్యం"
+      },
+      modules: {
+        dashboard: { name: "డ్యాష్‌బోర్డ్", desc: "మీ ఘనాలు (Cubes) మరియు పాచికల (Dice) అభ్యాస పురోగతి సారాంశం." },
+        fundamentals: { name: "1. ఘన ప్రాథమిక అంశాలు", desc: "6 చతురస్ర ముఖాలు (Faces), 12 అంచులు (Edges), 8 శీర్షాలు (Vertices), కర్ణాలు మరియు ఘనపరిమాణం." },
+        painted: { name: "2. రంగు పూసిన ఘనం ల్యాబ్", desc: "ఎంచుకున్న ముఖాలకు రంగు పూసి, చిన్న ఘనాలుగా కోసి ప్రతి ముక్కను పరిశీలించండి." },
+        cutting: { name: "3. ఘనం కోయుట (Cutting)", desc: "అడ్డు, నిలువు కోతలు. కోతల సంఖ్య (k) మరియు విభజనలు (n = k+1), N = n³." },
+        classification: { name: "4. రంగు & రంగులేని ఘనాలు", desc: "3-ముఖాలు (8), 2-ముఖాలు 12(n−2), 1-ముఖం 6(n−2)², 0-ముఖాలు (n−2)³ సూత్రాలు." },
+        partial: { name: "5. పాక్షిక & బహుళ రంగులు", desc: "ఏవైనా ముఖాలకు వేర్వేరు రంగులు పూసి ఖచ్చితమైన స్థాన ఆధారిత లెక్కింపు చేయండి." },
+        interior: { name: "6. లోపలి & రంగులేని ఘనాలు", desc: "బయటి పొరలను తొలగించి లోపలి రంగు పూయని ఘనాలను (Interior Cubes) చూడండి." },
+        dice_fund: { name: "7. పాచికల ప్రాథమిక అంశాలు", desc: "ప్రామాణిక పాచిక (Standard Die: వ్యతిరేక మొత్తం = 7) vs కస్టమ్ పాచిక." },
+        dice_rot: { name: "8. పాచిక భ్రమణ ల్యాబ్", desc: "24-దిశానిర్దేశ 3D ఇంజిన్: 90°, 180°, 270° భ్రమణాలు మరియు ముఖ ట్రాకింగ్." },
+        opposite: { name: "9. వ్యతిరేక ముఖాలు", desc: "వ్యతిరేక ముఖాల గుర్తింపు మరియు బహుళ-దృశ్య 24-ఓరియంటేషన్ విశ్లేషణ." },
+        adjacent: { name: "10. ప్రక్కనే ఉన్న ముఖాలు", desc: "ప్రతి ముఖానికి 4 ప్రక్క ముఖాలు & 1 వ్యతిరేక ముఖం, విప్పిన ఘన పటం (Net)." },
+        visible: { name: "11. కనిపించే ముఖాలు", desc: "కెమెరాకు కనిపించే ముఖాలు (Camera-Visible) vs బహిర్గత ముఖాలు (Exposed)." },
+        multiview: { name: "12. బహుళ దృశ్యాలు & కస్టమ్ పాచిక", desc: "2–3 దృశ్యాలను పోల్చి అసాధ్యమైన దిశానిర్దేశాలను తొలగించండి." },
+        counting: { name: "13. ఘనాల లెక్కింపు ల్యాబ్", desc: "మెట్లు, పిరమిడ్, దీర్ఘఘనం వంటి 3D అమరికలను నిర్మించి లెక్కించండి." },
+        hidden: { name: "14. దాగి ఉన్న & కనిపించే ఘనాలు", desc: "పారదర్శక మోడ్ ద్వారా వెనుక దాగి ఉన్న ఘనాలను (Hidden Cubes) గుర్తించండి." },
+        layers: { name: "15. పొరల ఆధారిత లెక్కింపు", desc: "ప్రతి పొరను (Layer) వేరు చేసి పైనుండి చూసి మొత్తం ఘనాలను లెక్కించండి." },
+        construction: { name: "16. 3D నిర్మాణ ప్రయోగశాల", desc: "ఘనం, పాచిక, రంగులు, కోతలు మరియు నిర్మాణ సాధనాలతో పూర్తి 3D ల్యాబ్." },
+        shortcuts: { name: "17. షార్ట్‌కట్ లైబ్రరీ", desc: "15 ముఖ్యమైన పరీక్షా షార్ట్‌కట్లు, వాటి గణిత కారణాలు మరియు పరిమితులు." },
+        formulas: { name: "18. సూత్రాలు & నియమాలు", desc: "శోధించదగిన మరియు బుక్‌మార్క్ చేయగల ఘనాలు & పాచికల సూత్రాల పట్టిక." },
+        examples: { name: "19. సాధించిన ఉదాహరణలు", desc: "SSC, RRB, CSAT, TSPSC & APPSC పరీక్షల కోసం దశలవారీ ఉదాహరణలు." },
+        speed: { name: "20. దృశ్య వేగ శిక్షణ", desc: "స్టాప్‌వాచ్ సహాయంతో ఉదాహరణలను వేగంగా విశ్లేషించే అభ్యాసం." },
+        analytics: { name: "21. పురోగతి విశ్లేషణ", desc: "ఆఫ్‌లైన్ SVG చార్టులు, బలమైన/బలహీన అంశాలు మరియు ఎగుమతి నివేదిక." },
+        notebook: { name: "22. తప్పులు & పునశ్చరణ నోట్‌బుక్", desc: "బుక్‌మార్క్ చేసిన సమస్యలు, వ్యక్తిగత నోట్స్ మరియు నేర్చుకున్న అంశాలు." }
+      }
+    }
+  };
+
+  // =========================================================================
+  // 2. MATHEMATICAL & 24-ORIENTATION DICE ENGINE
+  // =========================================================================
+  // Local normals in right-handed 3D space:
+  // Top: (0,1,0), Bottom: (0,-1,0), Front: (0,0,1), Back: (0,0,-1), Left: (-1,0,0), Right: (1,0,0)
+  const FACE_NORMALS = {
+    Top:    [0,  1,  0],
+    Bottom: [0, -1,  0],
+    Front:  [0,  0,  1],
+    Back:   [0,  0, -1],
+    Left:   [-1, 0,  0],
+    Right:  [1,  0,  0]
+  };
+  const FACE_KEYS = ["Top", "Bottom", "Front", "Back", "Left", "Right"];
+  const OPPOSITE_KEY = { Top: "Bottom", Bottom: "Top", Front: "Back", Back: "Front", Left: "Right", Right: "Left" };
+
+  function mat3Mul(A, B) {
+    const C = [0,0,0, 0,0,0, 0,0,0];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        C[r*3+c] = A[r*3+0]*B[0*3+c] + A[r*3+1]*B[1*3+c] + A[r*3+2]*B[2*3+c];
+      }
+    }
+    return C;
+  }
+
+  function mat3Vec(M, v) {
+    return [
+      M[0]*v[0] + M[1]*v[1] + M[2]*v[2],
+      M[3]*v[0] + M[4]*v[1] + M[5]*v[2],
+      M[6]*v[0] + M[7]*v[1] + M[8]*v[2]
+    ];
+  }
+
+  function mat3Det(M) {
+    return M[0]*(M[4]*M[8]-M[5]*M[7]) - M[1]*(M[3]*M[8]-M[5]*M[6]) + M[2]*(M[3]*M[7]-M[4]*M[6]);
+  }
+
+  // Elementary 90-degree right-handed rotations around +X, +Y, +Z
+  const RX90 = [1,0,0,  0,0,-1,  0,1,0];
+  const RY90 = [0,0,1,  0,1,0,  -1,0,0];
+  const RZ90 = [0,-1,0, 1,0,0,   0,0,1];
+
+  // Enumerate all 24 proper rotational orientations of a cube
+  const ORIENTATIONS_24 = (() => {
+    const map = new Map();
+    const I = [1,0,0, 0,1,0, 0,0,1];
+    const queue = [I];
+    map.set(I.join(","), I);
+    const gens = [RX90, RY90, RZ90];
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      for (const g of gens) {
+        const nxt = mat3Mul(g, cur);
+        const key = nxt.join(",");
+        if (!map.has(key)) {
+          map.set(key, nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+    return Array.from(map.values());
+  })();
+
+  function getFaceAtWorldDir(R, worldDirKey) {
+    const target = FACE_NORMALS[worldDirKey];
+    for (const fk of FACE_KEYS) {
+      const rotated = mat3Vec(R, FACE_NORMALS[fk]);
+      if (rotated[0] === target[0] && rotated[1] === target[1] && rotated[2] === target[2]) {
+        return fk;
+      }
+    }
+    return "Top";
+  }
+
+  function getOrientedLabels(R, baseFaces) {
+    const out = {};
+    for (const worldDir of FACE_KEYS) {
+      const localFace = getFaceAtWorldDir(R, worldDir);
+      out[worldDir] = baseFaces[localFace];
+    }
+    return out;
+  }
+
+  // Multi-view 24-orientation inference engine
+  // Views: array of { Top, Front, Right }
+  function analyzeDiceViews(views) {
+    if (!views || views.length === 0) {
+      return { consistent: false, count: 0, oppositePairs: {}, undetermined: [], reasonEn: "No views provided.", reasonTe: "దృశ్యాలు ఇవ్వబడలేదు." };
+    }
+    // Collect distinct labels from views
+    const labelSet = new Set();
+    const normViews = [];
+    for (const v of views) {
+      const vt = String(v.Top ?? "").trim();
+      const vf = String(v.Front ?? "").trim();
+      const vr = String(v.Right ?? "").trim();
+      if (!vt || !vf || !vr) {
+        return {
+          consistent: false, count: 0, oppositePairs: {}, undetermined: [],
+          reasonEn: "Incomplete view: Top, Front, and Right face labels are all required.",
+          reasonTe: "అసంపూర్ణ దృశ్యం: పైభాగం, ముందు మరియు కుడి ముఖాల లేబుల్స్ తప్పనిసరి."
+        };
+      }
+      if (vt === vf || vt === vr || vf === vr) {
+        return {
+          consistent: false, count: 0, oppositePairs: {}, undetermined: [],
+          reasonEn: "Invalid view: two visible faces at a single corner cannot have the same label.",
+          reasonTe: "చెల్లని దృశ్యం: ఒకే మూలలో కనిపించే రెండు ముఖాలకు ఒకే లేబుల్ ఉండదు."
+        };
+      }
+      labelSet.add(vt); labelSet.add(vf); labelSet.add(vr);
+      normViews.push({ Top: vt, Front: vf, Right: vr });
+    }
+    const labels = Array.from(labelSet);
+    if (labels.length > 6) {
+      return {
+        consistent: false, count: 0, oppositePairs: {}, undetermined: [],
+        reasonEn: `Too many distinct labels (${labels.length}). A cube has only 6 faces.`,
+        reasonTe: `చాలా ఎక్కువ లేబుల్స్ (${labels.length}) ఉన్నాయి. ఒక పాచికకు 6 ముఖాలు మాత్రమే ఉంటాయి.`
+      };
+    }
+    // Pad up to 6 placeholder symbols for unknown faces
+    const allLabels = [...labels];
+    let uIdx = 1;
+    while (allLabels.length < 6) {
+      allLabels.push("?" + (uIdx++));
+    }
+
+    // Fix View 0 orientation as reference (or enumerate distinct opposite-pairings modulo rotation)
+    // Better: enumerate all 30 distinct labelings of a cube modulo 24 rotations?
+    // Even simpler: fix face Top = allLabels[0], and permute the remaining 5 labels across the other 5 faces (5! = 120 assignments),
+    // then check if for each view in `views`, there exists at least one R in ORIENTATIONS_24 matching (Top, Front, Right).
+    function permute(arr) {
+      if (arr.length <= 1) return [arr];
+      const res = [];
+      for (let i = 0; i < arr.length; i++) {
+        const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+        for (const p of permute(rest)) res.push([arr[i], ...p]);
+      }
+      return res;
+    }
+
+    const perms = permute(allLabels.slice(1)); // 120 permutations
+    const validConfigs = [];
+    for (const p of perms) {
+      const cfg = {
+        Top: allLabels[0],
+        Bottom: p[0],
+        Front: p[1],
+        Back: p[2],
+        Left: p[3],
+        Right: p[4]
+      };
+      let allViewsMatch = true;
+      for (const v of normViews) {
+        let matched = false;
+        for (const R of ORIENTATIONS_24) {
+          const seenTop = cfg[getFaceAtWorldDir(R, "Top")];
+          const seenFront = cfg[getFaceAtWorldDir(R, "Front")];
+          const seenRight = cfg[getFaceAtWorldDir(R, "Right")];
+          if (seenTop === v.Top && seenFront === v.Front && seenRight === v.Right) {
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) { allViewsMatch = false; break; }
+      }
+      if (allViewsMatch) validConfigs.push(cfg);
+    }
+
+    if (validConfigs.length === 0) {
+      return {
+        consistent: false, count: 0, oppositePairs: {}, undetermined: labels,
+        reasonEn: "Inconsistent views! No physical 3D rotation of a cube can produce all entered views simultaneously.",
+        reasonTe: "అసంగత దృశ్యాలు! ఇచ్చిన అన్ని దృశ్యాలను ఏ భౌతిక 3D భ్రమణమూ ఉత్పత్తి చేయలేదు."
+      };
+    }
+
+    // Deduce guaranteed opposite pairs across all validConfigs
+    const oppositePairs = {};
+    const undetermined = [];
+    for (const lbl of labels) {
+      const oppSet = new Set();
+      for (const cfg of validConfigs) {
+        for (const fk of FACE_KEYS) {
+          if (cfg[fk] === lbl) {
+            oppSet.add(cfg[OPPOSITE_KEY[fk]]);
+          }
+        }
+      }
+      if (oppSet.size === 1) {
+        const opp = Array.from(oppSet)[0];
+        if (!opp.startsWith("?")) {
+          oppositePairs[lbl] = opp;
+        } else {
+          undetermined.push(lbl);
+        }
+      } else {
+        undetermined.push(lbl);
+      }
+    }
+
+    return {
+      consistent: true,
+      count: validConfigs.length,
+      oppositePairs,
+      undetermined,
+      sampleConfig: validConfigs[0],
+      reasonEn: undetermined.length === 0
+        ? "All visible face opposite pairs are uniquely determined!"
+        : `Consistent (${validConfigs.length} valid configuration(s)). Some faces still need more views to uniquely determine opposites.`,
+      reasonTe: undetermined.length === 0
+        ? "అన్ని కనిపించే ముఖాల వ్యతిరేక జతలు ఖచ్చితంగా నిర్ధారించబడ్డాయి!"
+        : `సంగతమైనవి (${validConfigs.length} అమరికలు). కొన్ని ముఖాలకు వ్యతిరేక ముఖాలను నిర్ధారించడానికి మరిన్ని దృశ్యాలు అవసరం.`
+    };
+  }
+
+  // =========================================================================
+  // 3. COORDINATE-BASED PAINTED CUBE & SUBDIVISION ENGINE
+  // =========================================================================
+  function computePaintedSubdivision(nx, ny, nz, faceColors) {
+    // faceColors: { Top: hex|null, Bottom: hex|null, Front: hex|null, Back: hex|null, Left: hex|null, Right: hex|null }
+    const cubes = [];
+    const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    const colorCounts = {};
+    let idx = 0;
+
+    for (let y = 0; y < ny; y++) {
+      for (let z = 0; z < nz; z++) {
+        for (let x = 0; x < nx; x++) {
+          const exposed = [];
+          const paintedFaces = [];
+          const paintedColors = {};
+
+          const checks = [
+            { cond: y === ny - 1, key: "Top" },
+            { cond: y === 0,      key: "Bottom" },
+            { cond: z === nz - 1, key: "Front" },
+            { cond: z === 0,      key: "Back" },
+            { cond: x === 0,      key: "Left" },
+            { cond: x === nx - 1, key: "Right" }
+          ];
+
+          for (const ch of checks) {
+            if (ch.cond) {
+              exposed.push(ch.key);
+              if (faceColors[ch.key]) {
+                paintedFaces.push(ch.key);
+                paintedColors[ch.key] = faceColors[ch.key];
+              }
+            }
+          }
+
+          const pCount = paintedFaces.length;
+          counts[pCount] = (counts[pCount] || 0) + 1;
+
+          // Role in large block
+          const bx = (x === 0 ? 1 : 0) + (x === nx - 1 ? 1 : 0);
+          const by = (y === 0 ? 1 : 0) + (y === ny - 1 ? 1 : 0);
+          const bz = (z === 0 ? 1 : 0) + (z === nz - 1 ? 1 : 0);
+          const extCount = exposed.length;
+          let role = "Interior";
+          if (extCount >= 3) role = "Corner";
+          else if (extCount === 2) role = "Edge";
+          else if (extCount === 1) role = "FaceCentre";
+
+          const comboKey = paintedFaces.map(f => faceColors[f]).sort().join("+") || "None";
+          colorCounts[comboKey] = (colorCounts[comboKey] || 0) + 1;
+
+          cubes.push({
+            id: idx++,
+            x, y, z,
+            exposed,
+            paintedFaces,
+            paintedColors,
+            paintedCount: pCount,
+            role
+          });
+        }
+      }
+    }
+
+    return {
+      total: nx * ny * nz,
+      nx, ny, nz,
+      cubes,
+      counts,
+      colorCounts
+    };
+  }
+
+  // =========================================================================
+  // 4. VISIBLE & HIDDEN CUBE COUNTING ENGINE
+  // =========================================================================
+  function analyzeVoxelArrangement(voxelsSet, viewDirVec) {
+    // voxelsSet: Set of "x,y,z" strings
+    const coords = Array.from(voxelsSet).map(k => {
+      const [x, y, z] = k.split(",").map(Number);
+      return { key: k, x, y, z };
+    });
+
+    let exposedSurfaceFaces = 0;
+    let cameraVisibleFaces = 0;
+    const visibleCubes = new Set();
+    const hiddenCubes = new Set();
+    const visibleFaceSet = new Set();
+    const layerMap = {};
+
+    const dirs = [
+      { key: "Top",    d: [0, 1, 0] },
+      { key: "Bottom", d: [0,-1, 0] },
+      { key: "Front",  d: [0, 0, 1] },
+      { key: "Back",   d: [0, 0,-1] },
+      { key: "Left",   d: [-1,0, 0] },
+      { key: "Right",  d: [1, 0, 0] }
+    ];
+
+    // Normalize viewDirVec (points FROM target TOWARDS camera)
+    const len = Math.hypot(viewDirVec[0], viewDirVec[1], viewDirVec[2]) || 1;
+    const vx = viewDirVec[0] / len, vy = viewDirVec[1] / len, vz = viewDirVec[2] / len;
+
+    // Helper: ray-voxel occlusion check from a face center towards camera
+    function isPointOccluded(px, py, pz, selfKey) {
+      // Step along view ray in fine increments up to 12 units
+      const step = 0.1;
+      for (let t = 0.05; t <= 12; t += step) {
+        const rx = Math.round(px + vx * t);
+        const ry = Math.round(py + vy * t);
+        const rz = Math.round(pz + vz * t);
+        const rKey = `${rx},${ry},${rz}`;
+        if (rKey !== selfKey && voxelsSet.has(rKey)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    for (const c of coords) {
+      layerMap[c.y] = (layerMap[c.y] || 0) + 1;
+      let cubeSeen = false;
+      for (const dir of dirs) {
+        const nbKey = `${c.x + dir.d[0]},${c.y + dir.d[1]},${c.z + dir.d[2]}`;
+        if (!voxelsSet.has(nbKey)) {
+          exposedSurfaceFaces++;
+          // Check if face normal points towards camera
+          const dot = dir.d[0]*vx + dir.d[1]*vy + dir.d[2]*vz;
+          if (dot > 0.05) {
+            const fcX = c.x + dir.d[0] * 0.51;
+            const fcY = c.y + dir.d[1] * 0.51;
+            const fcZ = c.z + dir.d[2] * 0.51;
+            if (!isPointOccluded(fcX, fcY, fcZ, c.key)) {
+              cameraVisibleFaces++;
+              visibleFaceSet.add(`${c.key}|${dir.key}`);
+              cubeSeen = true;
+            }
+          }
+        }
+      }
+      if (cubeSeen) visibleCubes.add(c.key);
+      else hiddenCubes.add(c.key);
+    }
+
+    return {
+      total: coords.length,
+      visibleCount: visibleCubes.size,
+      hiddenCount: hiddenCubes.size,
+      visibleCubes,
+      hiddenCubes,
+      exposedSurfaceFaces,
+      cameraVisibleFaces,
+      visibleFaceSet,
+      layerMap
+    };
+  }
+
+  // =========================================================================
+  // 5. PRESET ARRANGEMENTS, SHORTCUTS, FORMULAS & WORKED EXAMPLES
+  // =========================================================================
+  function buildPresetVoxels(type) {
+    const s = new Set();
+    if (type === "single_layer") {
+      for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) s.add(`${x},0,${z}`);
+    } else if (type === "multi_layer") {
+      for (let y = 0; y < 3; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) s.add(`${x},${y},${z}`);
+    } else if (type === "staircase") {
+      // 4 layers: 16, 12, 8, 4 = 40 cubes (4x4 base, stepping down along Z)
+      for (let y = 0; y < 4; y++) {
+        for (let z = 0; z < 4 - y; z++) {
+          for (let x = 0; x < 4; x++) {
+            s.add(`${x - 1},${y},${z - 1}`);
+          }
+        }
+      }
+    } else if (type === "pyramid") {
+      // 3x3 base (9) + 2x2 (4) + 1x1 (1) = 14
+      for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) s.add(`${x-1},0,${z-1}`);
+      for (let x = 0; x < 2; x++) for (let z = 0; z < 2; z++) s.add(`${x-1},1,${z-1}`);
+      s.add(`-1,2,-1`);
+    } else if (type === "cuboid") {
+      for (let y = 0; y < 2; y++) for (let x = -1; x <= 2; x++) for (let z = -1; z <= 0; z++) s.add(`${x},${y},${z}`);
+    } else if (type === "irregular") {
+      // Front wall + hidden back stack
+      for (let y = 0; y < 3; y++) for (let x = -1; x <= 1; x++) s.add(`${x},${y},1`);
+      s.add(`0,0,0`); s.add(`0,1,0`); s.add(`-1,0,0`); s.add(`0,0,-1`);
+    }
+    return s;
+  }
+
+  const SHORTCUTS_DATA = [
+    {
+      id: "sc1",
+      titleEn: "1. Total Smaller Cubes",
+      titleTe: "1. మొత్తం చిన్న ఘనాల సంఖ్య",
+      principleEn: "Volume conservation along 3 perpendicular axes.",
+      principleTe: "మూడు లంబ అక్షాల వెంబడి ఘనపరిమాణ నిత్యత్వ నియమం.",
+      whenEn: "Equal subdivision into n parts per edge (or k cuts per axis, n = k+1).",
+      whenTe: "ప్రతి అంచును సమానంగా n భాగాలు చేసినప్పుడు (లేదా k కోతలు చేసినప్పుడు n = k+1).",
+      tradEn: "Calculate original volume A³, smaller cube volume a³, then divide A³/a³.",
+      tradTe: "పెద్ద ఘనపరిమాణం A³ మరియు చిన్న ఘనపరిమాణం a³ కనుగొని భాగించాలి.",
+      fastEn: "Find n = A/a (or k+1) and compute n³ directly.",
+      fastTe: "నేరుగా n = A/a (లేదా k+1) కనుగొని n³ లెక్కించండి.",
+      exampleEn: "A 12 cm cube is cut into 3 cm cubes: n = 12/3 = 4 → 4³ = 64.",
+      exampleTe: "12 సెం.మీ ఘనాన్ని 3 సెం.మీ ఘనాలుగా కోస్తే: n = 12/3 = 4 → 4³ = 64.",
+      mistakeEn: "Confusing number of cuts (k) with number of pieces (k+1).",
+      mistakeTe: "కోతల సంఖ్య (k) మరియు భాగాల సంఖ్య (k+1) మధ్య గందరగోళం."
+    },
+    {
+      id: "sc2",
+      titleEn: "2. Three-Face Painted Cubes",
+      titleTe: "2. మూడు ముఖాలు రంగు పూసిన ఘనాలు",
+      principleEn: "Only vertices (corners) touch 3 mutually perpendicular exterior faces.",
+      principleTe: "కేవలం శీర్షాల (Corners) వద్ద ఉన్న ఘనాలు మాత్రమే 3 బయటి ముఖాలను తాకుతాయి.",
+      whenEn: "All 6 faces painted and n ≥ 2.",
+      whenTe: "అన్ని 6 ముఖాలకు రంగు పూసినప్పుడు మరియు n ≥ 2 అయినప్పుడు.",
+      tradEn: "Inspect every corner of each layer.",
+      tradTe: "ప్రతి పొరలోని మూలలను విడివిడిగా లెక్కించడం.",
+      fastEn: "Always 8 (independent of n for n ≥ 2).",
+      fastTe: "ఎల్లప్పుడూ 8 (n ≥ 2 కు మారదు).",
+      exampleEn: "For n = 5 (125 cubes), 3-face painted = 8.",
+      exampleTe: "n = 5 (125 ఘనాలు) అయినా 3-ముఖాల రంగు ఘనాలు = 8.",
+      mistakeEn: "Applying 8 to n=1 (n=1 has 1 cube with 6 painted faces) or partial painting.",
+      mistakeTe: "n=1 లేదా పాక్షిక రంగుల సమస్యలకు 8 అని వేయడం."
+    },
+    {
+      id: "sc3",
+      titleEn: "3. Two-Face Painted Cubes",
+      titleTe: "3. రెండు ముఖాలు రంగు పూసిన ఘనాలు",
+      principleEn: "Non-corner edge cubes touch exactly 2 exterior faces.",
+      principleTe: "మూలలు కాకుండా అంచులపై (Edges) ఉన్న ఘనాలు 2 ముఖాలను తాకుతాయి.",
+      whenEn: "All 6 faces painted and n ≥ 2.",
+      whenTe: "అన్ని 6 ముఖాలకు రంగు పూసినప్పుడు మరియు n ≥ 2.",
+      tradEn: "Count edge cubes on top, middle, and bottom layers manually.",
+      tradTe: "పై, మధ్య, అడుగు పొరలలోని అంచు ఘనాలను విడివిడిగా లెక్కించడం.",
+      fastEn: "12 edges × (n − 2) per edge = 12(n − 2).",
+      fastTe: "12 అంచులు × (n − 2) = 12(n − 2).",
+      exampleEn: "For n = 4: 12(4 − 2) = 24.",
+      exampleTe: "n = 4 అయితే: 12(4 − 2) = 24.",
+      mistakeEn: "Including the 2 corner cubes on each edge.",
+      mistakeTe: "అంచు చివరలలోని శీర్ష ఘనాలను కూడా కలపడం."
+    },
+    {
+      id: "sc4",
+      titleEn: "4. One-Face Painted Cubes",
+      titleTe: "4. ఒక ముఖం రంగు పూసిన ఘనాలు",
+      principleEn: "Interior of each square face (excluding border) touches only 1 exterior face.",
+      principleTe: "ప్రతి ముఖం మధ్యభాగంలో (అంచులు కాకుండా) ఉన్న ఘనాలు 1 ముఖాన్ని మాత్రమే తాకుతాయి.",
+      whenEn: "All 6 faces painted and n ≥ 2.",
+      whenTe: "అన్ని 6 ముఖాలకు రంగు పూసినప్పుడు మరియు n ≥ 2.",
+      tradEn: "Subtract edge and corner cubes from each face.",
+      tradTe: "ప్రతి ముఖం నుండి అంచు మరియు మూల ఘనాలను తీసివేయడం.",
+      fastEn: "6 faces × (n − 2)² = 6(n − 2)².",
+      fastTe: "6 ముఖాలు × (n − 2)² = 6(n − 2)².",
+      exampleEn: "For n = 5: 6 × (5 − 2)² = 6 × 9 = 54.",
+      exampleTe: "n = 5 అయితే: 6 × 3² = 54.",
+      mistakeEn: "Forgetting to square (n − 2).",
+      mistakeTe: "(n − 2) ను వర్గం చేయడం మర్చిపోవడం."
+    },
+    {
+      id: "sc5",
+      titleEn: "5. Zero-Face (Unpainted) Cubes",
+      titleTe: "5. రంగు పూయని (లోపలి) ఘనాలు",
+      principleEn: "Peeling 1 layer from all 6 sides reduces each dimension by 2.",
+      principleTe: "అన్ని 6 వైపుల నుండి 1 పొర తీసివేస్తే ప్రతి కొలత 2 తగ్గుతుంది.",
+      whenEn: "All 6 faces painted and n ≥ 2.",
+      whenTe: "అన్ని 6 ముఖాలకు రంగు పూసినప్పుడు మరియు n ≥ 2.",
+      tradEn: "Total n³ minus (3-face + 2-face + 1-face).",
+      tradTe: "మొత్తం n³ నుండి రంగు పూసిన ఘనాలను తీసివేయడం.",
+      fastEn: "Inner core volume = (n − 2)³.",
+      fastTe: "లోపలి కోర్ = (n − 2)³.",
+      exampleEn: "For n = 4: (4 − 2)³ = 8.",
+      exampleTe: "n = 4 అయితే: (4 − 2)³ = 8.",
+      mistakeEn: "Using (n−2)³ when only 4 or 5 faces are painted.",
+      mistakeTe: "కేవలం 4 లేదా 5 ముఖాలకు రంగు పూసినప్పుడు ఈ సూత్రాన్ని వాడటం."
+    },
+    {
+      id: "sc6",
+      titleEn: "6. Layer-by-Layer Counting",
+      titleTe: "6. పొరల వారీగా లెక్కింపు",
+      principleEn: "Decomposing 3D stacks into horizontal floors avoids missing occluded cubes.",
+      principleTe: "3D అమరికలను అడ్డు పొరలుగా విభజించడం వల్ల దాగి ఉన్న ఘనాలు తప్పిపోవు.",
+      whenEn: "Staircases, pyramids, and irregular stacked blocks.",
+      whenTe: "మెట్లు, పిరమిడ్ మరియు అసమాన ఘనాల అమరికలు.",
+      tradEn: "Count visible cubes and guess hidden ones.",
+      tradTe: "కనిపించే వాటిని లెక్కించి వెనుక ఉన్నవాటిని ఊహించడం.",
+      fastEn: "Count top-to-bottom layers (or column heights) and sum.",
+      fastTe: "పై నుండి క్రిందికి ప్రతి పొర (లేదా స్తంభం ఎత్తు) లెక్కించి కూడండి.",
+      exampleEn: "Staircase: 4 + 8 + 12 + 16 = 40 cubes.",
+      exampleTe: "మెట్ల అమరిక: 4 + 8 + 12 + 16 = 40 ఘనాలు.",
+      mistakeEn: "Counting only front-visible faces instead of column depth.",
+      mistakeTe: "స్తంభం లోతును చూడకుండా కేవలం ముందు ముఖాలను మాత్రమే లెక్కించడం."
+    },
+    {
+      id: "sc7",
+      titleEn: "7. Dice Opposite Faces",
+      titleTe: "7. పాచిక వ్యతిరేక ముఖాలు",
+      principleEn: "Standard die opposite faces sum to 7; custom dice require multi-view rotation.",
+      principleTe: "ప్రామాణిక పాచికలో వ్యతిరేక ముఖాల మొత్తం 7; కస్టమ్ పాచికకు భ్రమణ విశ్లేషణ అవసరం.",
+      whenEn: "Standard die problems vs 2-view / 3-view dice questions.",
+      whenTe: "ప్రామాణిక పాచిక లేదా బహుళ దృశ్య పాచికల ప్రశ్నలు.",
+      tradEn: "Draw full unfolded net for every case.",
+      tradTe: "ప్రతి ప్రశ్నకు పూర్తి విప్పిన ఘన పటాన్ని గీయడం.",
+      fastEn: "1-common-face clockwise rule (only when same face is in different positions) or 2-common-face rule (remaining 2 faces are opposite).",
+      fastTe: "1-ఉమ్మడి ముఖ సవ్యదిశ నియమం లేదా 2-ఉమ్మడి ముఖాల నియమం (మిగిలిన 2 ముఖాలు వ్యతిరేకం).",
+      exampleEn: "View 1 (1,2,3) & View 2 (1,4,5) → 1 is common → 2 opp 4, 3 opp 5, 1 opp 6.",
+      exampleTe: "దృశ్యం 1 (1,2,3) & దృశ్యం 2 (1,4,5) → 1 ఉమ్మడి → 2 వ్యతిరేకం 4, 3 వ్యతిరేకం 5.",
+      mistakeEn: "Applying sum-to-7 rule to non-standard custom dice.",
+      mistakeTe: "కస్టమ్ పాచికలకు కూడా మొత్తం=7 నియమాన్ని వర్తింపజేయడం."
+    },
+    {
+      id: "sc8",
+      titleEn: "8. Corner Adjacency Rule",
+      titleTe: "8. మూల ప్రక్కనే ఉన్న ముఖాల నియమం",
+      principleEn: "Any 3 faces meeting at one corner are pairwise adjacent and can NEVER be opposite.",
+      principleTe: "ఒకే మూలలో కనిపించే 3 ముఖాలు ఎల్లప్పుడూ ప్రక్కనే ఉంటాయి; అవి వ్యతిరేకంగా ఉండలేవు.",
+      whenEn: "Option elimination in dice questions.",
+      whenTe: "పాచికల ప్రశ్నలలో తప్పుడు ఎంపికలను తొలగించడానికి.",
+      tradEn: "Mentally rotate the die to test each option.",
+      tradTe: "ప్రతి ఆప్షన్‌ను మనసులో తిప్పి చూడటం.",
+      fastEn: "If A and B appear together in any view, eliminate any option saying A is opposite B.",
+      fastTe: "A మరియు B ఏ దృశ్యంలోనైనా కలిసి కనిపిస్తే, అవి వ్యతిరేకమని చెప్పే ఆప్షన్‌ను తొలగించండి.",
+      exampleEn: "If 1, 2, 3 are visible together, 1 cannot be opposite 2 or 3.",
+      exampleTe: "1, 2, 3 కలిసి కనిపిస్తే, 1 కు 2 లేదా 3 వ్యతిరేకం కాదు.",
+      mistakeEn: "Assuming unseen faces must be opposite to a specific visible face without proof.",
+      mistakeTe: "ఆధారం లేకుండా కనిపించని ముఖాన్ని వ్యతిరేకమని అనుకోవడం."
+    },
+    {
+      id: "sc9",
+      titleEn: "9. Dice Rotation Axis Tracking",
+      titleTe: "9. పాచిక భ్రమణ అక్ష ట్రాకింగ్",
+      principleEn: "90° rotation around an axis leaves the 2 faces on that axis fixed and cycles the other 4.",
+      principleTe: "ఒక అక్షం చుట్టూ 90° తిప్పితే ఆ అక్షంపై ఉన్న 2 ముఖాలు మారవు; మిగిలిన 4 చక్రంలా మారుతాయి.",
+      whenEn: "Sequential 90° / 180° dice rotation questions.",
+      whenTe: "వరుస 90° / 180° పాచిక భ్రమణ ప్రశ్నలు.",
+      tradEn: "Redraw all 6 faces after every single turn.",
+      tradTe: "ప్రతి మలుపు తర్వాత 6 ముఖాలను మళ్ళీ గీయడం.",
+      fastEn: "Keep axis pair fixed; shift the 4-face cycle by 1 (90°) or 2 (180°).",
+      fastTe: "అక్ష జతను స్థిరంగా ఉంచి, 4-ముఖాల చక్రాన్ని 1 లేదా 2 స్థానాలు జరపండి.",
+      exampleEn: "Horizontal CW (around vertical axis): Top/Bottom stay fixed; Front→Left→Back→Right.",
+      exampleTe: "నిలువు అక్షం చుట్టూ భ్రమణం: పై/అడుగు స్థిరం; ముందు→ఎడమ→వెనుక→కుడి.",
+      mistakeEn: "Reversing clockwise vs anticlockwise direction relative to viewing axis.",
+      mistakeTe: "చూసే దిశకు అనుగుణంగా సవ్య/అపసవ్య దిశలను తారుమారు చేయడం."
+    },
+    {
+      id: "sc10",
+      titleEn: "10. Option Elimination via Opposite Pairs",
+      titleTe: "10. వ్యతిరేక జతలతో ఆప్షన్ తొలగింపు",
+      principleEn: "In any 3-face corner view, exactly one face from each of the 3 opposite pairs must appear.",
+      principleTe: "ఏదైనా 3-ముఖాల దృశ్యంలో, 3 వ్యతిరేక జతల నుండి సరిగ్గా ఒక్కొక్క ముఖం మాత్రమే కనిపిస్తుంది.",
+      whenEn: "Selecting which 3D cube can be formed from an unfolded net.",
+      whenTe: "విప్పిన ఘన పటం నుండి ఏ 3D పాచికను నిర్మించవచ్చో కనుగొనడానికి.",
+      tradEn: "Fold the net mentally for each of the 4 options.",
+      tradTe: "4 ఆప్షన్లకు విడివిడిగా ఘనాన్ని మడతపెట్టి చూడటం.",
+      fastEn: "List the 3 opposite pairs from the net. Reject any option showing both faces of a pair.",
+      fastTe: "పటం నుండి 3 వ్యతిరేక జతలను రాసి, ఒకే జతలోని రెండు ముఖాలు ఉన్న ఆప్షన్‌ను తొలగించండి.",
+      exampleEn: "If (A, D) are opposite, any cube showing both A and D is impossible.",
+      exampleTe: "(A, D) వ్యతిరేకమైతే, A మరియు D రెండూ కనిపించే ఘనం అసాధ్యం.",
+      mistakeEn: "Forgetting to check cyclic orientation (handedness) when 2+ options survive.",
+      mistakeTe: "2 ఆప్షన్లు మిగిలినప్పుడు భ్రమణ దిశను (Handedness) తనిఖీ చేయకపోవడం."
+    },
+    {
+      id: "sc11",
+      titleEn: "11. Hidden Cube Column Decomposition",
+      titleTe: "11. దాగి ఉన్న ఘనాల స్తంభ విభజన",
+      principleEn: "Each vertical column's height equals the number of cubes in that footprint cell.",
+      principleTe: "ప్రతి నిలువు స్తంభం ఎత్తు ఆ స్థానంలో ఉన్న మొత్తం ఘనాల సంఖ్యకు సమానం.",
+      whenEn: "Irregular stacks with cubes hidden behind front columns.",
+      whenTe: "ముందు స్తంభాల వెనుక దాగి ఉన్న అసమాన ఘనాల అమరికలు.",
+      tradEn: "Try to count visible faces and guess hidden cubes behind.",
+      tradTe: "కనిపించే ముఖాలను లెక్కించి వెనుక ఉన్నవాటిని ఊహించడం.",
+      fastEn: "Write column height on the top-view grid and sum all cells (Hidden = Total − Visible).",
+      fastTe: "పైవైపు గ్రిడ్‌లో ప్రతి స్తంభం ఎత్తు రాసి కూడండి (దాగి ఉన్నవి = మొత్తం − కనిపించేవి).",
+      exampleEn: "Front wall of 9 cubes + 4 hidden back cubes = 13 total.",
+      exampleTe: "ముందు 9 ఘనాలు + వెనుక దాగి ఉన్న 4 ఘనాలు = మొత్తం 13.",
+      mistakeEn: "Assuming an incomplete 2D view has only one possible 3D total.",
+      mistakeTe: "అసంపూర్ణ 2D దృశ్యం నుండి ఒకే ఒక సమాధానం ఉందని భావించడం."
+    },
+    {
+      id: "sc12",
+      titleEn: "12. Volume Conservation Shortcut",
+      titleTe: "12. ఘనపరిమాణ నిత్యత్వ షార్ట్‌కట్",
+      principleEn: "Cutting a solid cube without waste preserves total volume: V_large = N × V_small.",
+      principleTe: "ఘనాన్ని కోసినప్పుడు మొత్తం ఘనపరిమాణం మారదు: V_పెద్ద = N × V_చిన్న.",
+      whenEn: "Finding number of smaller cubes or edge length ratio A/a.",
+      whenTe: "చిన్న ఘనాల సంఖ్య లేదా అంచు నిష్పత్తి A/a కనుగొనేటప్పుడు.",
+      tradEn: "Compute A³ and a³ separately and perform long division.",
+      tradTe: "A³ మరియు a³ విడివిడిగా లెక్కించి భాగహారం చేయడం.",
+      fastEn: "Divide edge lengths first (n = A/a), then cube once: N = n³.",
+      fastTe: "ముందుగా అంచులను భాగించి (n = A/a), ఆ తర్వాత ఘనం (n³) చేయండి.",
+      exampleEn: "15 cm cube into 5 cm cubes: (15/5)³ = 3³ = 27 (instead of 3375/125).",
+      exampleTe: "15 సెం.మీ నుండి 5 సెం.మీ ఘనాలు: (15/5)³ = 3³ = 27.",
+      mistakeEn: "Applying (A/a)³ when A is not an exact multiple of a.",
+      mistakeTe: "A అనేది a యొక్క ఖచ్చితమైన గుణిజం కానప్పుడు ఈ సూత్రాన్ని వాడటం."
+    },
+    {
+      id: "sc13",
+      titleEn: "13. Custom / Non-Standard Die Guard",
+      titleTe: "13. కస్టమ్ పాచిక జాగ్రత్త నియమం",
+      principleEn: "Opposite pairs on custom dice depend strictly on given views or net, not sum=7.",
+      principleTe: "కస్టమ్ పాచికలలో వ్యతిరేక ముఖాలు ఇచ్చిన దృశ్యాలపై మాత్రమే ఆధారపడతాయి (మొత్తం=7 కాదు).",
+      whenEn: "Dice with symbols, letters, colors, or arbitrary numbers.",
+      whenTe: "గుర్తులు, అక్షరాలు, రంగులు లేదా ప్రామాణికం కాని సంఖ్యలు ఉన్న పాచికలు.",
+      tradEn: "Assume 1↔6, 2↔5, 3↔4 and get wrong answers on non-standard dice.",
+      tradTe: "1↔6, 2↔5, 3↔4 అని ఊహించి తప్పు సమాధానం రాయడం.",
+      fastEn: "Check if any visible adjacent pair sums to 7; if yes, it is definitely non-standard.",
+      fastTe: "కనిపించే ఏవైనా రెండు ప్రక్క ముఖాల మొత్తం 7 అయితే, అది ఖచ్చితంగా కస్టమ్ పాచిక.",
+      exampleEn: "View showing (2, 5, 1) proves 2 and 5 are adjacent, so sum-to-7 fails.",
+      exampleTe: "(2, 5, 1) కలిసి కనిపిస్తే 2 మరియు 5 ప్రక్కనే ఉన్నాయి, కాబట్టి మొత్తం=7 వర్తించదు.",
+      mistakeEn: "Blindly applying the standard die rule to every numbered die.",
+      mistakeTe: "ప్రతి సంఖ్యా పాచికకు ప్రామాణిక నియమాన్ని గుడ్డిగా వాడటం."
+    },
+    {
+      id: "sc14",
+      titleEn: "14. Partial Painting Coordinate Rule",
+      titleTe: "14. పాక్షిక రంగుల స్థాన నియమం",
+      principleEn: "Each small cube's painted count equals how many of its exposed faces lie on painted outer sides.",
+      principleTe: "చిన్న ఘనం యొక్క రంగు ముఖాల సంఖ్య దాని బహిర్గత ముఖాలు రంగు పూసిన వైపులను తాకే సంఖ్యకు సమానం.",
+      whenEn: "1, 2, 3, 4, or 5 faces painted (or multi-color opposite/adjacent faces).",
+      whenTe: "కేవలం కొన్ని ముఖాలకు లేదా వేర్వేరు రంగులు పూసినప్పుడు.",
+      tradEn: "Misapply 6-face formulas and try to adjust by guesswork.",
+      tradTe: "6-ముఖాల సూత్రాలను అంచనాతో మార్చడానికి ప్రయత్నించడం.",
+      fastEn: "Count shared corners (3 painted), shared edges (2 painted), remaining painted faces (1 painted).",
+      fastTe: "ఉమ్మడి మూలలు (3), ఉమ్మడి అంచులు (2), మిగిలిన రంగు ముఖాలను (1) విడిగా లెక్కించండి.",
+      exampleEn: "2 opposite faces painted on n×n×n: 0 with 3/2 faces, 2n² with 1 face, n²(n−2) unpainted.",
+      exampleTe: "2 వ్యతిరేక ముఖాలకు రంగు: 1-ముఖం = 2n², రంగులేనివి = n²(n−2).",
+      mistakeEn: "Using 12(n−2) when not all 6 faces are painted.",
+      mistakeTe: "అన్ని 6 ముఖాలకు రంగు లేనప్పుడు 12(n−2) వాడటం."
+    },
+    {
+      id: "sc15",
+      titleEn: "15. Camera-Visible vs Exposed Surfaces",
+      titleTe: "15. కెమెరా-కనిపించే vs బహిర్గత ముఖాలు",
+      principleEn: "Exposed faces touch air (independent of camera); camera-visible faces also face the viewer without occlusion.",
+      principleTe: "బహిర్గత ముఖాలు గాలిని తాకుతాయి; కెమెరా-కనిపించే ముఖాలు చూసే దిశకు ఎదురుగా అడ్డులేకుండా ఉంటాయి.",
+      whenEn: "Surface area / painting questions vs viewpoint visibility questions.",
+      whenTe: "ఉపరితల వైశాల్యం ప్రశ్నలు vs దృశ్య కోణం (Viewpoint) ప్రశ్నలు.",
+      tradEn: "Confuse total exposed surface area with faces visible in one isometric sketch.",
+      tradTe: "మొత్తం బహిర్గత ముఖాలను ఒకే దృశ్యంలో కనిపించే ముఖాలతో కలపడం.",
+      fastEn: "Fix the camera direction first for visible counts; subtract 2 faces per shared contact for exposed counts.",
+      fastTe: "కనిపించే వాటికి చూసే దిశను స్థిరపరచండి; బహిర్గత ముఖాలకు ప్రతి ఉమ్మడి అతుకుకు 2 తగ్గించండి.",
+      exampleEn: "2 joined cubes: 10 exposed faces total, but at most 5 visible from one isometric view.",
+      exampleTe: "2 కలిపిన ఘనాలు: మొత్తం 10 బహిర్గత ముఖాలు, కానీ ఒక దృశ్యంలో గరిష్టంగా 5 మాత్రమే కనిపిస్తాయి.",
+      mistakeEn: "Reporting exposed surface count when asked for front-view visible faces.",
+      mistakeTe: "ముందు దృశ్యంలో కనిపించే ముఖాలకు బదులు మొత్తం బహిర్గత ముఖాలను లెక్కించడం."
+    }
+  ];
+
+  const FORMULAS_DATA = [
+    { cat: "Cube", nameEn: "Cube Basic Counts", nameTe: "ఘన ప్రాథమిక సంఖ్యలు", formula: "Faces = 6 | Edges = 12 | Vertices = 8", condEn: "All cubes", condTe: "అన్ని ఘనాలు" },
+    { cat: "Cube", nameEn: "Face Diagonal & Space Diagonal", nameTe: "ముఖ కర్ణం & అంతరాళ కర్ణం", formula: "Face = a√2 | Space = a√3", condEn: "Edge length = a", condTe: "అంచు పొడవు = a" },
+    { cat: "Cube", nameEn: "Volume & Surface Area", nameTe: "ఘనపరిమాణం & ఉపరితల వైశాల్యం", formula: "V = a³ | TSA = 6a²", condEn: "Edge length = a", condTe: "అంచు పొడవు = a" },
+    { cat: "Cutting", nameEn: "Cuts vs Divisions", nameTe: "కోతలు vs విభజనలు", formula: "n = k + 1  |  Total N = (k + 1)³ = n³", condEn: "k equal cuts along each of 3 axes", condTe: "ప్రతి అక్షంలో k సమాన కోతలు" },
+    { cat: "Cutting", nameEn: "Minimum Cuts for N Pieces", nameTe: "N ముక్కలకు కనీస కోతలు", formula: "Min Cuts = kx + ky + kz (for nx × ny × nz)", condEn: "nx = kx+1, ny = ky+1, nz = kz+1", condTe: "సమాన విభజనల కోసం" },
+    { cat: "Painted", nameEn: "3-Face Painted (Corner)", nameTe: "3-ముఖాల రంగు (శీర్షం)", formula: "Count = 8", condEn: "All 6 faces painted, n ≥ 2", condTe: "6 ముఖాలకు రంగు, n ≥ 2" },
+    { cat: "Painted", nameEn: "2-Face Painted (Edge)", nameTe: "2-ముఖాల రంగు (అంచు)", formula: "Count = 12(n − 2)", condEn: "All 6 faces painted, n ≥ 2", condTe: "6 ముఖాలకు రంగు, n ≥ 2" },
+    { cat: "Painted", nameEn: "1-Face Painted (Face Centre)", nameTe: "1-ముఖం రంగు (ముఖ మధ్యం)", formula: "Count = 6(n − 2)²", condEn: "All 6 faces painted, n ≥ 2", condTe: "6 ముఖాలకు రంగు, n ≥ 2" },
+    { cat: "Painted", nameEn: "0-Face Painted (Interior)", nameTe: "0-ముఖాల రంగు (లోపలి)", formula: "Count = (n − 2)³", condEn: "All 6 faces painted, n ≥ 2", condTe: "6 ముఖాలకు రంగు, n ≥ 2" },
+    { cat: "Painted", nameEn: "At Least 1 Painted Face", nameTe: "కనీసం 1 ముఖం రంగు", formula: "Count = n³ − (n − 2)³", condEn: "All 6 faces painted, n ≥ 2", condTe: "6 ముఖాలకు రంగు, n ≥ 2" },
+    { cat: "Dice", nameEn: "Standard Die Opposite Sum", nameTe: "ప్రామాణిక పాచిక నియమం", formula: "1↔6, 2↔5, 3↔4 (Sum = 7)", condEn: "Conventional standard die ONLY", condTe: "ప్రామాణిక పాచికకు మాత్రమే" },
+    { cat: "Dice", nameEn: "Face Adjacency Invariant", nameTe: "ముఖ ప్రక్క నియమం", formula: "1 Face → 4 Adjacent + 1 Opposite", condEn: "All cubes & dice", condTe: "అన్ని ఘనాలు & పాచికలు" }
+  ];
+
+  const WORKED_EXAMPLES = [
+    {
+      id: "ex1",
+      topic: "painted",
+      titleEn: "Example 1: 4×4×4 Cube Painted on All 6 Faces",
+      titleTe: "ఉదాహరణ 1: 4×4×4 ఘనానికి 6 ముఖాలపై రంగు",
+      problemEn: "A large cube of edge 16 cm is painted blue on all 6 faces and cut into smaller cubes of edge 4 cm. Find cubes with 3, 2, 1, and 0 painted faces.",
+      problemTe: "16 సెం.మీ భుజం గల పెద్ద ఘనానికి 6 ముఖాలపై నీలం రంగు పూసి, 4 సెం.మీ చిన్న ఘనాలుగా కోశారు. 3, 2, 1, 0 రంగు ముఖాలు గల ఘనాలను కనుగొనండి.",
+      setup: { mode: "painted", n: 4, faces: { Top: "#3b82f6", Bottom: "#3b82f6", Front: "#3b82f6", Back: "#3b82f6", Left: "#3b82f6", Right: "#3b82f6" } },
+      stepsEn: [
+        "Find divisions per edge: n = A / a = 16 / 4 = 4. Total smaller cubes = 4³ = 64.",
+        "3 painted faces (Corners): Always 8.",
+        "2 painted faces (Edges): 12(n − 2) = 12(4 − 2) = 24.",
+        "1 painted face (Face Centres): 6(n − 2)² = 6(4 − 2)² = 24.",
+        "0 painted faces (Interior): (n − 2)³ = (4 − 2)³ = 8. Verify: 8 + 24 + 24 + 8 = 64."
+      ],
+      stepsTe: [
+        "ప్రతి అంచు భాగాలు: n = 16 / 4 = 4. మొత్తం చిన్న ఘనాలు = 4³ = 64.",
+        "3 ముఖాలు రంగు (శీర్షాలు): ఎల్లప్పుడూ 8.",
+        "2 ముఖాలు రంగు (అంచులు): 12(n − 2) = 12(2) = 24.",
+        "1 ముఖం రంగు (ముఖ మధ్యం): 6(n − 2)² = 6(4) = 24.",
+        "0 ముఖాలు రంగు (లోపల): (n − 2)³ = 2³ = 8. సరిచూడండి: 8 + 24 + 24 + 8 = 64."
+      ],
+      tradStepsEn: [
+        "Compute large volume V = 16³ = 4096 cm³ and small volume v = 4³ = 64 cm³; total cubes = 4096 / 64 = 64.",
+        "Layer 1 (Top) & Layer 4 (Bottom) each have 4 corners (3-face), 8 edge pieces (2-face), and 4 center pieces (1-face).",
+        "Layer 2 & Layer 3 (Middle) each have 4 corner-edges (2-face), 8 side pieces (1-face), and 4 interior cubes (0-face).",
+        "Sum across all 4 layers: 3-face = 4+4 = 8; 2-face = 8+4+4+8 = 24; 1-face = 4+8+8+4 = 24; 0-face = 4+4 = 8."
+      ],
+      tradStepsTe: [
+        "పెద్ద ఘనపరిమాణం 16³ = 4096, చిన్నది 4³ = 64 → మొత్తం ఘనాలు = 4096 / 64 = 64.",
+        "పై పొర & అడుగు పొరలో ఒక్కోదానికి 4 మూలలు (3-ముఖాలు), 8 అంచులు (2-ముఖాలు), 4 మధ్యవి (1-ముఖం).",
+        "మధ్య 2 పొరలలో ఒక్కోదానికి 4 అంచులు (2-ముఖాలు), 8 ప్రక్కవి (1-ముఖం), 4 లోపలివి (0-ముఖాలు).",
+        "అన్ని పొరలను కూడితే: 3-ముఖాలు=8, 2-ముఖాలు=24, 1-ముఖం=24, 0-ముఖాలు=8."
+      ],
+      tradTime: "45s", fastTime: "10s"
+    },
+    {
+      id: "ex2",
+      topic: "opposite",
+      titleEn: "Example 2: Two-View Dice Opposite Inference",
+      titleTe: "ఉదాహరణ 2: రెండు దృశ్యాల నుండి వ్యతిరేక ముఖాలు",
+      problemEn: "Two views of the same die (numbered 1 to 6) show: View 1 (Top=1, Front=2, Right=3) and View 2 (Top=1, Front=4, Right=5). Find the opposite faces.",
+      problemTe: "1 నుండి 6 అంకెలు గల ఒకే పాచిక రెండు దృశ్యాలు: దృశ్యం 1 (పై=1, ముందు=2, కుడి=3) మరియు దృశ్యం 2 (పై=1, ముందు=4, కుడి=5). వ్యతిరేక ముఖాలను కనుగొనండి.",
+      setup: { mode: "dice", views: [{ Top: "1", Front: "2", Right: "3" }, { Top: "1", Front: "4", Right: "5" }] },
+      stepsEn: [
+        "Identify the common face in the exact same position: Top = 1 in both views.",
+        "Compare the remaining visible faces in the same orientation: Front (2 vs 4) and Right (3 vs 5).",
+        "Since rotating 180° around the vertical (Top–Bottom) axis keeps Top=1 fixed and swaps Front↔Back and Right↔Left, 2 must be opposite 4, and 3 must be opposite 5.",
+        "The remaining label 6 (from 1–6) must be at the Bottom, opposite to Top = 1."
+      ],
+      stepsTe: [
+        "రెండు దృశ్యాలలో ఒకే స్థానంలో ఉన్న ఉమ్మడి ముఖాన్ని గుర్తించండి: పైభాగం = 1.",
+        "నిలువు అక్షం చుట్టూ 180° తిప్పితే పైభాగం 1 మారదు; ముందు↔వెనుక మరియు కుడి↔ఎడమ తారుమారు అవుతాయి.",
+        "కాబట్టి 2 కు వ్యతిరేకం 4, మరియు 3 కు వ్యతిరేకం 5 అవుతాయి.",
+        "మిగిలిన 6 అడుగుభాగంలో ఉండి 1 కు వ్యతిరేకంగా ఉంటుంది."
+      ],
+      tradStepsEn: [
+        "List faces adjacent to 1 from View 1: {2, 3}. List faces adjacent to 1 from View 2: {4, 5}.",
+        "All 4 adjacent faces of 1 are {2, 3, 4, 5}, leaving 6 as the only possible face opposite 1.",
+        "Draw an unfolded cross net with 1 in the center, 2 at bottom, 3 at right. Placing 4 and 5 around 1 in matching clockwise order puts 4 opposite 2 and 5 opposite 3."
+      ],
+      tradStepsTe: [
+        "దృశ్యం 1 నుండి 1 ప్రక్క ముఖాలు {2, 3}, దృశ్యం 2 నుండి {4, 5}.",
+        "1 కు 4 ప్రక్క ముఖాలు {2, 3, 4, 5} కాబట్టి 1 కు వ్యతిరేకం 6.",
+        "విప్పిన ఘన పటం (Net) గీసి సవ్యదిశలో అమరిస్తే 2↔4 మరియు 3↔5 అని తేలుతుంది."
+      ],
+      tradTime: "35s", fastTime: "8s"
+    },
+    {
+      id: "ex3",
+      topic: "layers",
+      titleEn: "Example 3: 4-Layer Staircase Cube Counting",
+      titleTe: "ఉదాహరణ 3: 4-పొరల మెట్ల ఘనాల లెక్కింపు",
+      problemEn: "Count the total number of unit cubes in a 4-step staircase (4 cubes wide, 4 deep at base).",
+      problemTe: "4 మెట్ల 3D ఘన నిర్మాణంలో (వెడల్పు 4, అడుగు లోతు 4) ఉన్న మొత్తం చిన్న ఘనాలను లెక్కించండి.",
+      setup: { mode: "voxel", preset: "staircase" },
+      stepsEn: [
+        "Decompose the structure into 4 horizontal layers from bottom (Layer 1) to top (Layer 4).",
+        "Layer 1 (Bottom): 4 × 4 = 16 cubes.",
+        "Layer 2: 4 × 3 = 12 cubes.",
+        "Layer 3: 4 × 2 = 8 cubes.",
+        "Layer 4 (Top): 4 × 1 = 4 cubes. Total = 16 + 12 + 8 + 4 = 40 cubes."
+      ],
+      stepsTe: [
+        "నిర్మాణాన్ని క్రింది నుండి పైకి 4 అడ్డు పొరలుగా విభజించండి.",
+        "పొర 1 (అడుగు): 4 × 4 = 16 ఘనాలు.",
+        "పొర 2: 4 × 3 = 12 ఘనాలు.",
+        "పొర 3: 4 × 2 = 8 ఘనాలు.",
+        "పొర 4 (పైభాగం): 4 × 1 = 4 ఘనాలు. మొత్తం = 16 + 12 + 8 + 4 = 40 ఘనాలు."
+      ],
+      tradStepsEn: [
+        "Count each of the 16 vertical columns individually across the 4×4 base grid.",
+        "Row 1 (back): 4 columns of height 4 = 4+4+4+4 = 16.",
+        "Row 2: 4 columns of height 3 = 12; Row 3: 4 columns of height 2 = 8; Row 4 (front): 4 columns of height 1 = 4.",
+        "Add all 16 column values: 16 + 12 + 8 + 4 = 40 unit cubes."
+      ],
+      tradStepsTe: [
+        "4×4 అడుగు గ్రిడ్‌లోని 16 నిలువు స్తంభాలను విడివిడిగా లెక్కించండి.",
+        "వరుస 1: 4×4=16; వరుస 2: 4×3=12; వరుస 3: 4×2=8; వరుస 4: 4×1=4.",
+        "అన్ని 16 స్తంభాలను కూడండి: 16 + 12 + 8 + 4 = 40 ఘనాలు."
+      ],
+      tradTime: "40s", fastTime: "12s"
+    },
+    {
+      id: "ex4",
+      topic: "partial",
+      titleEn: "Example 4: Only Two Adjacent Faces Painted (3×3×3)",
+      titleTe: "ఉదాహరణ 4: ప్రక్కనే ఉన్న 2 ముఖాలకు మాత్రమే రంగు (3×3×3)",
+      problemEn: "A 3×3×3 cube has ONLY its Top and Front faces painted red. Find cubes with 2, 1, and 0 painted faces.",
+      problemTe: "3×3×3 ఘనానికి పైభాగం మరియు ముందు ముఖాలకు మాత్రమే ఎరుపు రంగు పూశారు. 2, 1, 0 రంగు ముఖాల ఘనాలను కనుగొనండి.",
+      setup: { mode: "painted", n: 3, faces: { Top: "#ef4444", Bottom: null, Front: "#ef4444", Back: null, Left: null, Right: null } },
+      stepsEn: [
+        "Do NOT use standard 6-face formulas! Use coordinate/region counting.",
+        "2 painted faces: Only the shared edge between Top and Front has both colors → 3 cubes.",
+        "1 painted face: Top has 9−3 = 6 cubes; Front has 9−3 = 6 cubes → 6 + 6 = 12 cubes.",
+        "0 painted faces: 27 − (3 + 12) = 12 unpainted cubes."
+      ],
+      stepsTe: [
+        "6-ముఖాల సూత్రాలను వాడవద్దు! స్థాన ఆధారిత లెక్కింపు వాడండి.",
+        "2 రంగు ముఖాలు: పైభాగం మరియు ముందు ముఖం కలిసే ఉమ్మడి అంచుపై 3 ఘనాలు మాత్రమే.",
+        "1 రంగు ముఖం: పైభాగంలో (9−3=6) + ముందు భాగంలో (9−3=6) = 12 ఘనాలు.",
+        "0 రంగు ముఖాలు: 27 − (3 + 12) = 12 రంగులేని ఘనాలు."
+      ],
+      tradStepsEn: [
+        "Inspect all 27 coordinates (x,y,z) where x,y,z ∈ {0,1,2}. Top is y=2, Front is z=2.",
+        "Both y=2 and z=2: 3 cubes → (0,2,2), (1,2,2), (2,2,2) have 2 painted faces.",
+        "Only y=2 (z∈{0,1}): 3×2 = 6 cubes. Only z=2 (y∈{0,1}): 3×2 = 6 cubes → 12 cubes with 1 painted face.",
+        "Neither y=2 nor z=2 (y∈{0,1}, z∈{0,1}): 3×2×2 = 12 cubes with 0 painted faces."
+      ],
+      tradStepsTe: [
+        "అన్ని 27 స్థానాలను (x,y,z) ∈ {0,1,2} పరిశీలించండి. పైభాగం y=2, ముందు z=2.",
+        "y=2 మరియు z=2 రెండూ ఉన్నవి 3 ఘనాలు (2-ముఖాలు).",
+        "కేవలం y=2 (6 ఘనాలు) + కేవలం z=2 (6 ఘనాలు) = 12 ఘనాలు (1-ముఖం).",
+        "మిగిలిన 3×2×2 = 12 ఘనాలకు రంగు లేదు (0-ముఖాలు)."
+      ],
+      tradTime: "50s", fastTime: "15s"
+    }
+  ];
+
+  // =========================================================================
+  // 6. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+  // =========================================================================
+  const DEFAULT_STATE = {
+    lang: "en",
+    activeModule: "dashboard",
+    projection: "perspective", // perspective | ortho
+    renderMode: "solid",       // solid | wireframe | transparent
+    exploded: false,
+    showLabels: true,
+    camPreset: "iso",
+    // Module states
+    cubeN: 3,
+    cutX: 3, cutY: 3, cutZ: 3,
+    activeLayer: -1, // -1 = all
+    paintedFilter: "all", // all | 3 | 2 | 1 | 0 | >=1
+    paintBrush: "#ef4444",
+    faceColors: { Top: "#ef4444", Bottom: "#ef4444", Front: "#ef4444", Back: "#ef4444", Left: "#ef4444", Right: "#ef4444" },
+    selectedCubeId: null,
+    selectedFace: "Top",
+    // Dice state
+    diceMode: "standard", // standard | custom
+    diceStyle: "pips",    // pips | numbers | letters | symbols
+    diceBaseFaces: { Top: "1", Bottom: "6", Front: "2", Back: "5", Left: "3", Right: "4" },
+    diceOrientation: [1,0,0, 0,1,0, 0,0,1],
+    diceRotHistory: [],
+    trackedFaceVal: "1",
+    savedViews: [
+      { Top: "1", Front: "2", Right: "3" },
+      { Top: "1", Front: "4", Right: "5" }
+    ],
+    // Voxel / Counting state
+    voxelPreset: "staircase",
+    voxels: Array.from(buildPresetVoxels("staircase")),
+    voxelUndo: [],
+    voxelRedo: [],
+    // Step-by-step
+    activeExampleId: "ex1",
+    activeStepIdx: 0,
+    showAllSteps: false,
+    methodTab: "fast", // trad | fast
+    // Speed training
+    speedRunning: false,
+    speedStartMs: 0,
+    speedElapsedMs: 0,
+    speedLogs: [],
+    // Progress & Notebook
+    completedModules: [],
+    metrics: {
+      cubesExplored: 1,
+      diceRotations: 0,
+      paintedCompleted: 0,
+      arrangementsAnalysed: 1,
+      layersAnalysed: 0
+    },
+    bookmarkedFormulas: [],
+    notebook: [
+      { id: "n1", topic: "painted", title: "n=1 Special Case", note: "When n=1, the single cube has all 6 faces painted (not 8!).", mastered: false }
+    ]
+  };
+
+  let STATE = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem("aptitude_cubes_dice_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_STATE, ...parsed, metrics: { ...DEFAULT_STATE.metrics, ...(parsed.metrics || {}) } };
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem("aptitude_cubes_dice_v1", JSON.stringify(STATE));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toastBox");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+  }
+
+  // =========================================================================
+  // 7. GENUINE WEBGL 3D RENDERING ENGINE (+ 2D CANVAS FALLBACK)
+  // =========================================================================
+  const glCanvas = document.getElementById("glCanvas");
+  const fbCanvas = document.getElementById("fallbackCanvas");
+  let gl = null;
+  let useWebGL = true;
+
+  // Camera state
+  const CAM = {
+    yaw: 0.65,
+    pitch: 0.52,
+    dist: 7.5,
+    panX: 0,
+    panY: 0,
+    targetYaw: 0.65,
+    targetPitch: 0.52,
+    targetDist: 7.5,
+    // Animated die quaternion/matrix interpolation
+    dieRotAngle: 0,
+    dieRotAxis: [0, 1, 0],
+    dieAnimProgress: 1
+  };
+
+  // Current rendered 3D scene items for raycasting & rendering
+  let SCENE_CUBES = []; // { id, x, y, z, sx, sy, sz, faces: {Top:{color,label,highlight},...}, alpha, wireframe, isDie }
+  let CUT_PLANES = [];  // { axis, pos, size }
+
+  function initWebGL() {
+    try {
+      gl = glCanvas.getContext("webgl", { antialias: true, alpha: false }) ||
+           glCanvas.getContext("experimental-webgl", { antialias: true, alpha: false });
+    } catch (e) { gl = null; }
+    if (!gl) {
+      useWebGL = false;
+      glCanvas.style.display = "none";
+      fbCanvas.style.display = "block";
+      document.getElementById("hudStatus").textContent = I18N[STATE.lang].fallbackNotice;
+      return;
+    }
+
+    const vsSrc = `
+      attribute vec3 aPos;
+      attribute vec3 aNorm;
+      attribute vec2 aUV;
+      uniform mat4 uMVP;
+      uniform mat4 uModel;
+      varying vec3 vNorm;
+      varying vec2 vUV;
+      void main() {
+        gl_Position = uMVP * vec4(aPos, 1.0);
+        vNorm = mat3(uModel) * aNorm;
+        vUV = aUV;
+      }
+    `;
+    const fsSrc = `
+      precision mediump float;
+      varying vec3 vNorm;
+      varying vec2 vUV;
+      uniform vec3 uColor;
+      uniform float uAlpha;
+      uniform float uUseTex;
+      uniform float uHighlight;
+      uniform sampler2D uTex;
+      void main() {
+        vec3 n = normalize(vNorm);
+        vec3 light1 = normalize(vec3(0.6, 0.9, 0.7));
+        vec3 light2 = normalize(vec3(-0.7, -0.3, -0.5));
+        float diff = max(dot(n, light1), 0.0) * 0.65 + max(dot(n, light2), 0.0) * 0.25 + 0.35;
+        vec3 base = uColor;
+        if (uUseTex > 0.5) {
+          vec4 tc = texture2D(uTex, vUV);
+          base = mix(base, tc.rgb, tc.a);
+        }
+        vec3 col = base * diff + vec3(uHighlight * 0.28);
+        gl_FragColor = vec4(col, uAlpha);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    gl._prog = prog;
+    gl._loc = {
+      aPos: gl.getAttribLocation(prog, "aPos"),
+      aNorm: gl.getAttribLocation(prog, "aNorm"),
+      aUV: gl.getAttribLocation(prog, "aUV"),
+      uMVP: gl.getUniformLocation(prog, "uMVP"),
+      uModel: gl.getUniformLocation(prog, "uModel"),
+      uColor: gl.getUniformLocation(prog, "uColor"),
+      uAlpha: gl.getUniformLocation(prog, "uAlpha"),
+      uUseTex: gl.getUniformLocation(prog, "uUseTex"),
+      uHighlight: gl.getUniformLocation(prog, "uHighlight"),
+      uTex: gl.getUniformLocation(prog, "uTex")
+    };
+
+    // Build 6 separate face quads for a unit cube [-0.5, 0.5]^3 so each face can have its own color & texture
+    const faceDefs = {
+      Front:  { n: [0,0,1],  v: [[-0.5,-0.5,0.5], [0.5,-0.5,0.5], [0.5,0.5,0.5], [-0.5,0.5,0.5]] },
+      Back:   { n: [0,0,-1], v: [[0.5,-0.5,-0.5], [-0.5,-0.5,-0.5], [-0.5,0.5,-0.5], [0.5,0.5,-0.5]] },
+      Top:    { n: [0,1,0],  v: [[-0.5,0.5,0.5], [0.5,0.5,0.5], [0.5,0.5,-0.5], [-0.5,0.5,-0.5]] },
+      Bottom: { n: [0,-1,0], v: [[-0.5,-0.5,-0.5], [0.5,-0.5,-0.5], [0.5,-0.5,0.5], [-0.5,-0.5,0.5]] },
+      Right:  { n: [1,0,0],  v: [[0.5,-0.5,0.5], [0.5,-0.5,-0.5], [0.5,0.5,-0.5], [0.5,0.5,0.5]] },
+      Left:   { n: [-1,0,0], v: [[-0.5,-0.5,-0.5], [-0.5,-0.5,0.5], [-0.5,0.5,0.5], [-0.5,0.5,-0.5]] }
+    };
+    const uvs = [[0,1], [1,1], [1,0], [0,0]];
+    const positions = [];
+    const normals = [];
+    const texcoords = [];
+    const indices = [];
+    const wireIndices = [];
+    gl._faceOffsets = {};
+
+    let vBase = 0;
+    for (const fk of FACE_KEYS) {
+      const fd = faceDefs[fk];
+      gl._faceOffsets[fk] = { offset: indices.length * 2, count: 6 };
+      for (let i = 0; i < 4; i++) {
+        positions.push(...fd.v[i]);
+        normals.push(...fd.n);
+        texcoords.push(...uvs[i]);
+      }
+      indices.push(vBase, vBase+1, vBase+2, vBase, vBase+2, vBase+3);
+      wireIndices.push(vBase, vBase+1, vBase+1, vBase+2, vBase+2, vBase+3, vBase+3, vBase);
+      vBase += 4;
+    }
+
+    gl._buf = {
+      pos: createBuf(gl.ARRAY_BUFFER, new Float32Array(positions)),
+      norm: createBuf(gl.ARRAY_BUFFER, new Float32Array(normals)),
+      uv: createBuf(gl.ARRAY_BUFFER, new Float32Array(texcoords)),
+      idx: createBuf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices)),
+      wireIdx: createBuf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(wireIndices)),
+      wireCount: wireIndices.length
+    };
+    gl._texCache = new Map();
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  function createBuf(target, data) {
+    const b = gl.createBuffer();
+    gl.bindBuffer(target, b);
+    gl.bufferData(target, data, gl.STATIC_DRAW);
+    return b;
+  }
+
+  // Procedural Canvas Texture for Dice Pips / Labels
+  function getFaceTexture(label, style, bgColor, isTracked) {
+    const key = `${label}|${style}|${bgColor}|${isTracked}`;
+    if (gl._texCache.has(key)) return gl._texCache.get(key);
+    const c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 128, 128);
+
+    // Subtle border
+    ctx.strokeStyle = isTracked ? "#06b6d4" : "rgba(15,23,42,0.45)";
+    ctx.lineWidth = isTracked ? 10 : 4;
+    ctx.strokeRect(4, 4, 120, 120);
+
+    const isDarkBg = bgColor === "#0f172a" || bgColor === "#1e293b" || bgColor === "#1e3a8a" || bgColor === "#3b82f6";
+    const ink = isDarkBg ? "#ffffff" : "#0f172a";
+
+    if (style === "pips" && ["1","2","3","4","5","6"].includes(String(label))) {
+      const n = Number(label);
+      const pipCoords = {
+        1: [[64,64]],
+        2: [[34,34],[94,94]],
+        3: [[34,34],[64,64],[94,94]],
+        4: [[34,34],[94,34],[34,94],[94,94]],
+        5: [[34,34],[94,34],[64,64],[34,94],[94,94]],
+        6: [[34,28],[94,28],[34,64],[94,64],[34,100],[94,100]]
+      }[n];
+      ctx.fillStyle = n === 1 ? "#ef4444" : ink;
+      for (const [px, py] of pipCoords) {
+        ctx.beginPath();
+        ctx.arc(px, py, n === 1 ? 16 : 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (label) {
+      ctx.fillStyle = isTracked ? "#0284c7" : ink;
+      ctx.font = `bold ${String(label).length > 2 ? 32 : 54}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(label), 64, 66);
+    }
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl._texCache.set(key, tex);
+    return tex;
+  }
+
+  // 4x4 Matrix Math
+  function mat4Ident() { return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; }
+  function mat4Mul(a, b) {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        out[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+      }
+    }
+    return out;
+  }
+  function mat4Perspective(fov, aspect, near, far) {
+    const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  }
+  function mat4Ortho(l, r, b, t, n, f) {
+    return new Float32Array([
+      2/(r-l),0,0,0, 0,2/(t-b),0,0, 0,0,-2/(f-n),0,
+      -(r+l)/(r-l), -(t+b)/(t-b), -(f+n)/(f-n), 1
+    ]);
+  }
+  function mat4LookAt(eye, target, up) {
+    let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+    let len = Math.hypot(zx, zy, zz) || 1; zx/=len; zy/=len; zz/=len;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    len = Math.hypot(xx, xy, xz) || 1; xx/=len; xy/=len; xz/=len;
+    let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+      -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+      -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+    ]);
+  }
+  function mat4TRS(tx, ty, tz, sx, sy, sz, mat3) {
+    const m = mat3 || [1,0,0, 0,1,0, 0,0,1];
+    return new Float32Array([
+      m[0]*sx, m[3]*sx, m[6]*sx, 0,
+      m[1]*sy, m[4]*sy, m[7]*sy, 0,
+      m[2]*sz, m[5]*sz, m[8]*sz, 0,
+      tx, ty, tz, 1
+    ]);
+  }
+
+  function hexToRgb(hex) {
+    if (!hex || hex[0] !== "#") return [0.75, 0.8, 0.88];
+    const v = parseInt(hex.slice(1), 16);
+    return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+  }
+
+  function getCameraVectors() {
+    const cx = Math.cos(CAM.pitch) * Math.sin(CAM.yaw) * CAM.dist + CAM.panX;
+    const cy = Math.sin(CAM.pitch) * CAM.dist + CAM.panY;
+    const cz = Math.cos(CAM.pitch) * Math.cos(CAM.yaw) * CAM.dist;
+    return {
+      eye: [cx, cy, cz],
+      target: [CAM.panX, CAM.panY, 0],
+      viewDir: [cx - CAM.panX, cy - CAM.panY, cz]
+    };
+  }
+
+  function getTargetViewDir() {
+    return [
+      Math.cos(CAM.targetPitch) * Math.sin(CAM.targetYaw),
+      Math.sin(CAM.targetPitch),
+      Math.cos(CAM.targetPitch) * Math.cos(CAM.targetYaw)
+    ];
+  }
+
+  let LAST_VP = null;
+
+  function renderScene() {
+    // Smooth camera interpolation
+    CAM.yaw += (CAM.targetYaw - CAM.yaw) * 0.22;
+    CAM.pitch += (CAM.targetPitch - CAM.pitch) * 0.22;
+    CAM.dist += (CAM.targetDist - CAM.dist) * 0.22;
+
+    const card = document.getElementById("viewportCard");
+    const w = card.clientWidth, h = card.clientHeight;
+    if (w <= 0 || h <= 0) { requestAnimationFrame(renderScene); return; }
+
+    if (!useWebGL) {
+      renderFallback2D(w, h);
+      requestAnimationFrame(renderScene);
+      return;
+    }
+
+    if (glCanvas.width !== w || glCanvas.height !== h) {
+      glCanvas.width = w; glCanvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+
+    gl.clearColor(0.02, 0.04, 0.1, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    const aspect = w / h;
+    const proj = STATE.projection === "ortho"
+      ? mat4Ortho(-CAM.dist * 0.45 * aspect, CAM.dist * 0.45 * aspect, -CAM.dist * 0.45, CAM.dist * 0.45, 0.1, 100)
+      : mat4Perspective(42 * Math.PI / 180, aspect, 0.1, 100);
+
+    const { eye, target } = getCameraVectors();
+    const view = mat4LookAt(eye, target, [0, 1, 0]);
+    const vp = mat4Mul(proj, view);
+    LAST_VP = vp;
+
+    const loc = gl._loc;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl._buf.pos);
+    gl.enableVertexAttribArray(loc.aPos);
+    gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl._buf.norm);
+    gl.enableVertexAttribArray(loc.aNorm);
+    gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl._buf.uv);
+    gl.enableVertexAttribArray(loc.aUV);
+    gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, 0, 0);
+
+    // Sort transparent cubes back-to-front by distance to eye
+    const sorted = [...SCENE_CUBES].sort((a, b) => {
+      const da = (a.x-eye[0])**2 + (a.y-eye[1])**2 + (a.z-eye[2])**2;
+      const db = (b.x-eye[0])**2 + (b.y-eye[1])**2 + (b.z-eye[2])**2;
+      return db - da;
+    });
+
+    for (const item of sorted) {
+      const model = mat4TRS(item.x, item.y, item.z, item.sx || 0.94, item.sy || 0.94, item.sz || 0.94, item.rotMat);
+      const mvp = mat4Mul(vp, model);
+      gl.uniformMatrix4fv(loc.uMVP, false, mvp);
+      gl.uniformMatrix4fv(loc.uModel, false, model);
+
+      const isWire = STATE.renderMode === "wireframe" || item.wireframe;
+      const baseAlpha = STATE.renderMode === "transparent" ? Math.min(item.alpha ?? 1, 0.36) : (item.alpha ?? 1);
+
+      if (!isWire) {
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl._buf.idx);
+        for (const fk of FACE_KEYS) {
+          const fInfo = (item.faces && item.faces[fk]) || { color: "#475569", label: "", highlight: 0 };
+          const rgb = hexToRgb(fInfo.color);
+          gl.uniform3f(loc.uColor, rgb[0], rgb[1], rgb[2]);
+          gl.uniform1f(loc.uAlpha, baseAlpha);
+          gl.uniform1f(loc.uHighlight, fInfo.highlight || 0);
+
+          if (STATE.showLabels && fInfo.label) {
+            const tex = getFaceTexture(fInfo.label, item.diceStyle || "numbers", fInfo.color, fInfo.tracked);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.uniform1i(loc.uTex, 0);
+            gl.uniform1f(loc.uUseTex, 1.0);
+          } else {
+            gl.uniform1f(loc.uUseTex, 0.0);
+          }
+
+          const fo = gl._faceOffsets[fk];
+          gl.drawElements(gl.TRIANGLES, fo.count, gl.UNSIGNED_SHORT, fo.offset);
+        }
+      }
+
+      // Draw crisp wireframe edges
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl._buf.wireIdx);
+      gl.uniform1f(loc.uUseTex, 0.0);
+      gl.uniform1f(loc.uHighlight, 0.0);
+      gl.uniform3f(loc.uColor, isWire ? 0.2 : 0.05, isWire ? 0.85 : 0.1, isWire ? 0.95 : 0.18);
+      gl.uniform1f(loc.uAlpha, isWire ? 0.9 : 0.55);
+      gl.drawElements(gl.LINES, gl._buf.wireCount, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // Draw cutting planes if any
+    if (CUT_PLANES.length > 0) {
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl._buf.idx);
+      gl.uniform1f(loc.uUseTex, 0.0);
+      gl.uniform1f(loc.uHighlight, 0.2);
+      gl.uniform3f(loc.uColor, 0.02, 0.78, 0.95);
+      gl.uniform1f(loc.uAlpha, 0.22);
+      for (const cp of CUT_PLANES) {
+        const sx = cp.axis === "x" ? 0.03 : cp.size;
+        const sy = cp.axis === "y" ? 0.03 : cp.size;
+        const sz = cp.axis === "z" ? 0.03 : cp.size;
+        const model = mat4TRS(cp.x, cp.y, cp.z, sx, sy, sz);
+        gl.uniformMatrix4fv(loc.uMVP, false, mat4Mul(vp, model));
+        gl.uniformMatrix4fv(loc.uModel, false, model);
+        gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+
+    requestAnimationFrame(renderScene);
+  }
+
+  // 2D Canvas Fallback if WebGL unavailable
+  function renderFallback2D(w, h) {
+    if (fbCanvas.width !== w || fbCanvas.height !== h) { fbCanvas.width = w; fbCanvas.height = h; }
+    const ctx = fbCanvas.getContext("2d");
+    ctx.fillStyle = "#040917";
+    ctx.fillRect(0, 0, w, h);
+    const scale = Math.min(w, h) / (CAM.dist * 0.95);
+    const cosY = Math.cos(CAM.yaw), sinY = Math.sin(CAM.yaw);
+    const cosP = Math.cos(CAM.pitch), sinP = Math.sin(CAM.pitch);
+
+    function project(x, y, z) {
+      const rx = x * cosY - z * sinY;
+      const rz = x * sinY + z * cosY;
+      const ry = y * cosP - rz * sinP;
+      const rz2 = y * sinP + rz * cosP;
+      return [w / 2 + (rx - CAM.panX) * scale, h / 2 - (ry - CAM.panY) * scale, rz2];
+    }
+
+    const sorted = [...SCENE_CUBES].map(c => {
+      const p = project(c.x, c.y, c.z);
+      return { c, p };
+    }).sort((a, b) => a.p[2] - b.p[2]);
+
+    for (const { c, p } of sorted) {
+      const s = (c.sx || 0.92) * scale * 0.6;
+      ctx.fillStyle = (c.faces && c.faces.Front && c.faces.Front.color) || "#3b82f6";
+      ctx.globalAlpha = STATE.renderMode === "transparent" ? 0.4 : (c.alpha ?? 1);
+      ctx.fillRect(p[0] - s, p[1] - s, s * 2, s * 2);
+      ctx.strokeStyle = "#0ea5e9";
+      ctx.strokeRect(p[0] - s, p[1] - s, s * 2, s * 2);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // =========================================================================
+  // 8. MOUSE / TOUCH / RAYCASTING INTERACTION
+  // =========================================================================
+  let dragState = { down: false, moved: false, x: 0, y: 0, shift: false };
+  const activeCanvas = () => (useWebGL ? glCanvas : fbCanvas);
+
+  function bindViewportEvents() {
+    const el = document.getElementById("viewportCard");
+    el.addEventListener("mousedown", e => {
+      dragState = { down: true, moved: false, x: e.clientX, y: e.clientY, shift: e.shiftKey || e.button === 2 };
+    });
+    window.addEventListener("mousemove", e => {
+      if (!dragState.down) return;
+      const dx = e.clientX - dragState.x, dy = e.clientY - dragState.y;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
+      dragState.x = e.clientX; dragState.y = e.clientY;
+      if (dragState.shift) {
+        CAM.panX -= dx * 0.01;
+        CAM.panY += dy * 0.01;
+      } else {
+        CAM.targetYaw -= dx * 0.01;
+        CAM.targetPitch = Math.max(-1.45, Math.min(1.45, CAM.targetPitch + dy * 0.01));
+      }
+    });
+    window.addEventListener("mouseup", e => {
+      if (dragState.down) {
+        if (!dragState.moved && e.target === activeCanvas()) {
+          handleCanvasClick(e.clientX, e.clientY);
+        } else if (dragState.moved && ["visible", "hidden", "counting", "layers", "construction"].includes(STATE.activeModule)) {
+          rebuildScene(); renderModuleContent(); renderInspector();
+        }
+      }
+      dragState.down = false;
+    });
+    el.addEventListener("contextmenu", e => e.preventDefault());
+    el.addEventListener("wheel", e => {
+      e.preventDefault();
+      CAM.targetDist = Math.max(2.5, Math.min(20, CAM.targetDist + e.deltaY * 0.005));
+    }, { passive: false });
+
+    // Touch rotation & pinch zoom
+    let touchDist = 0;
+    el.addEventListener("touchstart", e => {
+      if (e.touches.length === 1) {
+        dragState = { down: true, moved: false, x: e.touches[0].clientX, y: e.touches[0].clientY, shift: false };
+      } else if (e.touches.length === 2) {
+        touchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }
+    }, { passive: true });
+    el.addEventListener("touchmove", e => {
+      if (e.touches.length === 1 && dragState.down) {
+        const dx = e.touches[0].clientX - dragState.x, dy = e.touches[0].clientY - dragState.y;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
+        dragState.x = e.touches[0].clientX; dragState.y = e.touches[0].clientY;
+        CAM.targetYaw -= dx * 0.012;
+        CAM.targetPitch = Math.max(-1.45, Math.min(1.45, CAM.targetPitch + dy * 0.012));
+      } else if (e.touches.length === 2) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        CAM.targetDist = Math.max(2.5, Math.min(20, CAM.targetDist - (d - touchDist) * 0.02));
+        touchDist = d;
+      }
+    }, { passive: true });
+    el.addEventListener("touchend", () => {
+      if (dragState.moved && ["visible", "hidden", "counting", "layers", "construction"].includes(STATE.activeModule)) {
+        rebuildScene(); renderModuleContent(); renderInspector();
+      }
+      dragState.down = false;
+    });
+  }
+
+  function handleCanvasClick(clientX, clientY) {
+    if (!LAST_VP || SCENE_CUBES.length === 0) return;
+    const rect = activeCanvas().getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+    // Project each cube center and pick closest within screen radius, or determine dominant face
+    let bestCube = null;
+    let bestScreenDist = 0.28;
+    let bestDepth = Infinity;
+
+    for (const c of SCENE_CUBES) {
+      const m = LAST_VP;
+      const cx = m[0]*c.x + m[4]*c.y + m[8]*c.z + m[12];
+      const cy = m[1]*c.x + m[5]*c.y + m[9]*c.z + m[13];
+      const cw = m[3]*c.x + m[7]*c.y + m[11]*c.z + m[15];
+      if (cw <= 0.1) continue;
+      const sx = cx / cw, sy = cy / cw;
+      const sd = Math.hypot(sx - nx, sy - ny);
+      if (sd < bestScreenDist && cw < bestDepth) {
+        bestScreenDist = sd;
+        bestDepth = cw;
+        bestCube = c;
+      }
+    }
+
+    if (bestCube) {
+      STATE.selectedCubeId = bestCube.id;
+      // Determine most-facing face towards camera
+      const { viewDir } = getCameraVectors();
+      let bestFace = "Front", maxDot = -Infinity;
+      for (const fk of FACE_KEYS) {
+        const n = bestCube.rotMat ? mat3Vec(bestCube.rotMat, FACE_NORMALS[fk]) : FACE_NORMALS[fk];
+        const dot = n[0]*viewDir[0] + n[1]*viewDir[1] + n[2]*viewDir[2];
+        if (dot > maxDot) { maxDot = dot; bestFace = fk; }
+      }
+      STATE.selectedFace = bestFace;
+
+      // Interactive behavior per module
+      if (STATE.activeModule === "partial" || STATE.activeModule === "painted") {
+        // If single big cube mode or clicked face on partial painting
+        if (STATE.activeModule === "partial") {
+          // Toggle paint on the world face clicked
+          const worldFace = bestFace;
+          STATE.faceColors[worldFace] = STATE.faceColors[worldFace] === STATE.paintBrush ? null : STATE.paintBrush;
+        }
+      }
+      rebuildScene();
+      renderModuleContent();
+      renderInspector();
+    }
+  }
+
+  function setCameraPreset(preset) {
+    STATE.camPreset = preset;
+    const presets = {
+      iso:    { yaw: 0.65, pitch: 0.52 },
+      front:  { yaw: 0,    pitch: 0 },
+      back:   { yaw: Math.PI, pitch: 0 },
+      top:    { yaw: 0,    pitch: 1.44 },
+      bottom: { yaw: 0,    pitch: -1.44 },
+      left:   { yaw: -Math.PI/2, pitch: 0 },
+      right:  { yaw: Math.PI/2,  pitch: 0 }
+    };
+    const p = presets[preset] || presets.iso;
+    CAM.targetYaw = p.yaw;
+    CAM.targetPitch = p.pitch;
+    if (["visible", "hidden", "counting", "layers", "construction"].includes(STATE.activeModule)) {
+      rebuildScene();
+      renderModuleContent();
+      renderInspector();
+    }
+  }
+
+  // =========================================================================
+  // 9. SCENE BUILDER FOR EVERY MODULE
+  // =========================================================================
+  function rebuildScene() {
+    SCENE_CUBES = [];
+    CUT_PLANES = [];
+    const mod = STATE.activeModule;
+    const gap = STATE.exploded ? 1.42 : 1.02;
+
+    if (mod === "fundamentals" || mod === "adjacent" || mod === "opposite" || mod === "visible") {
+      // Single large cube or multi-cube cluster for visible faces
+      if (mod === "visible") {
+        const cluster = [[0,0,0],[1,0,0],[0,1,0],[-1,0,0],[0,0,1]];
+        const viewDir = getTargetViewDir();
+        const vSet = new Set(cluster.map(p => p.join(",")));
+        const res = analyzeVoxelArrangement(vSet, viewDir);
+        cluster.forEach((p, idx) => {
+          const k = p.join(",");
+          const faces = {};
+          for (const fk of FACE_KEYS) {
+            const d = FACE_NORMALS[fk];
+            const nb = `${p[0]+d[0]},${p[1]+d[1]},${p[2]+d[2]}`;
+            const isExposed = !vSet.has(nb);
+            const isCamVis = res.visibleFaceSet.has(`${k}|${fk}`);
+            faces[fk] = {
+              color: !isExposed ? "#1e293b" : (isCamVis ? "#06b6d4" : "#3b82f6"),
+              label: fk[0],
+              highlight: STATE.selectedCubeId === idx && STATE.selectedFace === fk ? 1 : 0
+            };
+          }
+          SCENE_CUBES.push({ id: idx, x: p[0]*gap, y: p[1]*gap, z: p[2]*gap, sx: 0.96, sy: 0.96, sz: 0.96, faces });
+        });
+      } else {
+        const faces = {};
+        const sel = STATE.selectedFace;
+        const opp = OPPOSITE_KEY[sel];
+        for (const fk of FACE_KEYS) {
+          let col = "#3b82f6";
+          if (mod === "opposite" || mod === "adjacent" || mod === "fundamentals") {
+            if (fk === sel) col = "#06b6d4";
+            else if (fk === opp) col = "#ef4444";
+            else if (mod === "adjacent") col = "#10b981";
+          }
+          faces[fk] = {
+            color: col,
+            label: mod === "opposite" ? STATE.diceBaseFaces[fk] : fk,
+            highlight: fk === sel ? 0.8 : 0
+          };
+        }
+        SCENE_CUBES.push({ id: 0, x: 0, y: 0, z: 0, sx: 2.3, sy: 2.3, sz: 2.3, faces, diceStyle: mod === "opposite" ? "numbers" : "letters" });
+      }
+    } else if (mod === "dice_fund" || mod === "dice_rot" || mod === "multiview") {
+      const faces = {};
+      const R = STATE.diceOrientation;
+      for (const fk of FACE_KEYS) {
+        const val = STATE.diceBaseFaces[fk];
+        const isTracked = mod === "dice_rot" && String(val) === String(STATE.trackedFaceVal);
+        faces[fk] = {
+          color: isTracked ? "#bae6fd" : "#f8fafc",
+          label: val,
+          tracked: isTracked,
+          highlight: isTracked ? 0.35 : 0
+        };
+      }
+      SCENE_CUBES.push({
+        id: 0, x: 0, y: 0, z: 0, sx: 2.35, sy: 2.35, sz: 2.35,
+        faces, rotMat: R, diceStyle: STATE.diceStyle
+      });
+    } else if (mod === "painted" || mod === "cutting" || mod === "classification" || mod === "partial" || mod === "interior") {
+      const nx = mod === "cutting" ? STATE.cutX : STATE.cubeN;
+      const ny = mod === "cutting" ? STATE.cutY : STATE.cubeN;
+      const nz = mod === "cutting" ? STATE.cutZ : STATE.cubeN;
+      const activeFaceColors = (mod === "classification" || mod === "interior")
+        ? { Top: "#ef4444", Bottom: "#ef4444", Front: "#ef4444", Back: "#ef4444", Left: "#ef4444", Right: "#ef4444" }
+        : STATE.faceColors;
+      const sub = computePaintedSubdivision(nx, ny, nz, activeFaceColors);
+      const unitSize = 2.6 / Math.max(nx, ny, nz);
+      const step = unitSize * (STATE.exploded ? 1.48 : 1.04);
+
+      if (mod === "cutting") {
+        // Show translucent cutting planes
+        for (let i = 1; i < nx; i++) CUT_PLANES.push({ axis: "x", x: (i - nx/2) * step, y: 0, z: 0, size: 3.2 });
+        for (let i = 1; i < ny; i++) CUT_PLANES.push({ axis: "y", x: 0, y: (i - ny/2) * step, z: 0, size: 3.2 });
+        for (let i = 1; i < nz; i++) CUT_PLANES.push({ axis: "z", x: 0, y: 0, z: (i - nz/2) * step, size: 3.2 });
+      }
+
+      for (const c of sub.cubes) {
+        if (STATE.activeLayer >= 0 && c.y !== STATE.activeLayer) continue;
+
+        let alpha = 1.0;
+        if (mod === "classification") {
+          const f = STATE.paintedFilter;
+          const match = (f === "all") ||
+            (f === "3" && c.paintedCount === 3) ||
+            (f === "2" && c.paintedCount === 2) ||
+            (f === "1" && c.paintedCount === 1) ||
+            (f === "0" && c.paintedCount === 0) ||
+            (f === ">=1" && c.paintedCount >= 1);
+          if (!match) alpha = 0.08;
+        } else if (mod === "interior") {
+          if (c.role !== "Interior") alpha = 0.12;
+        }
+
+        const faces = {};
+        for (const fk of FACE_KEYS) {
+          let col = c.paintedColors[fk] || "#334155";
+          if (mod === "classification" && !c.paintedColors[fk]) {
+            col = c.paintedCount === 0 ? "#a855f7" : "#1e293b";
+          } else if (mod === "interior" && c.role === "Interior") {
+            col = "#06b6d4";
+          }
+          faces[fk] = {
+            color: col,
+            label: "",
+            highlight: STATE.selectedCubeId === c.id ? 0.9 : 0
+          };
+        }
+
+        SCENE_CUBES.push({
+          id: c.id,
+          x: (c.x - (nx - 1) / 2) * step,
+          y: (c.y - (ny - 1) / 2) * step,
+          z: (c.z - (nz - 1) / 2) * step,
+          sx: unitSize * 0.95,
+          sy: unitSize * 0.95,
+          sz: unitSize * 0.95,
+          alpha,
+          faces,
+          meta: c
+        });
+      }
+    } else if (mod === "counting" || mod === "hidden" || mod === "layers" || mod === "construction") {
+      const vSet = new Set(STATE.voxels);
+      const viewDir = getTargetViewDir();
+      const analysis = analyzeVoxelArrangement(vSet, viewDir);
+      let idx = 0;
+      for (const key of vSet) {
+        const [x, y, z] = key.split(",").map(Number);
+        if (mod === "layers" && STATE.activeLayer >= 0 && y !== STATE.activeLayer) continue;
+        const isHidden = analysis.hiddenCubes.has(key);
+        const col = mod === "hidden" ? (isHidden ? "#f59e0b" : "#3b82f6") : ["#3b82f6", "#06b6d4", "#10b981", "#a855f7"][Math.abs(y) % 4];
+        const faces = {};
+        for (const fk of FACE_KEYS) {
+          faces[fk] = { color: col, label: "", highlight: STATE.selectedCubeId === idx ? 0.8 : 0 };
+        }
+        SCENE_CUBES.push({
+          id: idx++,
+          x: x * gap, y: (y - 1) * gap, z: z * gap,
+          sx: 0.95, sy: 0.95, sz: 0.95,
+          alpha: (mod === "hidden" && !isHidden && STATE.renderMode === "transparent") ? 0.25 : 1.0,
+          faces,
+          voxelKey: key
+        });
+      }
+    } else {
+      // Default showcase cube for dashboard / reference / examples
+      const faces = {};
+      for (const fk of FACE_KEYS) {
+        faces[fk] = { color: "#2563eb", label: fk[0] };
+      }
+      SCENE_CUBES.push({ id: 0, x: 0, y: 0, z: 0, sx: 2.1, sy: 2.1, sz: 2.1, faces, diceStyle: "letters" });
+    }
+
+    document.getElementById("hudCounters").textContent = `3D Objects: ${SCENE_CUBES.length}`;
+  }
+
+  // =========================================================================
+  // 10. UI RENDERING: SIDEBAR, MODULE CONTENT, INSPECTOR & STEP ENGINE
+  // =========================================================================
+  const NAV_STRUCTURE = [
+    { group: "overview", items: ["dashboard"] },
+    { group: "cubes", items: ["fundamentals", "painted", "cutting", "classification", "partial", "interior"] },
+    { group: "dice", items: ["dice_fund", "dice_rot", "opposite", "adjacent", "visible", "multiview"] },
+    { group: "counting", items: ["counting", "hidden", "layers", "construction"] },
+    { group: "mastery", items: ["shortcuts", "formulas", "examples", "speed", "analytics", "notebook"] }
+  ];
+
+  function renderSidebar() {
+    const t = I18N[STATE.lang];
+    const sb = document.getElementById("sidebarLeft");
+    let html = "";
+    for (const grp of NAV_STRUCTURE) {
+      html += `<div class="nav-group-label">${t.groups[grp.group]}</div>`;
+      for (const id of grp.items) {
+        const m = t.modules[id];
+        const done = STATE.completedModules.includes(id);
+        html += `<button class="nav-item ${STATE.activeModule === id ? "active" : ""}" data-mod="${id}">
+          <span>${m.name}</span>
+          ${done ? `<span class="nav-badge">✓</span>` : ""}
+        </button>`;
+      }
+    }
+    sb.innerHTML = html;
+    sb.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        STATE.activeModule = btn.dataset.mod;
+        STATE.activeLayer = -1;
+        STATE.selectedCubeId = null;
+        if (STATE.activeModule === "dashboard" || STATE.activeModule === "fundamentals") {
+          STATE.metrics.cubesExplored++;
+        }
+        saveState();
+        renderAll();
+        document.getElementById("sidebarLeft").classList.remove("open");
+      });
+    });
+  }
+
+  function renderModuleContent() {
+    const t = I18N[STATE.lang];
+    const isTe = STATE.lang === "te";
+    const mod = STATE.activeModule;
+    const meta = t.modules[mod];
+
+    document.getElementById("modTitle").textContent = meta.name;
+    document.getElementById("modDesc").textContent = meta.desc;
+    const btnDone = document.getElementById("btnMarkComplete");
+    const isDone = STATE.completedModules.includes(mod);
+    btnDone.textContent = isDone ? t.completed : t.markComplete;
+    btnDone.classList.toggle("active", isDone);
+
+    const container = document.getElementById("moduleContent");
+    let html = "";
+
+    if (mod === "dashboard") {
+      html = `
+        <div class="grid-4">
+          <div class="stat-box"><div class="stat-label">${isTe ? "పూర్తయిన మాడ్యూల్స్" : "Modules Completed"}</div><div class="stat-val">${STATE.completedModules.length} / ${Object.keys(I18N.en.modules).length}</div></div>
+          <div class="stat-box"><div class="stat-label">${isTe ? "పాచిక భ్రమణాలు" : "Dice Rotations"}</div><div class="stat-val">${STATE.metrics.diceRotations}</div></div>
+          <div class="stat-box"><div class="stat-label">${isTe ? "రంగు ఘన విశ్లేషణలు" : "Painted Cube Labs"}</div><div class="stat-val">${STATE.metrics.paintedCompleted}</div></div>
+          <div class="stat-box"><div class="stat-label">${isTe ? "సగటు వేగం" : "Avg Analysis Time"}</div><div class="stat-val">${STATE.speedLogs.length ? (STATE.speedLogs.reduce((a,b)=>a+b.ms,0)/STATE.speedLogs.length/1000).toFixed(1)+"s" : "—"}</div></div>
+        </div>
+        <div class="panel" style="margin-top:12px;">
+          <div class="panel-title">${isTe ? "అభ్యాస క్రమం (Learning Path)" : "Recommended Competitive Exam Learning Path"}</div>
+          <div class="controls-row">
+            <button class="primary" onclick="window.__goMod('fundamentals')">1. ${isTe ? "ఘనం ప్రాథమిక అంశాలు" : "Cube Fundamentals"}</button>
+            <button onclick="window.__goMod('dice_rot')">2. ${isTe ? "పాచిక భ్రమణం" : "Dice Rotation (24-Orient)"}</button>
+            <button onclick="window.__goMod('painted')">3. ${isTe ? "రంగు పూసిన ఘనాలు" : "Painted Cube Lab"}</button>
+            <button onclick="window.__goMod('counting')">4. ${isTe ? "ఘనాల లెక్కింపు" : "Hidden & Layer Counting"}</button>
+            <button onclick="window.__goMod('shortcuts')">5. ${isTe ? "షార్ట్‌కట్ లైబ్రరీ" : "Exam Shortcuts"}</button>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-muted);">
+            ${isTe ? "ఒక ఘనానికి 6 చతురస్ర ముఖాలు, 12 అంచులు మరియు 8 శీర్షాలు ఉంటాయి. SSC CGL, RRB NTPC, UPSC CSAT, TSPSC & APPSC పరీక్షలలో విజయం కోసం పై 3D మోడల్‌ను తిప్పి అభ్యాసం చేయండి."
+                   : "A cube has 6 equal square faces, 12 edges, and 8 vertices. Rotate the 3D models directly above and master SSC CGL, RRB NTPC, UPSC CSAT, TSPSC, and APPSC spatial reasoning."}
+          </p>
+        </div>
+      `;
+    } else if (mod === "fundamentals") {
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "ముఖం ఎంచుకోండి (Select Face)" : "Interactive Face, Edge & Vertex Explorer"}</div>
+          <div class="controls-row">
+            ${FACE_KEYS.map(f => `<button class="${STATE.selectedFace===f?"active":""}" data-selface="${f}">${t.faces[f]}</button>`).join("")}
+          </div>
+          <div class="grid-3">
+            <div class="stat-box"><div class="stat-label">${isTe ? "ముఖాలు (Faces)" : "Faces"}</div><div class="stat-val">6</div><div class="stat-sub">${isTe ? "సమాన చతురస్రాలు" : "Equal Squares"}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe ? "అంచులు (Edges)" : "Edges"}</div><div class="stat-val">12</div><div class="stat-sub">${isTe ? "సమాన పొడవు" : "Equal Length (a)"}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe ? "శీర్షాలు (Vertices)" : "Vertices"}</div><div class="stat-val">8</div><div class="stat-sub">${isTe ? "3 అంచుల కలయిక" : "3-Edge Corners"}</div></div>
+          </div>
+          <div class="formula-box">Face Diagonal = a√2 &nbsp;|&nbsp; Space Diagonal = a√3 &nbsp;|&nbsp; Volume = a³ &nbsp;|&nbsp; Surface Area = 6a²</div>
+        </div>
+      `;
+    } else if (mod === "painted" || mod === "partial") {
+      const colors = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#a855f7", "#06b6d4"];
+      const sub = computePaintedSubdivision(STATE.cubeN, STATE.cubeN, STATE.cubeN, STATE.faceColors);
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "రంగు పూయడం & కత్తిరించడం" : "Paint Configuration & Subdivision Controls"}</div>
+          <div class="controls-row">
+            <div class="control-group">
+              <label>${isTe ? "పరిమాణం (n×n×n)" : "Size (n×n×n)"}</label>
+              <select id="selCubeN">
+                ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${STATE.cubeN===n?"selected":""}>${n} × ${n} × ${n} (${n**3} cubes)</option>`).join("")}
+              </select>
+            </div>
+            <div class="control-group">
+              <label>${isTe ? "బ్రష్ రంగు" : "Paint Color"}</label>
+              <div style="display:flex;gap:5px;align-items:center;">
+                ${colors.map(c => `<div class="color-swatch ${STATE.paintBrush===c?"active":""}" style="background:${c}" data-brush="${c}"></div>`).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="controls-row">
+            <button data-pmode="all6">${isTe ? "A. మొత్తం 6 ముఖాలు" : "A. All 6 Faces"}</button>
+            <button data-pmode="one">${isTe ? "B. 1 ముఖం (పై)" : "B. 1 Face (Top)"}</button>
+            <button data-pmode="opp2">${isTe ? "C. 2 వ్యతిరేక ముఖాలు" : "C. 2 Opposite"}</button>
+            <button data-pmode="adj2">${isTe ? "D. 2 ప్రక్క ముఖాలు" : "D. 2 Adjacent"}</button>
+            <button data-pmode="adj3">${isTe ? "E. 3 మూల ముఖాలు" : "E. 3 Corner Faces"}</button>
+            <button data-pmode="clear" class="danger">${isTe ? "రంగు చెరిపివేయు" : "Clear Paint"}</button>
+          </div>
+          <div class="controls-row">
+            ${FACE_KEYS.map(fk => `
+              <button data-toggleface="${fk}" style="border-color:${STATE.faceColors[fk]||"var(--border-bright)"}">
+                <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${STATE.faceColors[fk]||"#1e293b"};"></span>
+                ${t.faces[fk]}
+              </button>`).join("")}
+          </div>
+          <div class="grid-4">
+            <div class="stat-box"><div class="stat-label">${isTe?"3 ముఖాలు":"3 Painted"}</div><div class="stat-val">${sub.counts[3]}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"2 ముఖాలు":"2 Painted"}</div><div class="stat-val">${sub.counts[2]}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"1 ముఖం":"1 Painted"}</div><div class="stat-val">${sub.counts[1]}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"0 ముఖాలు (రంగులేని)":"0 Painted"}</div><div class="stat-val">${sub.counts[0]}</div></div>
+          </div>
+          ${(sub.counts[4] + sub.counts[5] + sub.counts[6] > 0) ? `
+            <div class="formula-box" style="margin-top:8px;">
+              ${isTe ? "ప్రత్యేక సందర్భం (n = 1): 4–6 ముఖాలు రంగు పూసిన ఘనాలు" : "Special Case (n = 1): Cubes with 4–6 painted faces"} = ${sub.counts[4] + sub.counts[5] + sub.counts[6]}
+              (4-face: ${sub.counts[4]}, 5-face: ${sub.counts[5]}, 6-face: ${sub.counts[6]})
+            </div>` : ""}
+          <p style="font-size:11.5px;color:var(--text-muted);margin-top:8px;">
+            ${isTe ? "గమనిక: పాక్షికంగా రంగు పూసినప్పుడు కోఆర్డినేట్ ఇంజిన్ ప్రతి చిన్న ఘనాన్ని ఖచ్చితంగా లెక్కిస్తుంది."
+                   : "Note: Coordinate-based engine calculates exact painted faces for every small cube (never misapplying 6-face formulas to partial painting)."}
+          </p>
+        </div>
+      `;
+    } else if (mod === "cutting") {
+      const total = STATE.cutX * STATE.cutY * STATE.cutZ;
+      const cuts = (STATE.cutX - 1) + (STATE.cutY - 1) + (STATE.cutZ - 1);
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "X, Y, Z అక్షాల వెంబడి కోతలు" : "3D Cutting Planes & Layer Subdivision"}</div>
+          <div class="controls-row">
+            <div class="control-group"><label>X ${isTe?"భాగాలు":"Divisions"} (cuts=${STATE.cutX-1})</label><input type="range" min="1" max="6" value="${STATE.cutX}" id="rngCutX"></div>
+            <div class="control-group"><label>Y ${isTe?"భాగాలు":"Divisions"} (cuts=${STATE.cutY-1})</label><input type="range" min="1" max="6" value="${STATE.cutY}" id="rngCutY"></div>
+            <div class="control-group"><label>Z ${isTe?"భాగాలు":"Divisions"} (cuts=${STATE.cutZ-1})</label><input type="range" min="1" max="6" value="${STATE.cutZ}" id="rngCutZ"></div>
+            <div class="control-group">
+              <label>${isTe?"పొర (Layer)":"Inspect Layer"}</label>
+              <select id="selCutLayer">
+                <option value="-1">${isTe?"అన్ని పొరలు":"All Layers"}</option>
+                ${Array.from({length:STATE.cutY}, (_,i)=>`<option value="${i}" ${STATE.activeLayer===i?"selected":""}>Layer ${i+1} (${STATE.cutX*STATE.cutZ} cubes)</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="stat-box"><div class="stat-label">${isTe?"మొత్తం కోతలు (k)":"Total Internal Cuts"}</div><div class="stat-val">${cuts}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"విభజనలు (n = k+1)":"Divisions"}</div><div class="stat-val">${STATE.cutX}×${STATE.cutY}×${STATE.cutZ}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"చిన్న ఘనాలు (N)":"Total Smaller Cubes"}</div><div class="stat-val">${total}</div></div>
+          </div>
+          <div class="formula-box">N = nₓ × nᵧ × n_z = (${STATE.cutX-1}+1)(${STATE.cutY-1}+1)(${STATE.cutZ-1}+1) = ${total} &nbsp;|&nbsp; Volume Conserved</div>
+        </div>
+      `;
+    } else if (mod === "classification" || mod === "interior") {
+      const n = STATE.cubeN;
+      const f3 = n === 1 ? 0 : 8;
+      const f2 = n === 1 ? 0 : 12 * (n - 2);
+      const f1 = n === 1 ? 0 : 6 * (n - 2) ** 2;
+      const f0 = n === 1 ? 0 : (n - 2) ** 3;
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "వర్గీకరణ ఫిల్టర్లు & సూత్రం సరిచూపు" : "Painted Cube Classification & Formula Verification"}</div>
+          <div class="controls-row">
+            <select id="selCubeN2">
+              ${[1,2,3,4,5,6].map(v => `<option value="${v}" ${n===v?"selected":""}>n = ${v} (${v**3} cubes)</option>`).join("")}
+            </select>
+            ${mod === "classification" ? `
+              <button class="${STATE.paintedFilter==="all"?"active":""}" data-pfilt="all">${isTe?"అన్నీ":"All"} (${n**3})</button>
+              <button class="${STATE.paintedFilter==="3"?"active":""}" data-pfilt="3">3-Face (${n===1?0:f3})</button>
+              <button class="${STATE.paintedFilter==="2"?"active":""}" data-pfilt="2">2-Face (${f2})</button>
+              <button class="${STATE.paintedFilter==="1"?"active":""}" data-pfilt="1">1-Face (${f1})</button>
+              <button class="${STATE.paintedFilter==="0"?"active":""}" data-pfilt="0">0-Face (${f0})</button>
+              <button class="${STATE.paintedFilter===">=1"?"active":""}" data-pfilt=">=1">≥1 Face (${n===1?1:n**3-f0})</button>
+            ` : `
+              <button class="${STATE.activeLayer===-1?"active":""}" id="btnShowCoreAll">${isTe?"మొత్తం ఘనం":"Show Full"}</button>
+              <button id="btnPeelLayer">${isTe?"పొరల వారీగా తొలగించు":"Inspect Layer"} (${STATE.activeLayer>=0?STATE.activeLayer+1:"All"})</button>
+            `}
+          </div>
+          <div class="formula-box">
+            ${n === 1
+              ? "Special Case n = 1: Single cube has all 6 faces painted (3-face formula 8 does NOT apply)."
+              : `Verification (n=${n}): 8 + 12(${n}-2) + 6(${n}-2)² + (${n}-2)³ = ${f3} + ${f2} + ${f1} + ${f0} = ${n**3}`}
+          </div>
+        </div>
+      `;
+    } else if (mod === "dice_fund" || mod === "dice_rot") {
+      const curFaces = getOrientedLabels(STATE.diceOrientation, STATE.diceBaseFaces);
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "భౌతిక 3D పాచిక భ్రమణ నియంత్రణలు (24-ఓరియంటేషన్)" : "Physical 3D Dice Rotation & Tracking Controls"}</div>
+          <div class="controls-row">
+            <button data-drot="horz_cw">↻ Horiz 90° CW (Y-axis)</button>
+            <button data-drot="horz_ccw">↺ Horiz 90° CCW (Y-axis)</button>
+            <button data-drot="horz_180">⟳ Horiz 180°</button>
+            <button data-drot="fwd_90">↓ Forward 90° (X-axis)</button>
+            <button data-drot="bwd_90">↑ Backward 90° (X-axis)</button>
+            <button data-drot="roll_cw">⟳ Roll 90° CW (Z-axis)</button>
+            <button id="btnDiceReset" class="danger">Reset Die</button>
+          </div>
+          <div class="controls-row">
+            <div class="control-group">
+              <label>${isTe?"పాచిక శైలి":"Display Style"}</label>
+              <select id="selDiceStyle">
+                <option value="pips" ${STATE.diceStyle==="pips"?"selected":""}>Dots (Pips)</option>
+                <option value="numbers" ${STATE.diceStyle==="numbers"?"selected":""}>Numbers (1–6)</option>
+                <option value="letters" ${STATE.diceStyle==="letters"?"selected":""}>Letters / Custom</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>${isTe?"ట్రాక్ చేయాల్సిన ముఖం":"Track Face Value"}</label>
+              <select id="selTrackFace">
+                ${FACE_KEYS.map(fk => `<option value="${STATE.diceBaseFaces[fk]}" ${STATE.trackedFaceVal===STATE.diceBaseFaces[fk]?"selected":""}>${STATE.diceBaseFaces[fk]}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <table class="inspector-table">
+            <tr><th>Position</th><th>Top</th><th>Bottom</th><th>Front</th><th>Back</th><th>Left</th><th>Right</th></tr>
+            <tr><td><strong>Current</strong></td>${FACE_KEYS.map(fk=>`<td><span class="tag ${curFaces[fk]===STATE.trackedFaceVal?"cyan":""}">${curFaces[fk]}</span></td>`).join("")}</tr>
+          </table>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+            <div class="controls-row">
+              <strong style="font-size:12px;">${isTe?"పాచిక రకం":"Die Mode"}:</strong>
+              <button id="btnStdDie" class="${STATE.diceMode==="standard"?"active":""}">${isTe?"ప్రామాణిక (Sum=7)":"Standard (Sum=7)"}</button>
+              <button id="btnCustDie" class="${STATE.diceMode==="custom"?"active":""}">${isTe?"కస్టమ్ పాచిక (A–F / Symbols)":"Custom Die"}</button>
+            </div>
+            ${STATE.diceMode === "custom" ? `
+              <div class="controls-row">
+                ${FACE_KEYS.map(fk => `<label style="font-size:11.5px;">${fk} <input type="text" style="width:44px;" data-custface="${fk}" value="${STATE.diceBaseFaces[fk]}"></label>`).join("")}
+              </div>
+            ` : `<p style="font-size:11.5px;color:var(--text-muted);">${isTe?"ప్రామాణిక పాచికలో వ్యతిరేక ముఖాల మొత్తం 7 (1↔6, 2↔5, 3↔4).":"Conventional standard die: opposite faces sum to 7 (1↔6, 2↔5, 3↔4). Do not assume this for custom dice."}</p>`}
+          </div>
+        </div>
+      `;
+    } else if (mod === "visible") {
+      const cluster = [[0,0,0],[1,0,0],[0,1,0],[-1,0,0],[0,0,1]];
+      const vSet = new Set(cluster.map(p => p.join(",")));
+      const res = analyzeVoxelArrangement(vSet, getTargetViewDir());
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "కెమెరా-కనిపించే ముఖాలు vs బహిర్గత ముఖాలు" : "Camera-Visible Faces vs Exposed Surface Faces"}</div>
+          <div class="grid-3">
+            <div class="stat-box"><div class="stat-label">${isTe?"కెమెరాకు కనిపించే ముఖాలు":"Camera-Visible Faces"}</div><div class="stat-val" style="color:var(--accent-cyan);">${res.cameraVisibleFaces}</div><div class="stat-sub">${isTe?"ప్రస్తుత కోణం నుండి (Cyan)":"From current angle (Cyan)"}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"మొత్తం బహిర్గత ముఖాలు":"Total Exposed Faces"}</div><div class="stat-val">${res.exposedSurfaceFaces}</div><div class="stat-sub">${isTe?"గాలిని తాకే ముఖాలు (స్థిరం)":"Touching air (view-independent)"}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"కనిపించే ఘనాలు":"Visible Cubes"}</div><div class="stat-val">${res.visibleCount} / ${res.total}</div><div class="stat-sub">${isTe?"దాగి ఉన్నవి":"Hidden"}: ${res.hiddenCount}</div></div>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+            ${isTe ? "పై 3D నమూనాను తిప్పండి లేదా Front/Top/Left/Iso బటన్లను నొక్కండి. బహిర్గత ముఖాలు (Exposed = 22) స్థిరంగా ఉంటాయి, కానీ కెమెరాకు కనిపించే ముఖాలు (Cyan) చూసే కోణం బట్టి మారుతాయి."
+                   : "Rotate the 3D cluster above or click Iso/Front/Top/Left/Right. Exposed surface faces (22) remain constant, while camera-visible faces (highlighted Cyan) change with viewpoint and occlusion."}
+          </p>
+        </div>
+      `;
+    } else if (mod === "opposite" || mod === "multiview") {
+      const analysis = analyzeDiceViews(STATE.savedViews);
+      const curFaces = getOrientedLabels(STATE.diceOrientation, STATE.diceBaseFaces);
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "బహుళ-దృశ్య వ్యతిరేక ముఖ విశ్లేషణ ఇంజిన్ (24-ఓరియంటేషన్)" : "Multi-View 24-Orientation Opposite Face Inference Engine"}</div>
+          <div id="viewsEditor">
+            ${STATE.savedViews.map((v, i) => `
+              <div class="controls-row">
+                <span class="tag">View ${i+1}</span>
+                <label>Top <input type="text" style="width:46px" data-vidx="${i}" data-vpos="Top" value="${v.Top}"></label>
+                <label>Front <input type="text" style="width:46px" data-vidx="${i}" data-vpos="Front" value="${v.Front}"></label>
+                <label>Right <input type="text" style="width:46px" data-vidx="${i}" data-vpos="Right" value="${v.Right}"></label>
+                ${STATE.savedViews.length > 1 ? `<button class="danger" data-delview="${i}">✕</button>` : ""}
+              </div>
+            `).join("")}
+          </div>
+          <div class="controls-row">
+            <button id="btnAddView" class="primary">+ Add View</button>
+            <button id="btnCaptureView">+ Capture Current 3D View (${curFaces.Top},${curFaces.Front},${curFaces.Right})</button>
+          </div>
+          <div class="step-card active-step">
+            <div style="font-weight:700;color:${analysis.consistent?"#6ee7b7":"#fca5a5"};margin-bottom:4px;">
+              ${isTe ? analysis.reasonTe : analysis.reasonEn}
+            </div>
+            ${analysis.consistent ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+                ${(() => {
+                  const seen = new Set();
+                  return Object.entries(analysis.oppositePairs).filter(([a,b]) => {
+                    const k = [a,b].sort().join("|");
+                    if (seen.has(k)) return false;
+                    seen.add(k); return true;
+                  }).map(([a,b]) => `<span class="tag green">${a} ↔ ${b}</span>`).join("");
+                })()}
+                ${analysis.undetermined.length ? `<span class="tag amber">${isTe?"నిర్ధారించబడనివి":"Undetermined"}: ${analysis.undetermined.join(", ")}</span>` : ""}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    } else if (mod === "adjacent") {
+      const sel = STATE.selectedFace, opp = OPPOSITE_KEY[sel];
+      const adj = FACE_KEYS.filter(f => f !== sel && f !== opp);
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "ప్రక్క ముఖాలు & విప్పిన ఘన పటం (Unfolded Net)" : "Adjacent Faces & Interactive Unfolded Net"}</div>
+          <div class="controls-row">
+            ${FACE_KEYS.map(f => `<button class="${sel===f?"active":""}" data-selface="${f}">${t.faces[f]}</button>`).join("")}
+          </div>
+          <div class="grid-2">
+            <div>
+              <p style="font-size:12.5px;margin-bottom:8px;">
+                <span class="tag cyan">${t.faces[sel]}</span> →
+                <strong>4 ${isTe?"ప్రక్క ముఖాలు":"Adjacent"}:</strong> ${adj.map(a=>`<span class="tag green">${t.faces[a]}</span>`).join(" ")}<br>
+                <strong>1 ${isTe?"వ్యతిరేక ముఖం":"Opposite"}:</strong> <span class="tag red">${t.faces[opp]}</span>
+              </p>
+            </div>
+            <svg viewBox="0 0 260 190" style="width:100%;max-width:260px;background:#071026;border-radius:8px;border:1px solid var(--border);">
+              ${[
+                {k:"Top",x:75,y:15},{k:"Left",x:20,y:70},{k:"Front",x:75,y:70},
+                {k:"Right",x:130,y:70},{k:"Back",x:185,y:70},{k:"Bottom",x:75,y:125}
+              ].map(b => {
+                const col = b.k===sel ? "#06b6d4" : (b.k===opp ? "#ef4444" : "#10b981");
+                return `<g><rect x="${b.x}" y="${b.y}" width="50" height="50" rx="5" fill="${col}" fill-opacity="0.32" stroke="${col}" stroke-width="2"/>
+                  <text x="${b.x+25}" y="${b.y+29}" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">${b.k}</text></g>`;
+              }).join("")}
+            </svg>
+          </div>
+        </div>
+      `;
+    } else if (mod === "counting" || mod === "hidden" || mod === "layers" || mod === "construction") {
+      const vSet = new Set(STATE.voxels);
+      const res = analyzeVoxelArrangement(vSet, getTargetViewDir());
+      const layers = Object.keys(res.layerMap).map(Number).sort((a,b)=>a-b);
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "3D ఘనాల నిర్మాణం & లెక్కింపు ఇంజిన్" : "3D Voxel Arrangement & Counting Engine"}</div>
+          <div class="controls-row">
+            ${["single_layer","multi_layer","staircase","pyramid","cuboid","irregular"].map(p =>
+              `<button class="${STATE.voxelPreset===p?"active":""}" data-vpreset="${p}">${p.replace("_"," ").toUpperCase()}</button>`
+            ).join("")}
+          </div>
+          <div class="controls-row">
+            <button id="btnAddTopCube" class="primary">+ Add Cube</button>
+            <button id="btnRemLastCube" class="danger">− Remove Cube</button>
+            <button id="btnVoxelUndo" ${STATE.voxelUndo.length?"":"disabled"}>↶ Undo</button>
+            <button id="btnVoxelRedo" ${STATE.voxelRedo.length?"":"disabled"}>↷ Redo</button>
+            ${mod === "layers" ? `
+              <select id="selVoxelLayer">
+                <option value="-1">${isTe?"అన్ని పొరలు":"All Layers"}</option>
+                ${layers.map((ly, idx) => `<option value="${ly}" ${STATE.activeLayer===ly?"selected":""}>Layer ${idx+1} (${res.layerMap[ly]} cubes)</option>`).join("")}
+              </select>
+            ` : ""}
+          </div>
+          <div class="grid-4">
+            <div class="stat-box"><div class="stat-label">${isTe?"మొత్తం ఘనాలు":"Total Cubes"}</div><div class="stat-val">${res.total}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"కెమెరాకు కనిపించేవి":"Camera Visible"}</div><div class="stat-val">${res.visibleCount}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"దాగి ఉన్నవి":"Hidden Cubes"}</div><div class="stat-val">${res.hiddenCount}</div></div>
+            <div class="stat-box"><div class="stat-label">${isTe?"బహిర్గత ముఖాలు":"Exposed Faces"}</div><div class="stat-val">${res.exposedSurfaceFaces}</div><div class="stat-sub">Cam-Visible: ${res.cameraVisibleFaces}</div></div>
+          </div>
+        </div>
+      `;
+    } else if (mod === "shortcuts") {
+      html = `<div class="grid-2">` + SHORTCUTS_DATA.map(sc => `
+        <div class="panel">
+          <div class="panel-title">${isTe ? sc.titleTe : sc.titleEn}</div>
+          <p style="font-size:12px;margin-bottom:6px;"><strong>${isTe?"సూత్రం":"Principle"}:</strong> ${isTe?sc.principleTe:sc.principleEn}</p>
+          <p style="font-size:12px;margin-bottom:6px;"><strong>${isTe?"సాంప్రదాయ పద్ధతి":"Traditional"}:</strong> ${isTe?sc.tradTe:sc.tradEn}</p>
+          <p style="font-size:12px;margin-bottom:6px;color:#67e8f9;"><strong>${isTe?"వేగవంతమైన షార్ట్‌కట్":"Fast Method"}:</strong> ${isTe?sc.fastTe:sc.fastEn}</p>
+          <div class="formula-box">${isTe?sc.exampleTe:sc.exampleEn}</div>
+          <p style="font-size:11.5px;color:#fca5a5;">⚠ ${isTe?sc.mistakeTe:sc.mistakeEn}</p>
+        </div>
+      `).join("") + `</div>`;
+    } else if (mod === "formulas") {
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "సూత్రాలు & నియమాల శోధన" : "Searchable Formula & Rule Reference"}</div>
+          <input type="text" id="inpFormulaSearch" placeholder="${isTe?"సూత్రం శోధించండి...":"Search formulas (e.g., corner, 12(n-2), diagonal, standard)..."}" style="width:100%;margin-bottom:10px;">
+          <div id="formulaList">
+            ${FORMULAS_DATA.map((f, idx) => `
+              <div class="step-card" data-ftext="${(f.nameEn+f.nameTe+f.formula+f.cat).toLowerCase()}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>${isTe ? f.nameTe : f.nameEn}</strong>
+                  <button data-bmarkf="${idx}">${STATE.bookmarkedFormulas.includes(idx)?"★ Saved":"☆ Bookmark"}</button>
+                </div>
+                <div class="formula-box">${f.formula}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">${isTe?"నిబంధన":"Condition"}: ${isTe?f.condTe:f.condEn}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    } else if (mod === "examples") {
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "సాధించిన ఉదాహరణల లైబ్రరీ" : "Instructional Worked Examples (Load into 3D Simulator)"}</div>
+          <div class="grid-2">
+            ${WORKED_EXAMPLES.map(ex => `
+              <div class="step-card ${STATE.activeExampleId===ex.id?"active-step":""}">
+                <strong>${isTe ? ex.titleTe : ex.titleEn}</strong>
+                <p style="font-size:12px;color:var(--text-muted);margin:6px 0;">${isTe ? ex.problemTe : ex.problemEn}</p>
+                <button class="primary" data-loadex="${ex.id}">▶ ${isTe ? "3D లో లోడ్ చేయు" : "Load in 3D & Solve"}</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    } else if (mod === "speed") {
+      const elapsed = STATE.speedRunning ? (Date.now() - STATE.speedStartMs) : STATE.speedElapsedMs;
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "దృశ్య వేగ శిక్షణ (Visual Speed Training)" : "Stopwatch Visual Speed Training (Worked Example Drills)"}</div>
+          <div class="controls-row">
+            <div class="stat-box" style="min-width:150px;"><div class="stat-label">${isTe?"సమయం":"Analysis Timer"}</div><div class="stat-val" id="speedTimerVal">${(elapsed/1000).toFixed(1)}s</div></div>
+            <button id="btnSpeedStart" class="primary">${STATE.speedRunning ? (isTe?"ఆపు & సేవ్ చేయు":"Stop & Log") : (isTe?"ప్రారంభించు":"Start Timer")}</button>
+            <button id="btnSpeedReset">${isTe?"రీసెట్":"Reset"}</button>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);">${isTe?"ఉదాహరణను 3D లో విశ్లేషించడానికి మీ సమయాన్ని కొలవండి.":"Measure your mental & 3D analysis speed on worked examples below. Focus on accurate spatial visualization."}</p>
+          <div style="margin-top:10px;">
+            ${STATE.speedLogs.slice(-5).reverse().map(l => `<span class="tag cyan" style="margin-right:6px;">${l.ex}: ${(l.ms/1000).toFixed(1)}s</span>`).join("")}
+          </div>
+        </div>
+      `;
+    } else if (mod === "analytics") {
+      const pct = Math.round((STATE.completedModules.length / Object.keys(I18N.en.modules).length) * 100);
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "అభ్యాస పురోగతి విశ్లేషణ" : "Offline Progress Analytics & Export"}</div>
+          <div class="grid-2">
+            <div>
+              <svg viewBox="0 0 300 160" style="width:100%;background:#071026;border-radius:8px;border:1px solid var(--border);">
+                <text x="15" y="22" fill="#94a8cf" font-size="11">Activity Breakdown</text>
+                ${[
+                  { lbl: "Modules", val: STATE.completedModules.length * 10, col: "#3b82f6", y: 38 },
+                  { lbl: "Dice Rot", val: Math.min(200, STATE.metrics.diceRotations * 12), col: "#06b6d4", y: 68 },
+                  { lbl: "Painted", val: Math.min(200, STATE.metrics.paintedCompleted * 20), col: "#10b981", y: 98 },
+                  { lbl: "Counting", val: Math.min(200, STATE.metrics.arrangementsAnalysed * 20), col: "#a855f7", y: 128 }
+                ].map(b => `
+                  <text x="15" y="${b.y+13}" fill="#f0f6ff" font-size="11">${b.lbl}</text>
+                  <rect x="80" y="${b.y}" width="${Math.max(8, b.val)}" height="16" rx="4" fill="${b.col}"/>
+                `).join("")}
+              </svg>
+            </div>
+            <div>
+              <div class="stat-box"><div class="stat-label">${isTe?"మొత్తం పురోగతి":"Overall Progress"}</div><div class="stat-val">${pct}%</div></div>
+              <button id="btnExportReport" class="primary" style="margin-top:10px;width:100%;">⬇ ${isTe?"నివేదికను ఎగుమతి చేయు":"Export Progress Report (JSON)"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (mod === "notebook") {
+      html = `
+        <div class="panel">
+          <div class="panel-title">${isTe ? "తప్పులు & పునశ్చరణ నోట్‌బుక్" : "Mistake & Revision Notebook"}</div>
+          <div class="controls-row">
+            <input type="text" id="inpNoteTitle" placeholder="${isTe?"శీర్షిక...":"Topic / Title..."}" style="flex:1;min-width:140px;">
+            <input type="text" id="inpNoteBody" placeholder="${isTe?"మీ నోట్ రాయండి...":"Write revision note..."}" style="flex:2;min-width:180px;">
+            <button id="btnAddNote" class="primary">+ Save Note</button>
+          </div>
+          ${STATE.notebook.map((n, i) => `
+            <div class="step-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${n.title}</strong>
+                <div style="display:flex;gap:6px;">
+                  <button data-togglemast="${i}" class="${n.mastered?"active":""}">${n.mastered?"✓ Mastered":"Mark Mastered"}</button>
+                  <button data-delnote="${i}" class="danger">✕</button>
+                </div>
+              </div>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">${n.note}</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+    bindModuleEvents();
+  }
+
+  function bindModuleEvents() {
+    document.querySelectorAll("[data-selface]").forEach(b => {
+      b.addEventListener("click", () => {
+        STATE.selectedFace = b.dataset.selface;
+        rebuildScene(); renderModuleContent(); renderInspector();
+      });
+    });
+
+    const selN = document.getElementById("selCubeN") || document.getElementById("selCubeN2");
+    if (selN) {
+      selN.addEventListener("change", () => {
+        STATE.cubeN = Number(selN.value);
+        STATE.metrics.paintedCompleted++;
+        saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+      });
+    }
+
+    document.querySelectorAll("[data-brush]").forEach(sw => {
+      sw.addEventListener("click", () => {
+        STATE.paintBrush = sw.dataset.brush;
+        renderModuleContent();
+      });
+    });
+
+    document.querySelectorAll("[data-pmode]").forEach(b => {
+      b.addEventListener("click", () => {
+        const m = b.dataset.pmode;
+        const c = STATE.paintBrush;
+        const fc = { Top: null, Bottom: null, Front: null, Back: null, Left: null, Right: null };
+        if (m === "all6") FACE_KEYS.forEach(k => fc[k] = c);
+        else if (m === "one") fc.Top = c;
+        else if (m === "opp2") { fc.Top = c; fc.Bottom = c; }
+        else if (m === "adj2") { fc.Top = c; fc.Front = c; }
+        else if (m === "adj3") { fc.Top = c; fc.Front = c; fc.Right = c; }
+        STATE.faceColors = fc;
+        STATE.metrics.paintedCompleted++;
+        saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+      });
+    });
+
+    document.querySelectorAll("[data-toggleface]").forEach(b => {
+      b.addEventListener("click", () => {
+        const fk = b.dataset.toggleface;
+        STATE.faceColors[fk] = STATE.faceColors[fk] ? null : STATE.paintBrush;
+        saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+      });
+    });
+
+    ["X","Y","Z"].forEach(ax => {
+      const r = document.getElementById("rngCut" + ax);
+      if (r) r.addEventListener("input", () => {
+        STATE["cut" + ax] = Number(r.value);
+        rebuildScene(); renderModuleContent(); renderInspector();
+      });
+    });
+
+    const selCutL = document.getElementById("selCutLayer");
+    if (selCutL) selCutL.addEventListener("change", () => {
+      STATE.activeLayer = Number(selCutL.value);
+      rebuildScene(); renderInspector();
+    });
+
+    document.querySelectorAll("[data-pfilt]").forEach(b => {
+      b.addEventListener("click", () => {
+        STATE.paintedFilter = b.dataset.pfilt;
+        rebuildScene(); renderModuleContent();
+      });
+    });
+
+    const btnCoreAll = document.getElementById("btnShowCoreAll");
+    if (btnCoreAll) btnCoreAll.addEventListener("click", () => { STATE.activeLayer = -1; rebuildScene(); renderModuleContent(); });
+    const btnPeel = document.getElementById("btnPeelLayer");
+    if (btnPeel) btnPeel.addEventListener("click", () => {
+      STATE.activeLayer = (STATE.activeLayer + 1) >= STATE.cubeN ? -1 : STATE.activeLayer + 1;
+      rebuildScene(); renderModuleContent();
+    });
+
+    // Dice Rotations
+    document.querySelectorAll("[data-drot]").forEach(b => {
+      b.addEventListener("click", () => {
+        const op = b.dataset.drot;
+        const R_INV_Y = mat3Mul(RY90, mat3Mul(RY90, RY90));
+        const R_INV_X = mat3Mul(RX90, mat3Mul(RX90, RX90));
+        const R_INV_Z = mat3Mul(RZ90, mat3Mul(RZ90, RZ90));
+        let delta = [1,0,0, 0,1,0, 0,0,1];
+        if (op === "horz_cw") delta = R_INV_Y;
+        else if (op === "horz_ccw") delta = RY90;
+        else if (op === "horz_180") delta = mat3Mul(RY90, RY90);
+        else if (op === "fwd_90") delta = RX90;
+        else if (op === "bwd_90") delta = R_INV_X;
+        else if (op === "roll_cw") delta = R_INV_Z;
+        STATE.diceOrientation = mat3Mul(delta, STATE.diceOrientation);
+        STATE.metrics.diceRotations++;
+        saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+      });
+    });
+
+    const btnDiceReset = document.getElementById("btnDiceReset");
+    if (btnDiceReset) btnDiceReset.addEventListener("click", () => {
+      STATE.diceOrientation = [1,0,0, 0,1,0, 0,0,1];
+      rebuildScene(); renderModuleContent(); renderInspector();
+    });
+
+    const selStyle = document.getElementById("selDiceStyle");
+    if (selStyle) selStyle.addEventListener("change", () => { STATE.diceStyle = selStyle.value; rebuildScene(); });
+    const selTrack = document.getElementById("selTrackFace");
+    if (selTrack) selTrack.addEventListener("change", () => { STATE.trackedFaceVal = selTrack.value; rebuildScene(); renderModuleContent(); });
+
+    const btnStdDie = document.getElementById("btnStdDie");
+    if (btnStdDie) btnStdDie.addEventListener("click", () => {
+      STATE.diceMode = "standard";
+      STATE.diceStyle = "pips";
+      STATE.diceBaseFaces = { Top: "1", Bottom: "6", Front: "2", Back: "5", Left: "3", Right: "4" };
+      STATE.trackedFaceVal = "1";
+      saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+    });
+    const btnCustDie = document.getElementById("btnCustDie");
+    if (btnCustDie) btnCustDie.addEventListener("click", () => {
+      STATE.diceMode = "custom";
+      STATE.diceStyle = "letters";
+      STATE.diceBaseFaces = { Top: "A", Bottom: "F", Front: "B", Back: "E", Left: "C", Right: "D" };
+      STATE.trackedFaceVal = "A";
+      saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+    });
+    document.querySelectorAll("[data-custface]").forEach(inp => {
+      inp.addEventListener("change", () => {
+        STATE.diceBaseFaces[inp.dataset.custface] = (inp.value || "?").trim().slice(0, 3);
+        saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+      });
+    });
+
+    // Multi-view editor
+    document.querySelectorAll("[data-vidx]").forEach(inp => {
+      inp.addEventListener("change", () => {
+        STATE.savedViews[Number(inp.dataset.vidx)][inp.dataset.vpos] = inp.value || "?";
+        saveState(); renderModuleContent();
+      });
+    });
+    document.querySelectorAll("[data-delview]").forEach(b => {
+      b.addEventListener("click", () => {
+        STATE.savedViews.splice(Number(b.dataset.delview), 1);
+        saveState(); renderModuleContent();
+      });
+    });
+    const btnAddV = document.getElementById("btnAddView");
+    if (btnAddV) btnAddV.addEventListener("click", () => {
+      STATE.savedViews.push({ Top: "1", Front: "3", Right: "5" });
+      saveState(); renderModuleContent();
+    });
+    const btnCapV = document.getElementById("btnCaptureView");
+    if (btnCapV) btnCapV.addEventListener("click", () => {
+      const cf = getOrientedLabels(STATE.diceOrientation, STATE.diceBaseFaces);
+      STATE.savedViews.push({ Top: cf.Top, Front: cf.Front, Right: cf.Right });
+      saveState(); renderModuleContent();
+    });
+
+    // Voxels
+    document.querySelectorAll("[data-vpreset]").forEach(b => {
+      b.addEventListener("click", () => {
+        STATE.voxelUndo.push([...STATE.voxels]);
+        STATE.voxelRedo = [];
+        STATE.voxelPreset = b.dataset.vpreset;
+        STATE.voxels = Array.from(buildPresetVoxels(b.dataset.vpreset));
+        STATE.activeLayer = -1;
+        STATE.metrics.arrangementsAnalysed++;
+        saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+      });
+    });
+
+    const btnAddC = document.getElementById("btnAddTopCube");
+    if (btnAddC) btnAddC.addEventListener("click", () => {
+      STATE.voxelUndo.push([...STATE.voxels]); STATE.voxelRedo = [];
+      const set = new Set(STATE.voxels);
+      for (let y = 0; y < 5; y++) {
+        const k = `0,${y},0`;
+        if (!set.has(k)) { set.add(k); break; }
+      }
+      STATE.voxels = Array.from(set);
+      saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+    });
+    const btnRemC = document.getElementById("btnRemLastCube");
+    if (btnRemC) btnRemC.addEventListener("click", () => {
+      if (STATE.voxels.length <= 1) return;
+      STATE.voxelUndo.push([...STATE.voxels]); STATE.voxelRedo = [];
+      STATE.voxels.pop();
+      saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+    });
+    const btnUndo = document.getElementById("btnVoxelUndo");
+    if (btnUndo) btnUndo.addEventListener("click", () => {
+      if (!STATE.voxelUndo.length) return;
+      STATE.voxelRedo.push([...STATE.voxels]);
+      STATE.voxels = STATE.voxelUndo.pop();
+      saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+    });
+    const btnRedo = document.getElementById("btnVoxelRedo");
+    if (btnRedo) btnRedo.addEventListener("click", () => {
+      if (!STATE.voxelRedo.length) return;
+      STATE.voxelUndo.push([...STATE.voxels]);
+      STATE.voxels = STATE.voxelRedo.pop();
+      saveState(); rebuildScene(); renderModuleContent(); renderInspector();
+    });
+    const selVL = document.getElementById("selVoxelLayer");
+    if (selVL) selVL.addEventListener("change", () => {
+      STATE.activeLayer = Number(selVL.value);
+      STATE.metrics.layersAnalysed++;
+      rebuildScene(); renderInspector();
+    });
+
+    // Formulas search & bookmark
+    const inpF = document.getElementById("inpFormulaSearch");
+    if (inpF) inpF.addEventListener("input", () => {
+      const q = inpF.value.toLowerCase();
+      document.querySelectorAll("#formulaList .step-card").forEach(c => {
+        c.style.display = c.dataset.ftext.includes(q) ? "block" : "none";
+      });
+    });
+    document.querySelectorAll("[data-bmarkf]").forEach(b => {
+      b.addEventListener("click", () => {
+        const idx = Number(b.dataset.bmarkf);
+        const pos = STATE.bookmarkedFormulas.indexOf(idx);
+        if (pos >= 0) STATE.bookmarkedFormulas.splice(pos, 1);
+        else STATE.bookmarkedFormulas.push(idx);
+        saveState(); renderModuleContent();
+      });
+    });
+
+    // Worked Examples load
+    document.querySelectorAll("[data-loadex]").forEach(b => {
+      b.addEventListener("click", () => {
+        loadWorkedExample(b.dataset.loadex);
+      });
+    });
+
+    // Speed Training
+    const btnSpS = document.getElementById("btnSpeedStart");
+    if (btnSpS) btnSpS.addEventListener("click", () => {
+      if (STATE.speedRunning) {
+        STATE.speedElapsedMs = Date.now() - STATE.speedStartMs;
+        STATE.speedRunning = false;
+        STATE.speedLogs.push({ ex: STATE.activeExampleId, ms: STATE.speedElapsedMs });
+        saveState(); renderModuleContent();
+      } else {
+        STATE.speedStartMs = Date.now();
+        STATE.speedRunning = true;
+        renderModuleContent();
+        const tick = () => {
+          if (!STATE.speedRunning) return;
+          const el = document.getElementById("speedTimerVal");
+          if (el) el.textContent = ((Date.now() - STATE.speedStartMs)/1000).toFixed(1) + "s";
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    });
+    const btnSpR = document.getElementById("btnSpeedReset");
+    if (btnSpR) btnSpR.addEventListener("click", () => {
+      STATE.speedRunning = false; STATE.speedElapsedMs = 0; renderModuleContent();
+    });
+
+    // Export Analytics
+    const btnExp = document.getElementById("btnExportReport");
+    if (btnExp) btnExp.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Cubes_Dice_Progress_Report.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Progress report exported!");
+    });
+
+    // Notebook
+    const btnAN = document.getElementById("btnAddNote");
+    if (btnAN) btnAN.addEventListener("click", () => {
+      const title = document.getElementById("inpNoteTitle").value.trim();
+      const note = document.getElementById("inpNoteBody").value.trim();
+      if (!title || !note) return;
+      STATE.notebook.unshift({ id: Date.now(), topic: STATE.activeModule, title, note, mastered: false });
+      saveState(); renderModuleContent();
+    });
+    document.querySelectorAll("[data-togglemast]").forEach(b => {
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.togglemast);
+        STATE.notebook[i].mastered = !STATE.notebook[i].mastered;
+        saveState(); renderModuleContent();
+      });
+    });
+    document.querySelectorAll("[data-delnote]").forEach(b => {
+      b.addEventListener("click", () => {
+        STATE.notebook.splice(Number(b.dataset.delnote), 1);
+        saveState(); renderModuleContent();
+      });
+    });
+  }
+
+  function loadWorkedExample(exId) {
+    const ex = WORKED_EXAMPLES.find(e => e.id === exId) || WORKED_EXAMPLES[0];
+    STATE.activeExampleId = ex.id;
+    STATE.activeStepIdx = 0;
+    if (ex.setup.mode === "painted") {
+      STATE.activeModule = ex.topic;
+      STATE.cubeN = ex.setup.n;
+      STATE.faceColors = { ...ex.setup.faces };
+    } else if (ex.setup.mode === "dice") {
+      STATE.activeModule = "opposite";
+      STATE.savedViews = ex.setup.views.map(v => ({...v}));
+    } else if (ex.setup.mode === "voxel") {
+      STATE.activeModule = "layers";
+      STATE.voxelPreset = ex.setup.preset;
+      STATE.voxels = Array.from(buildPresetVoxels(ex.setup.preset));
+    }
+    saveState();
+    renderAll();
+    showToast("Loaded: " + (STATE.lang === "te" ? ex.titleTe : ex.titleEn));
+  }
+
+  function renderInspector() {
+    const t = I18N[STATE.lang];
+    const isTe = STATE.lang === "te";
+    const sr = document.getElementById("sidebarRight");
+    const curFaces = getOrientedLabels(STATE.diceOrientation, STATE.diceBaseFaces);
+    const selCube = SCENE_CUBES.find(c => c.id === STATE.selectedCubeId);
+
+    sr.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">${t.inspectorTitle}</div>
+        <table class="inspector-table">
+          <tr><th>${t.dimensions}</th><td>${STATE.activeModule==="cutting" ? `${STATE.cutX}×${STATE.cutY}×${STATE.cutZ}` : `${STATE.cubeN}×${STATE.cubeN}×${STATE.cubeN}`}</td></tr>
+          <tr><th>Selected Face</th><td><span class="tag cyan">${t.faces[STATE.selectedFace]}</span></td></tr>
+          <tr><th>Opposite</th><td><span class="tag red">${t.faces[OPPOSITE_KEY[STATE.selectedFace]]}</span></td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-title">${t.faceLabelsTitle}</div>
+        <table class="inspector-table">
+          ${FACE_KEYS.map(fk => `<tr><td>${t.faces[fk]}</td><td><strong>${curFaces[fk]}</strong></td></tr>`).join("")}
+        </table>
+      </div>
+      ${selCube && selCube.meta ? `
+        <div class="panel">
+          <div class="panel-title">${t.selectedCube}</div>
+          <div style="font-size:12px;">
+            <div>Grid: (${selCube.meta.x}, ${selCube.meta.y}, ${selCube.meta.z})</div>
+            <div>Role: <span class="tag green">${t.roles[selCube.meta.role]}</span></div>
+            <div>Painted Faces: <strong>${selCube.meta.paintedCount}</strong> (${selCube.meta.paintedFaces.join(", ") || "None"})</div>
+          </div>
+        </div>
+      ` : ""}
+      <div class="panel">
+        <div class="panel-title">${t.shortcutCard}</div>
+        <p style="font-size:12px;color:var(--text-muted);">
+          ${(() => {
+            const scMap = { fundamentals:0, painted:1, cutting:0, classification:2, partial:13, interior:4, dice_fund:12, dice_rot:8, opposite:6, adjacent:7, visible:14, multiview:9, counting:5, hidden:10, layers:5, construction:11 };
+            const sc = SHORTCUTS_DATA[scMap[STATE.activeModule] ?? 0] || SHORTCUTS_DATA[0];
+            return isTe ? sc.fastTe : sc.fastEn;
+          })()}
+        </p>
+      </div>
+    `;
+  }
+
+  function renderBottomStepEngine() {
+    const t = I18N[STATE.lang];
+    const isTe = STATE.lang === "te";
+    const ex = WORKED_EXAMPLES.find(e => e.id === STATE.activeExampleId) || WORKED_EXAMPLES[0];
+    const steps = STATE.methodTab === "trad"
+      ? (isTe ? (ex.tradStepsTe || ex.stepsTe) : (ex.tradStepsEn || ex.stepsEn))
+      : (isTe ? ex.stepsTe : ex.stepsEn);
+    const el = document.getElementById("bottomStepPanel");
+
+    el.innerHTML = `
+      <div class="panel-title">
+        <span>${t.stepEngineTitle} — ${isTe ? ex.titleTe : ex.titleEn}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btnPrevStep">${t.prevStep}</button>
+          <button id="btnNextStep" class="primary">${t.nextStep}</button>
+          <button id="btnAllSteps">${t.showFull}</button>
+          <button id="btnResetSteps">${t.resetSteps}</button>
+        </div>
+      </div>
+      <p style="font-size:12.5px;margin-bottom:8px;"><strong>${isTe?"సమస్య":"Problem"}:</strong> ${isTe ? ex.problemTe : ex.problemEn}</p>
+      <div class="tabs">
+        <button class="${STATE.methodTab==="fast"?"active":""}" id="tabFast">${t.fastMethod} (~${ex.fastTime})</button>
+        <button class="${STATE.methodTab==="trad"?"active":""}" id="tabTrad">${t.tradMethod} (~${ex.tradTime})</button>
+      </div>
+      <div>
+        ${steps.map((st, idx) => {
+          if (!STATE.showAllSteps && idx > STATE.activeStepIdx) return "";
+          return `<div class="step-card ${idx === STATE.activeStepIdx ? "active-step" : ""}">
+            <span class="tag cyan">Step ${idx + 1}</span> &nbsp; ${st}
+          </div>`;
+        }).join("")}
+      </div>
+    `;
+
+    document.getElementById("btnPrevStep").addEventListener("click", () => {
+      STATE.activeStepIdx = Math.max(0, STATE.activeStepIdx - 1);
+      STATE.showAllSteps = false;
+      renderBottomStepEngine();
+    });
+    document.getElementById("btnNextStep").addEventListener("click", () => {
+      STATE.activeStepIdx = Math.min(steps.length - 1, STATE.activeStepIdx + 1);
+      renderBottomStepEngine();
+    });
+    document.getElementById("btnAllSteps").addEventListener("click", () => {
+      STATE.showAllSteps = !STATE.showAllSteps;
+      renderBottomStepEngine();
+    });
+    document.getElementById("btnResetSteps").addEventListener("click", () => {
+      STATE.activeStepIdx = 0; STATE.showAllSteps = false;
+      renderBottomStepEngine();
+    });
+    document.getElementById("tabFast").addEventListener("click", () => { STATE.methodTab = "fast"; STATE.activeStepIdx = 0; renderBottomStepEngine(); });
+    document.getElementById("tabTrad").addEventListener("click", () => { STATE.methodTab = "trad"; STATE.activeStepIdx = 0; renderBottomStepEngine(); });
+  }
+
+  // =========================================================================
+  // 11. AUTOMATED MATHEMATICAL & GEOMETRICAL VERIFICATION SUITE
+  // =========================================================================
+  function runVerificationSuite() {
+    const tests = [];
+    function check(name, cond, detail) {
+      tests.push({ name, pass: !!cond, detail });
+    }
+
+    // A. Cube Geometry
+    check("Cube Properties (6 faces, 12 edges, 8 vertices)", FACE_KEYS.length === 6 && Object.keys(OPPOSITE_KEY).length === 6, "6 faces & opposite pairs verified");
+
+    // B. 24 Proper Rotational Orientations
+    const allDet1 = ORIENTATIONS_24.every(R => mat3Det(R) === 1);
+    check("24 Proper Rotational Orientations (det=+1, no reflections)", ORIENTATIONS_24.length === 24 && allDet1, `Count = ${ORIENTATIONS_24.length}`);
+
+    // C. Multi-view Dice Inference
+    const mvValid = analyzeDiceViews([{ Top: "1", Front: "2", Right: "3" }, { Top: "1", Front: "4", Right: "5" }]);
+    check("Multi-View Dice Inference (2 views)", mvValid.consistent && mvValid.oppositePairs["2"] === "4" && mvValid.oppositePairs["3"] === "5", "2↔4, 3↔5 deduced");
+    const mvInconsistent = analyzeDiceViews([{ Top: "1", Front: "2", Right: "3" }, { Top: "1", Front: "2", Right: "6" }]);
+    check("Multi-View Inconsistency Detection", !mvInconsistent.consistent, "Correctly rejected impossible views");
+
+    // D. Painted Cube Classification (n=1,2,3,4,5)
+    const full6 = { Top:"#f00", Bottom:"#f00", Front:"#f00", Back:"#f00", Left:"#f00", Right:"#f00" };
+    const p1 = computePaintedSubdivision(1,1,1,full6);
+    check("Painted Cube n=1 Special Case", p1.total === 1 && p1.counts[6] === 1, "1 cube with 6 painted faces");
+    const p3 = computePaintedSubdivision(3,3,3,full6);
+    check("Painted Cube n=3 (8,12,6,1 = 27)", p3.counts[3]===8 && p3.counts[2]===12 && p3.counts[1]===6 && p3.counts[0]===1, "8+12+6+1=27");
+    const p4 = computePaintedSubdivision(4,4,4,full6);
+    check("Painted Cube n=4 (8,24,24,8 = 64)", p4.counts[3]===8 && p4.counts[2]===24 && p4.counts[1]===24 && p4.counts[0]===8, "8+24+24+8=64");
+    const p5 = computePaintedSubdivision(5,5,5,full6);
+    check("Painted Cube n=5 (8,36,54,27 = 125)", p5.counts[3]===8 && p5.counts[2]===36 && p5.counts[1]===54 && p5.counts[0]===27, "8+36+54+27=125");
+
+    // E. Partial Painting (2 adjacent faces on 3x3x3)
+    const adj2 = computePaintedSubdivision(3,3,3,{ Top:"#f00", Bottom:null, Front:"#f00", Back:null, Left:null, Right:null });
+    check("Partial Painting (2 Adj Faces on 3×3×3)", adj2.counts[2]===3 && adj2.counts[1]===12 && adj2.counts[0]===12, "2-face=3, 1-face=12, 0-face=12");
+
+    // F. Layer & Hidden Cube Counting
+    const stair = analyzeVoxelArrangement(buildPresetVoxels("staircase"), [0, 0, 1]);
+    check("4-Layer Staircase Count (16+12+8+4=40)", stair.total === 40 && stair.hiddenCount > 0, `Total=${stair.total}, Hidden from Front=${stair.hiddenCount}`);
+
+    // G. Visible vs Exposed Surfaces (5-cube cluster: 5*6 - 4*2 = 22 exposed)
+    const visRes = analyzeVoxelArrangement(new Set(["0,0,0","1,0,0","0,1,0","-1,0,0","0,0,1"]), [0, 0, 1]);
+    check("Visible vs Exposed Faces (5-cube cluster)", visRes.exposedSurfaceFaces === 22 && visRes.cameraVisibleFaces < 22, `Exposed=${visRes.exposedSurfaceFaces}, Front-Visible=${visRes.cameraVisibleFaces}`);
+
+    // H. Shortcut Library Completeness
+    check("15 Exam Shortcuts Complete (EN & TE)", SHORTCUTS_DATA.length === 15, `Count = ${SHORTCUTS_DATA.length}`);
+
+    // I. Bilingual I18N Completeness
+    const enKeys = Object.keys(I18N.en.modules).length;
+    const teKeys = Object.keys(I18N.te.modules).length;
+    check("Bilingual English & Telugu Coverage", enKeys === 23 && teKeys === 23, `${enKeys} modules in EN & TE`);
+
+    return tests;
+  }
+
+  // =========================================================================
+  // 12. TOPBAR & GLOBAL BINDINGS
+  // =========================================================================
+  function renderTopbarLabels() {
+    const t = I18N[STATE.lang];
+    document.getElementById("appTitle").textContent = t.appTitle;
+    document.getElementById("appSubtitle").textContent = t.appSub;
+    document.getElementById("btnLangEn").classList.toggle("active", STATE.lang === "en");
+    document.getElementById("btnLangTe").classList.toggle("active", STATE.lang === "te");
+    document.getElementById("btnProjToggle").textContent = STATE.projection === "perspective" ? t.perspective : t.orthographic;
+    document.getElementById("btnModeToggle").textContent = t[STATE.renderMode];
+    document.getElementById("btnExplodeToggle").textContent = t.explode;
+    document.getElementById("btnExplodeToggle").classList.toggle("active", STATE.exploded);
+    document.getElementById("btnLabelsToggle").textContent = t.labels;
+    document.getElementById("btnLabelsToggle").classList.toggle("active", STATE.showLabels);
+    document.getElementById("btnResetCam").textContent = t.resetView;
+    document.getElementById("btnVerifySuite").textContent = t.verifyBtn;
+    document.getElementById("hudStatus").textContent = useWebGL ? t.hudHelp : t.fallbackNotice;
+  }
+
+  function renderAll() {
+    renderTopbarLabels();
+    renderSidebar();
+    rebuildScene();
+    renderModuleContent();
+    renderInspector();
+    renderBottomStepEngine();
+  }
+
+  window.__goMod = function(id) {
+    STATE.activeModule = id;
+    saveState();
+    renderAll();
+  };
+
+  function init() {
+    initWebGL();
+    bindViewportEvents();
+
+    document.getElementById("btnToggleMenu").addEventListener("click", () => {
+      document.getElementById("sidebarLeft").classList.toggle("open");
+    });
+
+    document.getElementById("btnLangEn").addEventListener("click", () => { STATE.lang = "en"; saveState(); renderAll(); });
+    document.getElementById("btnLangTe").addEventListener("click", () => { STATE.lang = "te"; saveState(); renderAll(); });
+
+    document.getElementById("btnProjToggle").addEventListener("click", () => {
+      STATE.projection = STATE.projection === "perspective" ? "ortho" : "perspective";
+      saveState(); renderTopbarLabels();
+    });
+    document.getElementById("btnModeToggle").addEventListener("click", () => {
+      const order = ["solid", "wireframe", "transparent"];
+      STATE.renderMode = order[(order.indexOf(STATE.renderMode) + 1) % 3];
+      saveState(); renderTopbarLabels(); rebuildScene();
+    });
+    document.getElementById("btnExplodeToggle").addEventListener("click", () => {
+      STATE.exploded = !STATE.exploded;
+      saveState(); renderTopbarLabels(); rebuildScene();
+    });
+    document.getElementById("btnLabelsToggle").addEventListener("click", () => {
+      STATE.showLabels = !STATE.showLabels;
+      saveState(); renderTopbarLabels();
+    });
+    document.getElementById("btnResetCam").addEventListener("click", () => {
+      CAM.panX = 0; CAM.panY = 0; CAM.targetDist = 7.5; setCameraPreset("iso");
+    });
+    document.getElementById("btnZoomIn").addEventListener("click", () => { CAM.targetDist = Math.max(2.5, CAM.targetDist - 1.0); });
+    document.getElementById("btnZoomOut").addEventListener("click", () => { CAM.targetDist = Math.min(20, CAM.targetDist + 1.0); });
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    document.querySelectorAll("#camPresets button").forEach(b => {
+      b.addEventListener("click", () => setCameraPreset(b.dataset.cam));
+    });
+
+    document.getElementById("btnMarkComplete").addEventListener("click", () => {
+      const idx = STATE.completedModules.indexOf(STATE.activeModule);
+      if (idx >= 0) STATE.completedModules.splice(idx, 1);
+      else STATE.completedModules.push(STATE.activeModule);
+      saveState(); renderSidebar(); renderModuleContent();
+    });
+
+    document.getElementById("btnBookmarkMod").addEventListener("click", () => {
+      const m = I18N[STATE.lang].modules[STATE.activeModule];
+      STATE.notebook.unshift({ id: Date.now(), topic: STATE.activeModule, title: m.name, note: m.desc, mastered: false });
+      saveState(); showToast("Bookmarked to Mistake & Revision Notebook!");
+    });
+
+    // Verification Modal
+    document.getElementById("btnVerifySuite").addEventListener("click", () => {
+      const results = runVerificationSuite();
+      const passed = results.filter(r => r.pass).length;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="step-card active-step" style="margin-bottom:12px;">
+          <strong>Result: ${passed} / ${results.length} Automated Geometrical & Mathematical Tests Passed</strong>
+        </div>
+        ${results.map(r => `
+          <div class="step-card" style="display:flex;justify-content:space-between;align-items:center;">
+            <div><strong>${r.name}</strong><div style="font-size:11.5px;color:var(--text-muted);">${r.detail}</div></div>
+            <span class="tag ${r.pass ? "green" : "red"}">${r.pass ? "PASS" : "FAIL"}</span>
+          </div>
+        `).join("")}
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+          <button id="btnResetAllProgress" class="danger">Reset All Saved Progress</button>
+        </div>
+      `;
+      document.getElementById("verifyModal").classList.add("open");
+      document.getElementById("btnResetAllProgress").addEventListener("click", () => {
+        try { localStorage.removeItem("aptitude_cubes_dice_v1"); } catch (e) {}
+        STATE = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        document.getElementById("verifyModal").classList.remove("open");
+        renderAll();
+        showToast("Progress reset.");
+      });
+    });
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      document.getElementById("verifyModal").classList.remove("open");
+    });
+
+    // Run startup self-verification
+    const bootTests = runVerificationSuite();
+    if (bootTests.some(t => !t.pass)) {
+      console.error("Verification failed:", bootTests.filter(t => !t.pass));
+    }
+
+    renderAll();
+    requestAnimationFrame(renderScene);
+  }
+
+  window.addEventListener("load", init);
+})();
+</script>
+
+<a href="index.html" style="position:fixed;bottom:16px;right:16px;background:#2563eb;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,0.3);z-index:9999;">&larr; Back to Portal</a>
+</body>
+</html>

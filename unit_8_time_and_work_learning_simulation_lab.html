@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNIT 8 – TIME AND WORK | Complete Aptitude Learning & Simulation Lab</title>
+<style>
+/* ==========================================================================
+   1. CSS VARIABLES & THEME SYSTEM (LIGHT / DARK / HANDWRITTEN NOTEBOOK)
+   ========================================================================== */
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-alt: #eef3f9;
+  --text: #1a2332;
+  --text-muted: #52627a;
+  --border: #d6e0ec;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #dbeafe;
+  --accent: #0d9488;
+  --accent-soft: #ccfbf1;
+  --warn: #d97706;
+  --warn-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+  --radius: 12px;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Telugu', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-hand: 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Sans MS', cursive;
+  --notebook-bg: #fffdf5;
+  --notebook-line: #d4e4f7;
+  --notebook-margin: #f2a6a6;
+  --notebook-ink: #1e3a8a;
+  --read-size: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-alt: #273449;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.18);
+  --accent: #14b8a6;
+  --accent-soft: rgba(20, 184, 166, 0.18);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.18);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.18);
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.18);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  --notebook-bg: #1c2433;
+  --notebook-line: #2e3b52;
+  --notebook-margin: #7f1d1d;
+  --notebook-ink: #93c5fd;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ==========================================================================
+   2. HEADER & NAVIGATION
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 0.65rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.brand-title h1 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.brand-title span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sk-monogram {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font-hand);
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: grid;
+  place-items: center;
+  letter-spacing: -0.03em;
+  user-select: none;
+  margin-left: 0.25rem;
+}
+
+/* ==========================================================================
+   3. BUTTONS, BADGES, CARDS & HANDWRITTEN NOTEBOOK STYLE
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.btn:hover { background: var(--surface-alt); border-color: var(--primary); }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); color: #fff; }
+.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-accent:hover { opacity: 0.9; color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn-danger:hover { opacity: 0.9; color: #fff; }
+.btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
+.btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.badge-accent { background: var(--accent-soft); color: var(--accent); }
+.badge-warn { background: var(--warn-soft); color: var(--warn); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-success { background: var(--success-soft); color: var(--success); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+/* Handwritten Notebook Style Card */
+.notebook-card {
+  background-color: var(--notebook-bg);
+  background-image:
+    linear-gradient(90deg, transparent 42px, var(--notebook-margin) 42px, var(--notebook-margin) 44px, transparent 44px),
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--notebook-line) 28px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem 1.25rem 3.5rem;
+  margin: 1rem 0;
+  font-family: var(--font-hand);
+  color: var(--notebook-ink);
+  line-height: 28px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.notebook-card h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.35rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.notebook-card .formula-box {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  display: inline-block;
+  margin: 0.2rem 0;
+}
+
+/* ==========================================================================
+   4. LAYOUT & VIEWS
+   ========================================================================== */
+.main-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.view-section { display: none; animation: fadeIn 0.2s ease; }
+.view-section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.hero-banner {
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hero-banner h2 { font-size: 1.65rem; font-weight: 800; margin-bottom: 0.35rem; }
+.hero-banner p { opacity: 0.92; max-width: 720px; font-size: 0.98rem; }
+
+.hero-stats {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: rgba(255,255,255,0.14);
+  backdrop-filter: blur(4px);
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  text-align: center;
+  min-width: 100px;
+}
+
+.stat-pill .val { font-size: 1.35rem; font-weight: 800; display: block; }
+.stat-pill .lbl { font-size: 0.72rem; opacity: 0.88; }
+
+/* 23-Module Dashboard Grid */
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 1rem;
+}
+
+.module-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  position: relative;
+}
+
+.module-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+  box-shadow: 0 8px 20px rgba(29, 78, 216, 0.12);
+}
+
+.module-num {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  width: fit-content;
+}
+
+.module-card h3 { font-size: 0.98rem; font-weight: 700; }
+.module-card p { font-size: 0.82rem; color: var(--text-muted); }
+
+/* ==========================================================================
+   5. THEORY READING ROOM
+   ========================================================================== */
+.theory-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.toc-sidebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+
+.toc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+  transition: background 0.15s;
+}
+
+.toc-item:hover { background: var(--surface-alt); }
+.toc-item.active { background: var(--primary); color: #fff; font-weight: 700; }
+
+.reading-pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  font-size: var(--read-size);
+}
+
+.reading-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.progress-bar-wrap {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 0.3s ease;
+}
+
+.theory-section-block {
+  margin-bottom: 1.5rem;
+}
+
+.theory-section-block h3 {
+  font-size: 1.15em;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+  border-bottom: 2px solid var(--primary-soft);
+  padding-bottom: 0.25rem;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+.compare-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+/* ==========================================================================
+   6. FORMS, INPUTS, TABS & SIMULATORS
+   ========================================================================== */
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--text-muted);
+}
+
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--primary);
+  border-color: var(--primary);
+}
+
+/* Interactive Range Slide Bars (Light/Dark & Touch-Friendly) */
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+  gap: 0.5rem;
+}
+
+.slider-val-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+  margin: 0.25rem 0 0.4rem;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.result-box {
+  background: var(--surface-alt);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.sim-stage {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+/* Water Tank SVG Container */
+.tank-container {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+/* Exam Palette */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 0.4rem;
+}
+
+.palette-btn {
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+.palette-btn.answered { background: var(--success); color: #fff; border-color: var(--success); }
+.palette-btn.marked { background: var(--warn); color: #fff; border-color: var(--warn); }
+.palette-btn.current { outline: 2px solid var(--primary); }
+
+/* Custom Modal (No alert/confirm) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: none;
+  place-items: center;
+  z-index: 999;
+  padding: 1rem;
+}
+.modal-overlay.open { display: grid; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-width: 460px;
+  width: 100%;
+  padding: 1.5rem;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #1e293b;
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  z-index: 1000;
+  display: none;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .theory-layout { grid-template-columns: 1fr; }
+  .toc-sidebar { position: static; max-height: 260px; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .tank-container { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .app-header, .toc-sidebar, .reading-toolbar, .no-print { display: none !important; }
+  .reading-pane { border: none; padding: 0; }
+  body { background: #fff; color: #000; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========================================================================
+     HEADER BAR
+     ======================================================================== -->
+<header class="app-header">
+  <div class="brand-group" onclick="navigateTo('dashboard')">
+    <div class="brand-icon">U8</div>
+    <div class="brand-title">
+      <h1 data-i18n="appTitle">UNIT 8 – TIME AND WORK</h1>
+      <span data-i18n="appSub">Complete Aptitude Learning & Simulation Lab</span>
+    </div>
+  </div>
+
+  <div class="header-controls">
+    <button class="btn btn-sm" onclick="navigateTo('dashboard')" data-i18n="navHome">🏠 Dashboard</button>
+    <button class="btn btn-sm" id="langToggleBtn" onclick="toggleLanguage()">🌐 తెలుగు</button>
+    <button class="btn btn-sm" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark</button>
+    <button class="btn btn-sm" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+    <div class="sk-monogram" title="Sk">Sk</div>
+  </div>
+</header>
+
+<!-- ========================================================================
+     MAIN CONTAINER
+     ======================================================================== -->
+<main class="main-container">
+
+  <!-- 1. DASHBOARD VIEW -->
+  <section id="view-dashboard" class="view-section active">
+    <div class="hero-banner">
+      <div>
+        <h2 data-i18n="dashHeading">UNIT 8 – TIME AND WORK</h2>
+        <p data-i18n="dashSubtitle">Understand Work Rates, Master Efficiency Calculations and Solve Competitive Examination Problems Faster.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <span class="val" id="dashChaptersDone">0/13</span>
+          <span class="lbl" data-i18n="statChapters">Chapters Read</span>
+        </div>
+        <div class="stat-pill">
+          <span class="val" id="dashAccuracy">0%</span>
+          <span class="lbl" data-i18n="statAccuracy">Accuracy</span>
+        </div>
+        <div class="stat-pill">
+          <span class="val" id="dashSolved">0</span>
+          <span class="lbl" data-i18n="statSolved">Solved</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="module-grid" id="dashboardGrid"></div>
+  </section>
+
+  <!-- 2. THEORY & READING ROOM -->
+  <section id="view-theory" class="view-section">
+    <div class="theory-layout">
+      <aside class="toc-sidebar">
+        <input type="text" id="theorySearch" placeholder="Search theory..." oninput="filterTheoryTOC()" style="margin-bottom:0.75rem;">
+        <div id="tocList"></div>
+      </aside>
+      <article class="reading-pane" id="readingPane">
+        <div class="reading-toolbar">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="prevChapter()">⬅ Prev</button>
+            <button class="btn btn-sm" onclick="nextChapter()">Next ➡</button>
+            <button class="btn btn-sm" id="btnBookmarkCh" onclick="toggleBookmarkChapter()">🔖 Bookmark</button>
+            <button class="btn btn-sm btn-accent" id="btnCompleteCh" onclick="toggleCompleteChapter()">✔ Mark Completed</button>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <button class="btn btn-sm" onclick="adjustFont(-2)">A-</button>
+            <button class="btn btn-sm" onclick="adjustFont(2)">A+</button>
+            <button class="btn btn-sm" onclick="window.print()">🖨 Print</button>
+          </div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="theoryProgressFill" style="width:0%"></div></div>
+        <div id="chapterContent"></div>
+
+        <!-- Personal Chapter Notes -->
+        <div class="card no-print" style="margin-top:1.5rem;background:var(--surface-alt);">
+          <h4 style="margin-bottom:0.5rem;" data-i18n="personalNotes">📝 Personal Chapter Notes (Saved Offline)</h4>
+          <textarea id="chapterNotesInput" rows="3" placeholder="Write your own notes, formulas, or reminders for this chapter..."></textarea>
+          <button class="btn btn-primary btn-sm" style="margin-top:0.5rem;" onclick="saveChapterNote()">💾 Save Note</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. INTERACTIVE VISUAL SIMULATION LAB -->
+  <section id="view-simulators" class="view-section">
+    <div class="card">
+      <h2 style="margin-bottom:0.75rem;" data-i18n="simTitle">🧪 Interactive Visual Learning & Simulation Lab</h2>
+      <div class="tabs-bar" id="simTabs">
+        <button class="btn active" onclick="openSimTab('race', this)">🏁 Worker Race</button>
+        <button class="btn" onclick="openSimTab('construction', this)">🏗️ Construction Site</button>
+        <button class="btn" onclick="openSimTab('alternate', this)">🔄 Alternate-Day Challenge</button>
+        <button class="btn" onclick="openSimTab('tank', this)">🚰 Water Tank Lab</button>
+        <button class="btn" onclick="openSimTab('wages', this)">💰 Wage Challenge</button>
+        <button class="btn" onclick="openSimTab('timeline', this)">📊 Timeline & Efficiency</button>
+      </div>
+      <div id="simContainer"></div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE WORK CALCULATOR CENTRE -->
+  <section id="view-calculators" class="view-section">
+    <div class="card">
+      <h2 style="margin-bottom:0.75rem;" data-i18n="calcTitle">🧮 Interactive Work Calculator Centre</h2>
+      <div class="tabs-bar" id="calcTabs">
+        <button class="btn active" onclick="openCalcTab('individual', this)">Individual Work</button>
+        <button class="btn" onclick="openCalcTab('combined', this)">Combined (2–10 Workers)</button>
+        <button class="btn" onclick="openCalcTab('stages', this)">Joining / Leaving</button>
+        <button class="btn" onclick="openCalcTab('efficiency', this)">Efficiency & % Diff</button>
+        <button class="btn" onclick="openCalcTab('wages', this)">Work & Wages (₹)</button>
+        <button class="btn" onclick="openCalcTab('alternate', this)">Alternate Days</button>
+        <button class="btn" onclick="openCalcTab('mwc', this)">Men/Women/Children</button>
+        <button class="btn" onclick="openCalcTab('pipes', this)">Pipes & Leakage</button>
+        <button class="btn" onclick="openCalcTab('partnership', this)">Work Partnership</button>
+      </div>
+      <div id="calcContainer"></div>
+    </div>
+  </section>
+
+  <!-- 5. SHORTCUT COMMAND CENTRE -->
+  <section id="view-shortcuts" class="view-section">
+    <div class="card">
+      <h2 style="margin-bottom:0.5rem;" data-i18n="shortcutTitle">⚡ Competitive Examination Shortcut Command Centre</h2>
+      <p style="color:var(--text-muted);margin-bottom:1rem;" data-i18n="shortcutSub">Master the LCM Total-Work Method, Alternate-Day Cycles, and Net Pipe Rates with derivations and validity conditions.</p>
+      <div id="shortcutsContainer"></div>
+    </div>
+  </section>
+
+  <!-- 6. PRACTICE QUESTION BANK & COMMON MISTAKES -->
+  <section id="view-practice" class="view-section">
+    <div class="card">
+      <div class="tabs-bar">
+        <button class="btn active" id="tabPracticeBank" onclick="switchPracticeMode('bank')">📚 Practice Question Bank</button>
+        <button class="btn" id="tabCommonMistakes" onclick="switchPracticeMode('mistakes')">⚠️ 20 Common Mistakes & Concept Checker</button>
+        <button class="btn" id="tabMistakeNotebook" onclick="switchPracticeMode('notebook')">📓 My Mistake Notebook</button>
+      </div>
+      <div id="practiceContainer"></div>
+    </div>
+  </section>
+
+  <!-- 7. SPEED CALCULATION ARENA -->
+  <section id="view-speed" class="view-section">
+    <div class="card">
+      <h2 style="margin-bottom:0.75rem;" data-i18n="speedTitle">⏱️ Speed Calculation Arena</h2>
+      <div id="speedContainer"></div>
+    </div>
+  </section>
+
+  <!-- 8. COMPETITIVE EXAMINATION SIMULATOR -->
+  <section id="view-exam" class="view-section">
+    <div class="card">
+      <h2 style="margin-bottom:0.75rem;" data-i18n="examTitle">📝 Competitive Examination Simulator</h2>
+      <div id="examContainer"></div>
+    </div>
+  </section>
+
+  <!-- 9. FORMULA BOOK -->
+  <section id="view-formulas" class="view-section">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+        <h2 data-i18n="formulaTitle">📖 Handwritten Formula Book</h2>
+        <div style="display:flex;gap:0.5rem;">
+          <input type="text" id="formulaSearch" placeholder="Search formula..." oninput="renderFormulaBook()" style="width:200px;">
+          <button class="btn btn-accent btn-sm" onclick="toggleFlashcardMode()" id="btnFlashcard">🃏 Quick Revision Mode</button>
+          <button class="btn btn-sm" onclick="window.print()">🖨 Print</button>
+        </div>
+      </div>
+      <div id="formulaContainer"></div>
+    </div>
+  </section>
+
+  <!-- 10. PERFORMANCE ANALYTICS & SELF-TEST SUITE -->
+  <section id="view-analytics" class="view-section">
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+        <h2 data-i18n="analyticsTitle">📈 Personal Performance Analytics & Offline Backup</h2>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="exportProgressJSON()">⬇ Export JSON</button>
+          <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">⬆ Import JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgressJSON(event)">
+          <button class="btn btn-sm" onclick="exportExamCSV()">📊 Export Exam CSV</button>
+          <button class="btn btn-danger btn-sm" onclick="openConfirmModal('Reset all progress, notes, bookmarks, and exam history?', resetAllProgress)">🗑 Reset Progress</button>
+        </div>
+      </div>
+      <div id="analyticsContainer"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h3>🔬 Automated Mathematical Validation & Self-Test Suite</h3>
+        <button class="btn btn-primary btn-sm" onclick="runMathSelfTests()">▶ Run All Validation Tests</button>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem;">Verifies LCM, Fractions, Combined Work, Alternate Days (A vs B start), Joining/Leaving, Men/Women/Children, Wages, Pipes/Inlets/Outlets/Leakage, and Boundary Rejections.</p>
+      <div id="selfTestResults"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:0.5rem;">Confirmation</h3>
+    <p id="confirmModalMsg" style="color:var(--text-muted);margin-bottom:1.25rem;"></p>
+    <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+      <button class="btn" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn btn-primary" id="confirmModalYes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   1. SAFE ARITHMETIC & MATHEMATICAL ENGINE (ZERO eval())
+   ========================================================================== */
+const MathEngine = {
+  gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b !== 0) { const t = b; b = a % b; a = t; }
+    return a || 1;
+  },
+  lcm(a, b) {
+    if (a <= 0 || b <= 0) return 0;
+    return Math.abs(Math.round(a * b)) / this.gcd(a, b);
+  },
+  lcmArray(arr) {
+    const valid = arr.map(x => Math.round(x)).filter(x => x > 0);
+    if (!valid.length) return 1;
+    return valid.reduce((acc, v) => this.lcm(acc, v), valid[0]);
+  },
+  round(n, dec = 2) {
+    const p = Math.pow(10, dec);
+    return Math.round((n + Number.EPSILON) * p) / p;
+  },
+  // Safely parse decimals ("7.2"), fractions ("36/5"), or mixed numbers ("7 1/5") without eval()
+  parseFractionOrNumber(input) {
+    if (typeof input === 'number') return Number.isFinite(input) ? input : NaN;
+    const s = String(input || '').trim();
+    if (!s) return NaN;
+    // Mixed number: e.g. "13 1/4"
+    const mixed = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+    if (mixed) {
+      const whole = Number(mixed[1]), num = Number(mixed[2]), den = Number(mixed[3]);
+      if (den === 0) return NaN;
+      return whole >= 0 ? whole + num / den : whole - num / den;
+    }
+    // Simple fraction: e.g. "36/5"
+    const frac = s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)$/);
+    if (frac) {
+      const num = Number(frac[1]), den = Number(frac[2]);
+      if (den === 0) return NaN;
+      return num / den;
+    }
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  },
+  toMixedFraction(value, maxDen = 60) {
+    if (!Number.isFinite(value)) return '0';
+    const whole = Math.floor(value + 1e-9);
+    const frac = value - whole;
+    if (frac < 1e-6) return `${whole}`;
+    let bestNum = 1, bestDen = 1, bestErr = Math.abs(frac - 1);
+    for (let d = 1; d <= maxDen; d++) {
+      const n = Math.round(frac * d);
+      const err = Math.abs(frac - n / d);
+      if (err < bestErr - 1e-9) {
+        bestErr = err; bestNum = n; bestDen = d;
+      }
+    }
+    const g = this.gcd(bestNum, bestDen);
+    bestNum /= g; bestDen /= g;
+    if (bestNum === bestDen) return `${whole + 1}`;
+    return whole > 0 ? `${whole} ${bestNum}/${bestDen}` : `${bestNum}/${bestDen}`;
+  },
+  validatePositive(val, name = 'Value') {
+    const n = Number(val);
+    if (val === '' || val === null || val === undefined || !Number.isFinite(n) || n <= 0) {
+      throw new Error(`${name} must be a positive number (> 0).`);
+    }
+    return n;
+  },
+  validateNonNegative(val, name = 'Value') {
+    const n = Number(val);
+    if (val === '' || val === null || val === undefined || !Number.isFinite(n) || n < 0) {
+      throw new Error(`${name} must be 0 or greater.`);
+    }
+    return n;
+  },
+  combinedTime(daysArr) {
+    if (!daysArr.length) throw new Error('At least one worker required.');
+    let rateSum = 0;
+    for (const d of daysArr) {
+      const v = this.validatePositive(d, 'Completion time');
+      rateSum += 1 / v;
+    }
+    return { rate: rateSum, time: 1 / rateSum };
+  },
+  alternateDays(daysA, daysB, startFirst = 'A') {
+    const a = this.validatePositive(daysA, 'A days');
+    const b = this.validatePositive(daysB, 'B days');
+    const totalWork = (Number.isInteger(a) && Number.isInteger(b)) ? this.lcm(a, b) : this.round(a * b, 4);
+    const effA = totalWork / a;
+    const effB = totalWork / b;
+    const cycleWork = effA + effB;
+    const fullCycles = Math.floor((totalWork + 1e-9) / cycleWork);
+    let done = fullCycles * cycleWork;
+    let days = fullCycles * 2;
+    const seq = startFirst === 'A' ? [['A', effA], ['B', effB]] : [['B', effB], ['A', effA]];
+    let remaining = Math.max(0, totalWork - done);
+    let finishingWorker = startFirst === 'A' ? 'B' : 'A';
+    const tailLog = [];
+    if (remaining > 1e-7) {
+      for (const [w, eff] of seq) {
+        if (remaining <= eff + 1e-7) {
+          const part = remaining / eff;
+          days += part;
+          finishingWorker = w;
+          tailLog.push({ day: Math.ceil(days), worker: w, work: this.round(remaining, 2), fraction: this.round(part, 4) });
+          remaining = 0;
+          break;
+        } else {
+          remaining -= eff;
+          days += 1;
+          tailLog.push({ day: days, worker: w, work: this.round(eff, 2), fraction: 1 });
+        }
+      }
+    }
+    return {
+      totalWork: this.round(totalWork, 2),
+      effA: this.round(effA, 4),
+      effB: this.round(effB, 4),
+      cycleWork: this.round(cycleWork, 4),
+      fullCycles,
+      totalDays: this.round(days, 4),
+      exactMixed: this.toMixedFraction(days),
+      finishingWorker,
+      tailLog
+    };
+  },
+  pipesNet(inlets, outlets) {
+    let inRate = 0, outRate = 0;
+    inlets.forEach(t => { if (Number.isFinite(t) && t > 0) inRate += 1 / t; });
+    outlets.forEach(t => { if (Number.isFinite(t) && t > 0) outRate += 1 / t; });
+    const netRate = inRate - outRate;
+    return {
+      inRate, outRate, netRate,
+      canFill: netRate > 1e-9,
+      isZero: Math.abs(netRate) <= 1e-9,
+      timeToFill: netRate > 1e-9 ? 1 / netRate : null,
+      timeToEmpty: netRate < -1e-9 ? 1 / Math.abs(netRate) : null
+    };
+  },
+  wageDistribution(totalWages, workers) {
+    const W = this.validatePositive(totalWages, 'Total Wages');
+    let totalContrib = 0;
+    const contribs = workers.map(w => {
+      const e = this.validatePositive(w.eff, 'Efficiency');
+      const d = this.validateNonNegative(w.days, 'Days');
+      const c = e * d;
+      totalContrib += c;
+      return { ...w, contrib: c };
+    });
+    if (totalContrib <= 0) throw new Error('Total work contribution must be > 0.');
+    // Compute GCD-simplified integer ratio
+    const scaled = contribs.map(c => Math.round(c.contrib * 100));
+    const g = scaled.reduce((acc, v) => this.gcd(acc, v), scaled[0]) || 1;
+    let runningSum = 0;
+    return contribs.map((c, idx) => {
+      let share = this.round((W * c.contrib) / totalContrib, 2);
+      if (idx === contribs.length - 1) {
+        share = this.round(W - runningSum, 2);
+      } else {
+        runningSum += share;
+      }
+      return {
+        ...c,
+        ratioPart: Math.round((c.contrib * 100) / g),
+        share,
+        pct: this.round((c.contrib / totalContrib) * 100, 2)
+      };
+    });
+  }
+};
+
+/* ==========================================================================
+   2. STATE, BILINGUAL I18N & INDEXEDDB PERSISTENCE
+   ========================================================================== */
+const APP_STATE = {
+  lang: localStorage.getItem('u8_lang') || 'en',
+  theme: localStorage.getItem('u8_theme') || 'light',
+  fontSize: Number(localStorage.getItem('u8_font')) || 16,
+  currentView: 'dashboard',
+  currentChapter: 0,
+  currentSim: 'race',
+  currentCalc: 'individual',
+  practiceMode: 'bank',
+  flashcardMode: false,
+  db: null,
+  userData: {
+    completedChapters: [],
+    bookmarkedChapters: [],
+    bookmarkedFormulas: [],
+    notes: {},
+    mistakes: [],
+    practiceStats: { attempted: 0, correct: 0, totalTime: 0, byChapter: {} },
+    examHistory: []
+  }
+};
+
+const I18N = {
+  en: {
+    appTitle: 'UNIT 8 – TIME AND WORK',
+    appSub: 'Complete Aptitude Learning & Simulation Lab',
+    navHome: '🏠 Dashboard',
+    dashHeading: 'UNIT 8 – TIME AND WORK',
+    dashSubtitle: 'Understand Work Rates, Master Efficiency Calculations and Solve Competitive Examination Problems Faster.',
+    statChapters: 'Chapters Read',
+    statAccuracy: 'Accuracy',
+    statSolved: 'Solved',
+    personalNotes: '📝 Personal Chapter Notes (Saved Offline)',
+    simTitle: '🧪 Interactive Visual Learning & Simulation Lab',
+    calcTitle: '🧮 Interactive Work Calculator Centre',
+    shortcutTitle: '⚡ Competitive Examination Shortcut Command Centre',
+    shortcutSub: 'Master the LCM Total-Work Method, Alternate-Day Cycles, and Net Pipe Rates with derivations and validity conditions.',
+    speedTitle: '⏱️ Speed Calculation Arena',
+    examTitle: '📝 Competitive Examination Simulator',
+    formulaTitle: '📖 Handwritten Formula Book',
+    analyticsTitle: '📈 Personal Performance Analytics & Offline Backup'
+  },
+  te: {
+    appTitle: 'యూనిట్ 8 – కాలం మరియు పని (TIME AND WORK)',
+    appSub: 'సంపూర్ణ ఆప్టిట్యూడ్ లెర్నింగ్ & సిమ్యులేషన్ ల్యాబ్',
+    navHome: '🏠 డాష్‌బోర్డ్',
+    dashHeading: 'యూనిట్ 8 – కాలం మరియు పని (TIME AND WORK)',
+    dashSubtitle: 'పని చేసే వేగం (Work Rate) అర్థం చేసుకోండి, సామర్థ్యం (Efficiency) లెక్కింపుల్లో నైపుణ్యం సాధించండి మరియు పోటీ పరీక్షల ప్రశ్నలను వేగంగా పరిష్కరించండి.',
+    statChapters: 'చదివిన అధ్యాయాలు',
+    statAccuracy: 'ఖచ్చితత్వం',
+    statSolved: 'పరిష్కరించినవి',
+    personalNotes: '📝 వ్యక్తిగత అధ్యాయం నోట్స్ (ఆఫ్‌లైన్ సేవ్)',
+    simTitle: '🧪 ఇంటరాక్టివ్ విజువల్ లెర్నింగ్ & సిమ్యులేషన్ ల్యాబ్',
+    calcTitle: '🧮 ఇంటరాక్టివ్ పని కాలిక్యులేటర్ సెంటర్',
+    shortcutTitle: '⚡ పోటీ పరీక్షల షార్ట్‌కట్ కమాండ్ సెంటర్',
+    shortcutSub: 'LCM మొత్తం-పని పద్ధతి, మార్చి మార్చి చక్రాలు మరియు నికర పైపు వేగాలను సూత్రాలతో నేర్చుకోండి.',
+    speedTitle: '⏱️ స్పీడ్ కాలిక్యులేషన్ అరేనా',
+    examTitle: '📝 పోటీ పరీక్షల సిమ్యులేటర్',
+    formulaTitle: '📖 చేతివ్రాత సూత్రాల పుస్తకం (Formula Book)',
+    analyticsTitle: '📈 వ్యక్తిగత పనితీరు విశ్లేషణ & ఆఫ్‌లైన్ బ్యాకప్'
+  }
+};
+
+function t(en, te) {
+  return APP_STATE.lang === 'te' ? te : en;
+}
+
+/* IndexedDB Wrapper with Resilient LocalStorage Fallback */
+function initDB() {
+  return new Promise((resolve) => {
+    const loadFallback = () => {
+      try {
+        const raw = localStorage.getItem('u8_userData_fallback');
+        if (raw) APP_STATE.userData = { ...APP_STATE.userData, ...JSON.parse(raw) };
+      } catch (e) { /* ignore storage errors */ }
+      resolve();
+    };
+    try {
+      if (!window.indexedDB) { loadFallback(); return; }
+      const req = indexedDB.open('Unit8TimeWorkDB', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('store')) db.createObjectStore('store');
+      };
+      req.onsuccess = (e) => {
+        APP_STATE.db = e.target.result;
+        try {
+          const tx = APP_STATE.db.transaction('store', 'readonly');
+          const getReq = tx.objectStore('store').get('userData');
+          getReq.onsuccess = () => {
+            if (getReq.result) APP_STATE.userData = { ...APP_STATE.userData, ...getReq.result };
+            resolve();
+          };
+          getReq.onerror = loadFallback;
+        } catch { loadFallback(); }
+      };
+      req.onerror = loadFallback;
+    } catch { loadFallback(); }
+  });
+}
+
+function saveUserData() {
+  try {
+    localStorage.setItem('u8_userData_fallback', JSON.stringify(APP_STATE.userData));
+  } catch (e) { /* ignore quota errors */ }
+  if (APP_STATE.db) {
+    try {
+      const tx = APP_STATE.db.transaction('store', 'readwrite');
+      tx.objectStore('store').put(APP_STATE.userData, 'userData');
+    } catch (e) { /* fallback already saved */ }
+  }
+  updateDashboardStats();
+}
+
+/* ==========================================================================
+   3. 23 DASHBOARD MODULES
+   ========================================================================== */
+const MODULES = [
+  { id: 1, en: 'Theory and Reading Room', te: 'థియరీ మరియు రీడింగ్ రూమ్', descEn: 'Complete 13-chapter digital textbook with notes & derivations', descTe: '13 అధ్యాయాల పూర్తి పాఠ్యపుస్తకం, నోట్స్ & సూత్రాలు', action: () => openTheoryChapter(0) },
+  { id: 2, en: 'Introduction to Time and Work', te: 'కాలం మరియు పని పరిచయం', descEn: 'Ch 1: Meaning of Work, Time, Rate & Efficiency', descTe: 'అధ్యాయం 1: పని, సమయం, వేగం & సామర్థ్యం', action: () => openTheoryChapter(0) },
+  { id: 3, en: 'Basic Work and Efficiency', te: 'ప్రాథమిక పని మరియు సామర్థ్యం', descEn: 'Ch 2: One-day work, inverse ratio & % efficiency', descTe: 'అధ్యాయం 2: ఒక రోజు పని & విలోమ నిష్పత్తి', action: () => openTheoryChapter(1) },
+  { id: 4, en: 'Work Done by Individuals', te: 'వ్యక్తిగత పని (Individual Work)', descEn: 'Ch 3: Partial work, remaining work & fraction of days', descTe: 'అధ్యాయం 3: మిగిలిన పని & భిన్నం రోజులు', action: () => openTheoryChapter(2) },
+  { id: 5, en: 'Combined Work', te: 'కలిపి చేసే పని (Combined Work)', descEn: 'Ch 4: 2 & 3 workers together using LCM method', descTe: 'అధ్యాయం 4: ఇద్దరు/ముగ్గురు కలిసి పని చేయడం', action: () => openTheoryChapter(3) },
+  { id: 6, en: 'Work Completion Time', te: 'పని పూర్తయ్యే సమయం', descEn: 'Ch 5: Workers joining late & leaving early in stages', descTe: 'అధ్యాయం 5: మధ్యలో చేరడం & వెళ్లిపోవడం', action: () => openTheoryChapter(4) },
+  { id: 7, en: 'Efficiency Comparison', te: 'సామర్థ్యం పోలిక', descEn: 'Ch 6: Efficiency ratios, time ratios & % more efficient', descTe: 'అధ్యాయం 6: సామర్థ్యం & సమయం నిష్పత్తులు', action: () => openTheoryChapter(5) },
+  { id: 8, en: 'Work and Wages', te: 'పని మరియు కూలి (Wages)', descEn: 'Ch 7: Dividing ₹ wages by actual work contribution', descTe: 'అధ్యాయం 7: పని వాటా ప్రకారం కూలి పంపిణీ', action: () => openTheoryChapter(6) },
+  { id: 9, en: 'Alternate-Day Working', te: 'మార్చి మార్చి పని చేయడం', descEn: 'Ch 8: 2-day & 3-day cycles, A vs B start, partial day', descTe: 'అధ్యాయం 8: చక్ర పద్ధతి & చివరి రోజు పని', action: () => openTheoryChapter(7) },
+  { id: 10, en: 'Men, Women and Children Problems', te: 'పురుషులు, స్త్రీలు & పిల్లల సమస్యలు', descEn: 'Ch 9: Equivalent workforce & MDH worker-hours', descTe: 'అధ్యాయం 9: సమాన పనివారు & పని-గంటలు', action: () => openTheoryChapter(8) },
+  { id: 11, en: 'Pipes and Cisterns', te: 'పైపులు మరియు నీటి ట్యాంకులు', descEn: 'Ch 10: Inlet filling rates & outlet emptying rates', descTe: 'అధ్యాయం 10: నింపే పైపు & ఖాళీ చేసే పైపు', action: () => openTheoryChapter(9) },
+  { id: 12, en: 'Inlet and Outlet Problems', te: 'ఇన్‌లెట్ & అవుట్‌లెట్ సమస్యలు', descEn: 'Ch 11: Multiple pipes, leakage & sequential opening', descTe: 'అధ్యాయం 11: లీకేజీ & వరుసగా పైపులు తెరవడం', action: () => openTheoryChapter(10) },
+  { id: 13, en: 'Work-Based Partnership Problems', te: 'పని ఆధారిత భాగస్వామ్యం', descEn: 'Ch 12: Contract payment sharing by E×T contribution', descTe: 'అధ్యాయం 12: పని వాటా ఆధారిత ఒప్పంద చెల్లింపులు', action: () => openTheoryChapter(11) },
+  { id: 14, en: 'Advanced Time and Work Applications', te: 'అధునాతన పోటీ పరీక్షల సమస్యలు', descEn: 'Ch 13: Mixed SSC, RRB, Banking & CSAT applications', descTe: 'అధ్యాయం 13: SSC, RRB, బ్యాంకింగ్ మిశ్రమ ప్రశ్నలు', action: () => openTheoryChapter(12) },
+  { id: 15, en: 'Interactive Work Calculator Centre', te: 'ఇంటరాక్టివ్ పని కాలిక్యులేటర్ సెంటర్', descEn: '9 specialized calculators with step-by-step LCM math', descTe: 'స్టెప్-బై-స్టెప్ సమాధానాలతో 9 కాలిక్యులేటర్లు', action: () => navigateTo('calculators') },
+  { id: 16, en: 'Worker Efficiency Simulator', te: 'వర్కర్ సామర్థ్యం సిమ్యులేటర్', descEn: 'Worker Race, Construction Site & Alternate-Day Lab', descTe: 'వర్కర్ రేస్, కన్‌స్ట్రక్షన్ & మార్చి మార్చి ల్యాబ్', action: () => { navigateTo('simulators'); openSimTab('race'); } },
+  { id: 17, en: 'Pipes and Cisterns Simulator', te: 'పైపులు & నీటి ట్యాంక్ సిమ్యులేటర్', descEn: 'Live animated water tank with inlets, outlets & leakage', descTe: 'లైవ్ యానిమేటెడ్ నీటి ట్యాంక్ & లీకేజీ ల్యాబ్', action: () => { navigateTo('simulators'); openSimTab('tank'); } },
+  { id: 18, en: 'Shortcut Command Centre', te: 'షార్ట్‌కట్ కమాండ్ సెంటర్', descEn: 'LCM method, derivations & traditional vs shortcut', descTe: 'LCM పద్ధతి & వేగవంతమైన ట్రిక్స్', action: () => navigateTo('shortcuts') },
+  { id: 19, en: 'Practice Question Bank', te: 'ప్రాక్టీస్ ప్రశ్నల బ్యాంక్', descEn: '4-level dynamic generator + 20 Common Mistakes Checker', descTe: '4 స్థాయిల ప్రశ్నలు + 20 సాధారణ తప్పులు', action: () => navigateTo('practice') },
+  { id: 20, en: 'Speed Calculation Arena', te: 'స్పీడ్ కాలిక్యులేషన్ అరేనా', descEn: '30s to 10m timed drills with QPM & accuracy tracking', descTe: 'టైమర్ ఆధారిత వేగవంతమైన అభ్యాసం', action: () => navigateTo('speed') },
+  { id: 21, en: 'Competitive Examination Simulator', te: 'పోటీ పరీక్షల సిమ్యులేటర్', descEn: 'Realistic mock test with negative marking & palette', descTe: 'నెగటివ్ మార్కింగ్‌తో పూర్తి మాక్ టెస్ట్', action: () => navigateTo('exam') },
+  { id: 22, en: 'Formula Book', te: 'సూత్రాల పుస్తకం (Formula Book)', descEn: 'Handwritten notebook formulas & flashcard revision', descTe: 'చేతివ్రాత సూత్రాలు & ఫ్లాష్‌కార్డ్ రివిజన్', action: () => navigateTo('formulas') },
+  { id: 23, en: 'Performance Analytics', te: 'పనితీరు విశ్లేషణ (Analytics)', descEn: 'Real stats, JSON/CSV backup & Math Self-Test Suite', descTe: 'రియల్ గణాంకాలు, బ్యాకప్ & మ్యాథ్స్ టెస్ట్', action: () => navigateTo('analytics') }
+];
+
+/* ==========================================================================
+   4. COMPLETE 13-CHAPTER BILINGUAL THEORY DATA
+   ========================================================================== */
+const CHAPTERS = [
+  {
+    id: 0,
+    titleEn: 'Chapter 1: Introduction to Time and Work',
+    titleTe: 'అధ్యాయం 1: కాలం మరియు పని పరిచయం',
+    introEn: 'Time and Work is one of the highest-scoring chapters in SSC, RRB, Banking, UPSC CSAT, and TSPSC/APPSC exams. Every problem revolves around three linked quantities: Total Work (W), Time (T), and Work Rate or Efficiency (E).',
+    introTe: 'SSC, RRB, బ్యాంకింగ్, UPSC CSAT మరియు TSPSC/APPSC పరీక్షలలో కాలం మరియు పని (Time and Work) అత్యంత ముఖ్యమైన అధ్యాయం. ప్రతి సమస్య మూడు అంశాల చుట్టూ తిరుగుతుంది: మొత్తం పని (Total Work - W), సమయం (Time - T), మరియు పని చేసే వేగం / సామర్థ్యం (Efficiency - E).',
+    prereqEn: 'Basic fractions (1/10 means 1 part out of 10), multiplication, and Least Common Multiple (LCM).',
+    prereqTe: 'ప్రాథమిక భిన్నాలు (1/10 అంటే 10 భాగాలలో 1 భాగం), గుణకారం మరియు కనిష్ఠ సామాన్య గుణిజం (LCM).',
+    formula: 'Work = Work Rate × Time   |   Rate = Work / Time   |   Time = Work / Rate',
+    derivationEn: 'If a worker completes 1 full job in 10 days at a constant pace, then in 1 day they complete 1/10 of the job. In 5 days, they complete 5 × (1/10) = 5/10 = 1/2 of the job. Instead of using 1 unit, we can assume Total Work = 100 units or LCM of days—the final answer never changes!',
+    derivationTe: 'ఒక వ్యక్తి స్థిరమైన వేగంతో ఒక పనిని 10 రోజుల్లో పూర్తి చేస్తే, 1 రోజులో 1/10 వంతు పని చేస్తాడు. 5 రోజుల్లో 5 × (1/10) = 1/2 పని పూర్తవుతుంది. మొత్తం పనిని 1 యూనిట్ బదులు 100 యూనిట్లు లేదా రోజుల LCM గా తీసుకున్నా తుది సమాధానం మారదు.',
+    tradVsShort: {
+      trad: 'Fraction Method: 1 day work = 1/10. 5 days work = 5/10 = 1/2.',
+      short: 'Unit Method: Assume Total Work = 10 units. Daily rate = 1 unit/day. In 5 days = 5 units (50%).'
+    },
+    examples: [
+      { qEn: 'A completes a job in 10 days. What fraction of work is done in 4 days?', qTe: 'A ఒక పనిని 10 రోజుల్లో పూర్తి చేస్తాడు. 4 రోజుల్లో ఎంత భాగం పని పూర్తవుతుంది?', solEn: '1 day work = 1/10. In 4 days = 4/10 = 2/5 of total work.', solTe: '1 రోజు పని = 1/10. 4 రోజుల్లో = 4/10 = 2/5 వంతు పని.' },
+      { qEn: 'If a worker makes 15 chairs per day, how many chairs in 8 days?', qTe: 'ఒక కార్మికుడు రోజుకు 15 కుర్చీలు తయారు చేస్తే, 8 రోజుల్లో ఎన్ని తయారు చేస్తాడు?', solEn: 'Work = Rate × Time = 15 × 8 = 120 chairs.', solTe: 'పని = వేగం × సమయం = 15 × 8 = 120 కుర్చీలు.' }
+    ],
+    mistakeEn: 'Confusing "days taken" with "efficiency". Fewer days means HIGHER efficiency.',
+    mistakeTe: 'పని పూర్తి చేయడానికి పట్టే రోజులను సామర్థ్యంతో గందరగోళం చెందడం. తక్కువ రోజులు అంటే ఎక్కువ సామర్థ్యం.',
+    quiz: { qEn: 'If Ravi finishes a task in 20 days, what is his 1-day work?', qTe: 'రవి ఒక పనిని 20 రోజుల్లో పూర్తి చేస్తే, అతని 1 రోజు పని ఎంత?', opts: ['1/20', '20', '1/10', '2/20'], ans: 0 }
+  },
+  {
+    id: 1,
+    titleEn: 'Chapter 2: Basic Work and Efficiency',
+    titleTe: 'అధ్యాయం 2: ప్రాథమిక పని మరియు సామర్థ్యం',
+    introEn: 'Efficiency (సామర్థ్యం) is the amount of work done per unit time (per day or per hour). For a fixed job, Efficiency is inversely proportional to Time.',
+    introTe: 'సామర్థ్యం (Efficiency) అంటే ఒక యూనిట్ సమయంలో (ఒక రోజు లేదా ఒక గంటలో) చేసే పని. స్థిరమైన పనికి, సామర్థ్యం సమయానికి విలోమానుపాతంలో ఉంటుంది.',
+    prereqEn: 'Inverse proportion: when one quantity doubles, the other halves.',
+    prereqTe: 'విలోమానుపాతం: ఒక రాశి రెట్టింపు అయితే, మరొక రాశి సగం అవుతుంది.',
+    formula: 'Efficiency × Time = Constant Work   |   If Time(A:B) = x : y, then Efficiency(A:B) = y : x',
+    derivationEn: 'Suppose A takes 10 days and B takes 15 days. Total Work = LCM(10, 15) = 30 units. A’s efficiency = 30/10 = 3 units/day. B’s efficiency = 30/15 = 2 units/day. Notice Time ratio = 10:15 = 2:3, while Efficiency ratio = 3:2 (exact inverse!).',
+    derivationTe: 'A కు 10 రోజులు, B కు 15 రోజులు పడితే, మొత్తం పని = LCM(10,15) = 30 యూనిట్లు. A సామర్థ్యం = 30/10 = 3, B సామర్థ్యం = 30/15 = 2. సమయం నిష్పత్తి 2:3 అయితే, సామర్థ్యం నిష్పత్తి 3:2 అవుతుంది.',
+    tradVsShort: {
+      trad: 'Compare 1/10 and 1/15 by finding common denominator 30 -> 3/30 : 2/30 = 3 : 2.',
+      short: 'Directly invert the time ratio 10 : 15 -> 15 : 10 = 3 : 2.'
+    },
+    examples: [
+      { qEn: 'A completes a job in 12 days. Find work completed in 4 days.', qTe: 'A ఒక పనిని 12 రోజుల్లో చేస్తాడు. 4 రోజుల్లో పూర్తయిన పని ఎంత?', solEn: '4/12 = 1/3 (33.33% of the job). Remaining = 2/3.', solTe: '4/12 = 1/3 భాగం (33.33%). మిగిలిన పని = 2/3.' }
+    ],
+    mistakeEn: 'Taking efficiency ratio as 10:15 instead of inverting to 15:10.',
+    mistakeTe: 'సమయం నిష్పత్తిని విలోమం చేయకుండా నేరుగా సామర్థ్యం నిష్పత్తిగా తీసుకోవడం.',
+    quiz: { qEn: 'A takes 8 days and B takes 12 days. What is Efficiency(A : B)?', qTe: 'A కు 8 రోజులు, B కు 12 రోజులు పడితే, సామర్థ్యం నిష్పత్తి A : B ఎంత?', opts: ['2 : 3', '3 : 2', '4 : 3', '1 : 2'], ans: 1 }
+  },
+  {
+    id: 2,
+    titleEn: 'Chapter 3: Work Done by Individuals',
+    titleTe: 'అధ్యాయం 3: వ్యక్తిగత పని (Work Done by Individuals)',
+    introEn: 'Learn to calculate partial work completed in t days, remaining work, and the exact time needed to finish the remaining fraction.',
+    introTe: 't రోజుల్లో పూర్తయిన పని, మిగిలిన పని (Remaining Work) మరియు మిగిలిన పనిని పూర్తి చేయడానికి పట్టే సమయాన్ని లెక్కించడం నేర్చుకోండి.',
+    prereqEn: 'Subtracting fractions from 1 (e.g., 1 - 1/4 = 3/4).',
+    prereqTe: '1 నుండి భిన్నాలను తీసివేయడం (ఉదా: 1 - 1/4 = 3/4).',
+    formula: 'Work in t days = t / x   |   Remaining Work = 1 - (t / x)   |   Time Left = Remaining / Rate',
+    derivationEn: 'If A finishes in 20 days, 1 day work = 1/20. In 5 days, work done = 5/20 = 1/4. Remaining work = 1 - 1/4 = 3/4. Time to finish remaining = (3/4) ÷ (1/20) = 15 days.',
+    derivationTe: 'A 20 రోజుల్లో పని పూర్తి చేస్తే, 5 రోజుల్లో 5/20 = 1/4 పని అవుతుంది. మిగిలిన పని = 3/4. దీనికి పట్టే సమయం = (3/4) ÷ (1/20) = 15 రోజులు.',
+    tradVsShort: {
+      trad: 'Compute 1 - 5/20 = 15/20, then divide by 1/20 = 15 days.',
+      short: 'Remaining days = Total days - Days worked = 20 - 5 = 15 days.'
+    },
+    examples: [
+      { qEn: 'A does 2/5 of a job in 6 days. How many days for the full job?', qTe: 'A ఒక పనిలో 2/5 వంతు 6 రోజుల్లో చేస్తే, మొత్తం పనికి ఎన్ని రోజులు పడుతుంది?', solEn: 'Full time = 6 × (5/2) = 15 days.', solTe: 'మొత్తం సమయం = 6 × (5/2) = 15 రోజులు.' }
+    ],
+    mistakeEn: 'Multiplying by 2/5 instead of 5/2 when finding total time from partial work.',
+    mistakeTe: 'పాక్షిక పని నుండి మొత్తం సమయం కనుగొనేటప్పుడు 5/2 బదులు 2/5 తో గుణించడం.',
+    quiz: { qEn: 'A completes 1/4 of a job in 5 days. How many days to complete the whole job?', qTe: 'A 1/4 వంతు పనిని 5 రోజుల్లో చేస్తే, మొత్తం పనికి ఎన్ని రోజులు?', opts: ['15 days', '20 days', '25 days', '10 days'], ans: 1 }
+  },
+  {
+    id: 3,
+    titleEn: 'Chapter 4: Combined Work',
+    titleTe: 'అధ్యాయం 4: కలిపి చేసే పని (Combined Work)',
+    introEn: 'When two or more people work together, NEVER add their completion times! Always add their daily work rates (efficiencies).',
+    introTe: 'ఇద్దరు లేదా అంతకంటే ఎక్కువ మంది కలిసి పని చేసినప్పుడు, వారి రోజులను ఎప్పుడూ కూడకండి! వారి రోజువారీ పని వేగాలను (Efficiencies) మాత్రమే కూడాలి.',
+    prereqEn: 'Finding LCM of 2 or 3 numbers.',
+    prereqTe: '2 లేదా 3 సంఖ్యల LCM కనుగొనడం.',
+    formula: '1/T = 1/x + 1/y   |   Two-Person Shortcut: T = (x × y) / (x + y)',
+    derivationEn: 'Using the LCM Method: Let A = 12 days, B = 18 days. Total Work = LCM(12, 18) = 36 units. A’s rate = 36/12 = 3 u/day. B’s rate = 36/18 = 2 u/day. Combined rate = 3 + 2 = 5 u/day. Time = 36 / 5 = 7.2 days.',
+    derivationTe: 'LCM పద్ధతి: A = 12 రోజులు, B = 18 రోజులు. మొత్తం పని = LCM(12, 18) = 36 యూనిట్లు. A వేగం = 3, B వేగం = 2. కలిపి = 5 యూనిట్లు/రోజు. సమయం = 36/5 = 7.2 రోజులు.',
+    tradVsShort: {
+      trad: '1/12 + 1/18 = (3+2)/36 = 5/36 -> Time = 36/5 = 7.2 days.',
+      short: 'LCM = 36. Rates 3 & 2 -> Total 5 -> 36/5 = 7.2 days. Or (12×18)/(12+18) = 216/30 = 7.2 days.'
+    },
+    examples: [
+      { qEn: 'A=10d, B=15d, C=30d. Together how many days?', qTe: 'A=10 రోజులు, B=15, C=30. ముగ్గురూ కలిసి ఎన్ని రోజుల్లో చేస్తారు?', solEn: 'LCM(10,15,30) = 30. Rates = 3+2+1 = 6 u/day. Time = 30/6 = 5 days.', solTe: 'LCM = 30. వేగాలు = 3+2+1 = 6. సమయం = 30/6 = 5 రోజులు.' }
+    ],
+    mistakeEn: 'Adding days directly (12 + 18 = 30) or averaging them (15). Combined time is ALWAYS less than the fastest worker.',
+    mistakeTe: 'రోజులను నేరుగా కూడటం. కలిపి చేసే సమయం ఎల్లప్పుడూ వేగవంతమైన వ్యక్తి సమయం కంటే తక్కువగా ఉంటుంది.',
+    quiz: { qEn: 'A finishes in 6 days, B in 12 days. Together they finish in:', qTe: 'A 6 రోజుల్లో, B 12 రోజుల్లో చేస్తే, ఇద్దరూ కలిసి ఎన్ని రోజుల్లో చేస్తారు?', opts: ['9 days', '4 days', '18 days', '3 days'], ans: 1 }
+  },
+  {
+    id: 4,
+    titleEn: 'Chapter 5: Work Completion Time (Joining & Leaving)',
+    titleTe: 'అధ్యాయం 5: పని పూర్తయ్యే సమయం (మధ్యలో చేరడం/వెళ్లడం)',
+    introEn: 'In real exams, workers rarely work from start to finish together. Break the problem into chronological stages and compute work done in each stage.',
+    introTe: 'పరీక్షలలో కార్మికులు మధ్యలో చేరడం లేదా వెళ్లిపోవడం జరుగుతుంది. సమస్యను దశలుగా (Stages) విభజించి ప్రతి దశలో జరిగిన పనిని లెక్కించండి.',
+    prereqEn: 'LCM method and subtracting completed units from Total Work.',
+    prereqTe: 'LCM పద్ధతి మరియు మొత్తం పని నుండి పూర్తయిన పనిని తీసివేయడం.',
+    formula: 'Total Work = (Rate₁ × t₁) + (Rate₂ × t₂) + ...',
+    derivationEn: 'Example: A=12d, B=18d. A works alone for 4 days, then B joins. LCM = 36 units (A=3/d, B=2/d). Stage 1: A does 4×3 = 12 units. Remaining = 36 - 12 = 24 units. Stage 2: Combined rate = 5/d -> Time = 24/5 = 4.8 days. Total time = 4 + 4.8 = 8.8 days.',
+    derivationTe: 'ఉదాహరణ: A=12, B=18. LCM=36 (A=3, B=2). దశ 1: A 4 రోజుల్లో 12 యూనిట్లు చేస్తాడు. మిగిలినవి = 24. దశ 2: ఇద్దరూ కలిసి 24/5 = 4.8 రోజులు. మొత్తం = 4 + 4.8 = 8.8 రోజులు.',
+    tradVsShort: {
+      trad: 'A does 4/12 = 1/3. Remaining 2/3 divided by 5/36 = 24/5 = 4.8d. Total = 8.8d.',
+      short: 'LCM=36. 36 - (4×3) = 24 units left. 24/5 = 4.8d. Total = 8.8d (no fractions!).'
+    },
+    examples: [
+      { qEn: 'A=10d, B=20d. They work together for 4 days, then A leaves. B finishes remaining in?', qTe: 'A=10, B=20. 4 రోజులు కలిసి పని చేసి A వెళ్లిపోతాడు. మిగిలిన పనిని B ఎన్ని రోజుల్లో చేస్తాడు?', solEn: 'LCM=20 (A=2, B=1). 4 days together = 4×3 = 12 units. Remaining = 8 units. B takes 8/1 = 8 days.', solTe: 'LCM=20 (A=2, B=1). 4 రోజుల్లో 12 యూనిట్లు. మిగిలిన 8 యూనిట్లను B 8 రోజుల్లో చేస్తాడు.' }
+    ],
+    mistakeEn: 'Forgetting to add Stage 1 days when asked for TOTAL time, or dividing full work by combined rate.',
+    mistakeTe: 'మొత్తం సమయం అడిగినప్పుడు మొదటి దశ రోజులను కలపడం మర్చిపోవడం.',
+    quiz: { qEn: 'A(10d) & B(15d) work together for 3 days, then A leaves. Remaining work is:', qTe: 'A(10రో), B(15రో) 3 రోజులు కలిసి పని చేశారు. మిగిలిన పని ఎంత?', opts: ['1/2', '1/3', '2/3', '1/5'], ans: 0 }
+  },
+  {
+    id: 5,
+    titleEn: 'Chapter 6: Efficiency Comparison',
+    titleTe: 'అధ్యాయం 6: సామర్థ్యం పోలిక (Efficiency Comparison)',
+    introEn: 'Percentage efficiency questions like "A is 50% more efficient than B" require careful identification of the base (reference) worker.',
+    introTe: '"A, B కంటే 50% ఎక్కువ సామర్థ్యం కలవాడు" వంటి ప్రశ్నలలో ఆధార వ్యక్తి (Reference Worker) ను సరిగ్గా గుర్తించాలి.',
+    prereqEn: 'Percentage increase/decrease and ratio simplification.',
+    prereqTe: 'శాతం పెరుగుదల/తగ్గుదల మరియు నిష్పత్తి సూక్ష్మీకరణ.',
+    formula: '% More Efficient (A over B) = [(E_A - E_B) / E_B] × 100',
+    derivationEn: 'If A takes 12 days and B takes 18 days: Efficiency ratio A:B = 18:12 = 3:2. A is more efficient than B by ((3-2)/2)×100 = 50%. Conversely, B is less efficient than A by ((3-2)/3)×100 = 33.33%.',
+    derivationTe: 'A=12 రోజులు, B=18 రోజులు -> సామర్థ్యం నిష్పత్తి A:B = 3:2. A, B కంటే ((3-2)/2)×100 = 50% ఎక్కువ. B, A కంటే 33.33% తక్కువ.',
+    tradVsShort: {
+      trad: 'Rate A = 1/12, Rate B = 1/18. Diff = 1/36. % = (1/36)/(1/18) × 100 = 50%.',
+      short: 'Ratio 3:2. Diff = 1. Base = 2 -> 1/2 = 50%.'
+    },
+    examples: [
+      { qEn: 'A is twice as efficient as B. Together they finish in 14 days. A alone takes?', qTe: 'A, B కంటే రెట్టింపు సామర్థ్యం కలవాడు. కలిసి 14 రోజుల్లో చేస్తే A ఒక్కడే ఎన్ని రోజుల్లో చేస్తాడు?', solEn: 'E(A:B) = 2:1. Combined E = 3. Total Work = 3 × 14 = 42 units. A alone = 42 / 2 = 21 days.', solTe: 'E(A:B) = 2:1. మొత్తం పని = 3 × 14 = 42. A ఒక్కడే = 42/2 = 21 రోజులు.' }
+    ],
+    mistakeEn: 'Using A as the denominator when asked "how much % more efficient is A than B". Always put the word after "than" in the denominator!',
+    mistakeTe: 'హారంలో (denominator) తప్పు వ్యక్తి సామర్థ్యాన్ని వేయడం.',
+    quiz: { qEn: 'A is 25% more efficient than B. If B takes 20 days, A takes:', qTe: 'A, B కంటే 25% ఎక్కువ సామర్థ్యం కలవాడు. B కు 20 రోజులు పడితే A కు ఎన్ని రోజులు?', opts: ['15 days', '16 days', '18 days', '25 days'], ans: 1 }
+  },
+  {
+    id: 6,
+    titleEn: 'Chapter 7: Work and Wages',
+    titleTe: 'అధ్యాయం 7: పని మరియు కూలి (Work and Wages)',
+    introEn: 'Wages are ALWAYS divided in proportion to the ACTUAL WORK DONE by each worker—not merely the number of days worked.',
+    introTe: 'కూలి (Wages) ఎల్లప్పుడూ ప్రతి కార్మికుడు చేసిన అసలు పని (Actual Work Done) నిష్పత్తిలో పంచబడుతుంది.',
+    prereqEn: 'Ratio distribution (Part / Sum of parts × Total).',
+    prereqTe: 'నిష్పత్తి పంపిణీ.',
+    formula: 'Wage Ratio = (E₁ × T₁) : (E₂ × T₂) : (E₃ × T₃)',
+    derivationEn: 'If all workers work for the SAME number of days (T₁ = T₂), T cancels out and Wage Ratio = Efficiency Ratio. If they work for DIFFERENT days, you MUST multiply Efficiency × Days worked.',
+    derivationTe: 'అందరూ సమాన రోజులు పని చేస్తే, కూలి నిష్పత్తి = సామర్థ్యం నిష్పత్తి. వేర్వేరు రోజులు పని చేస్తే, సామర్థ్యం × రోజులు గుణించాలి.',
+    tradVsShort: {
+      trad: 'Find fraction of work each did, then multiply by Total ₹.',
+      short: 'Use LCM units: Each worker’s units = E × Days. Divide ₹ in that unit ratio.'
+    },
+    examples: [
+      { qEn: 'A(10d) and B(15d) work together for ₹5,000. Find A’s share.', qTe: 'A(10రో), B(15రో) కలిసి ₹5,000 కు పని చేశారు. A వాటా ఎంత?', solEn: 'Same days worked -> Ratio = E(A:B) = 3:2. A’s share = (3/5) × 5000 = ₹3,000.', solTe: 'సమాన రోజులు -> E(A:B) = 3:2. A వాటా = (3/5)×5000 = ₹3,000.' }
+    ],
+    mistakeEn: 'Dividing wages in the ratio of days taken (10:15) instead of efficiency (15:10). Faster worker gets MORE money!',
+    mistakeTe: 'రోజుల నిష్పత్తిలో కూలి పంచడం. వేగంగా పని చేసే వ్యక్తికి ఎక్కువ కూలి వస్తుంది.',
+    quiz: { qEn: 'A does 3 units/day for 4 days; B does 2 units/day for 6 days. Total wage ₹4,000. A gets:', qTe: 'A రోజుకు 3 యూనిట్లు 4 రోజులు, B రోజుకు 2 యూనిట్లు 6 రోజులు చేశారు. మొత్తం ₹4,000 లో A వాటా:', opts: ['₹2,400', '₹2,000', '₹1,600', '₹3,000'], ans: 1 }
+  },
+  {
+    id: 7,
+    titleEn: 'Chapter 8: Alternate-Day Working',
+    titleTe: 'అధ్యాయం 8: మార్చి మార్చి పని చేయడం (Alternate Days)',
+    introEn: 'When A works on Day 1, B on Day 2, A on Day 3, etc., group their work into complete 2-day (or 3-day) cycles, then handle the leftover work day-by-day.',
+    introTe: 'A మొదటి రోజు, B రెండవ రోజు పని చేస్తే, దానిని 2 రోజుల చక్రంగా (Cycle) లెక్కించి, మిగిలిన పనిని రోజువారీగా లెక్కించాలి.',
+    prereqEn: 'Integer division (quotient and remainder) and LCM.',
+    prereqTe: 'భాగాహారం (భాగఫలం, శేషం) మరియు LCM.',
+    formula: '1 Cycle (2 days) = E_A + E_B   |   Full Cycles = floor(Total Work / Cycle Work)',
+    derivationEn: 'A=10d, B=15d, A starts. LCM=30 (A=3, B=2). 1 cycle (2 days) = 5 units. Exact cycles = 30/5 = 6 cycles = 12 days! What if A=12, B=15? LCM=60 (A=5, B=4). 1 cycle (2d) = 9 units. 6 cycles (12d) = 54 units. Remaining = 6 units. Day 13: A does 5 units (1 left). Day 14: B does 1 unit in 1/4 day. Total = 13.25 days.',
+    derivationTe: 'A=12, B=15, A ప్రారంభిస్తే: LCM=60 (A=5, B=4). 2 రోజుల చక్రం = 9. 6 చక్రాలు (12 రోజులు) = 54. మిగిలినవి 6. 13వ రోజు A 5 చేస్తాడు (1 మిగిలింది). 14వ రోజు B 1/4 రోజులో చేస్తాడు. మొత్తం = 13.25 రోజులు.',
+    tradVsShort: {
+      trad: 'Add 1/12 + 1/15 + 1/12... repeatedly until sum reaches 1.',
+      short: 'LCM Cycle Method: Jump directly to 6 cycles (12 days = 54 units), then do last 2 days!'
+    },
+    examples: [
+      { qEn: 'A=10d, B=15d. Alternate days, A starts. Total days?', qTe: 'A=10, B=15. మార్చి మార్చి, A ప్రారంభిస్తే మొత్తం రోజులు?', solEn: 'LCM=30, A=3, B=2. 2-day cycle = 5. 30/5 = 6 cycles × 2 = 12 days.', solTe: 'LCM=30, 2 రోజుల చక్రం = 5. 6 చక్రాలు = 12 రోజులు.' }
+    ],
+    mistakeEn: 'Forgetting to multiply full cycles by 2 (or 3 for 3 workers), or ignoring who starts on Day 1.',
+    mistakeTe: 'చక్రాల సంఖ్యను 2 తో గుణించడం మర్చిపోవడం, లేదా ఎవరు మొదలుపెట్టారో చూడకపోవడం.',
+    quiz: { qEn: 'A=6d, B=12d. Alternate days starting with A. Total work = 12. After 2 days, work done is:', qTe: 'A=6, B=12. మార్చి మార్చి పని చేస్తే 2 రోజుల్లో పూర్తయ్యే యూనిట్లు (LCM=12):', opts: ['2 units', '3 units', '4 units', '5 units'], ans: 1 }
+  },
+  {
+    id: 8,
+    titleEn: 'Chapter 9: Men, Women and Children Problems',
+    titleTe: 'అధ్యాయం 9: పురుషులు, స్త్రీలు & పిల్లల సమస్యలు',
+    introEn: 'Never assume universal efficiencies for men, women, or children. Always derive relative efficiency strictly from the mathematical equation stated in the problem.',
+    introTe: 'పురుషులు, స్త్రీలు లేదా పిల్లలకు ఊహాజనిత సామర్థ్యాలు వేయకండి. ప్రశ్నలో ఇచ్చిన సమీకరణం ఆధారంగా మాత్రమే సామర్థ్యం నిష్పత్తి కనుగొనండి.',
+    prereqEn: 'Chain rule and linear equivalence (e.g., 2M = 3W).',
+    prereqTe: 'సమానత్వ నియమం (ఉదా: 2M = 3W).',
+    formula: '(M₁ × D₁ × H₁) / W₁ = (M₂ × D₂ × H₂) / W₂   |   Total Work = Σ(Nᵢ × Eᵢ × Tᵢ)',
+    derivationEn: 'If 2 Men do the same work as 3 Women (2M = 3W), then M/W = 3/2 (efficiency of 1M = 3, 1W = 2). Convert any mixed group (like 4M + 6W) into total efficiency: 4(3) + 6(2) = 24 units/day.',
+    derivationTe: '2M = 3W అయితే, M:W = 3:2. అప్పుడు 4M + 6W యొక్క మొత్తం సామర్థ్యం = 4(3) + 6(2) = 24 యూనిట్లు/రోజు.',
+    tradVsShort: {
+      trad: 'Convert all men to women using fractions (4M = 6W, so 6W+6W = 12W).',
+      short: 'Assign integer efficiencies directly: M=3, W=2. Compute Total Work = E × Days.'
+    },
+    examples: [
+      { qEn: '12 men finish a job in 15 days. How many days for 20 men?', qTe: '12 మంది పురుషులు 15 రోజుల్లో పని చేస్తే, 20 మందికి ఎన్ని రోజులు?', solEn: '12 × 15 = 20 × D -> D = 180 / 20 = 9 days.', solTe: '12 × 15 = 20 × D -> D = 9 రోజులు.' }
+    ],
+    mistakeEn: 'Confusing "AND" (addition: 2M + 3W) with "OR" (equivalence: 2M = 3W).',
+    mistakeTe: '"మరియు" (AND - కూడిక) ను "లేదా" (OR - సమానత్వం) తో గందరగోళం చెందడం.',
+    quiz: { qEn: 'If 6 workers complete a wall in 10 days, how many days will 15 workers take?', qTe: '6 మంది కార్మికులు 10 రోజుల్లో గోడ కడితే, 15 మందికి ఎన్ని రోజులు?', opts: ['4 days', '5 days', '6 days', '8 days'], ans: 0 }
+  },
+  {
+    id: 9,
+    titleEn: 'Chapter 10: Pipes and Cisterns',
+    titleTe: 'అధ్యాయం 10: పైపులు మరియు నీటి ట్యాంకులు (Pipes & Cisterns)',
+    introEn: 'Pipes and Cisterns is identical to Time and Work, with one twist: Inlet pipes do POSITIVE work (+), while Outlet pipes or leaks do NEGATIVE work (-).',
+    introTe: 'పైపులు మరియు నీటి ట్యాంకులు కాలం మరియు పని లాంటివే. తేడా ఏమిటంటే: ఇన్‌లెట్ పైపు (+) పాజిటివ్ పని చేస్తుంది, అవుట్‌లెట్ పైపు (-) నెగటివ్ పని చేస్తుంది.',
+    prereqEn: 'Signed numbers (+ and -) and LCM method.',
+    prereqTe: 'ధన (+) మరియు ఋణ (-) సంఖ్యలు, LCM పద్ధతి.',
+    formula: 'Net Rate = (1/x) - (1/y)   |   Filling Time = (x × y) / (y - x)  [when y > x]',
+    derivationEn: 'Inlet fills in 6 hrs (+1/6), Outlet empties in 12 hrs (-1/12). LCM = 12 Liters. Inlet = +2 L/hr, Outlet = -1 L/hr. Net rate = +1 L/hr. Time to fill = 12 / 1 = 12 hours. If Outlet rate ≥ Inlet rate, an empty tank will NEVER fill!',
+    derivationTe: 'ఇన్‌లెట్ = 6 గం (+2 లీ/గం), అవుట్‌లెట్ = 12 గం (-1 లీ/గం). LCM = 12 లీ. నికర వేగం = +1 లీ/గం. సమయం = 12 గంటలు.',
+    tradVsShort: {
+      trad: '1/6 - 1/12 = (2-1)/12 = 1/12 -> 12 hours.',
+      short: 'Tank = LCM(6,12) = 12L. Net = +2 - 1 = +1 L/hr -> 12 hours.'
+    },
+    examples: [
+      { qEn: 'Pipe A fills in 10h, Pipe B fills in 15h. Both open together?', qTe: 'పైపు A 10 గం, పైపు B 15 గం లో నింపితే, రెండూ కలిసి ఎంత సమయంలో నింపుతాయి?', solEn: 'LCM=30L. Rates +3 & +2 = +5 L/h. Time = 30/5 = 6 hours.', solTe: 'LCM=30. వేగాలు 3+2=5. సమయం = 30/5 = 6 గంటలు.' }
+    ],
+    mistakeEn: 'Adding the outlet rate instead of subtracting it!',
+    mistakeTe: 'అవుట్‌లెట్ వేగాన్ని తీసివేయడానికి బదులు కూడటం.',
+    quiz: { qEn: 'Inlet fills in 4h, outlet empties in 12h. Together they fill in:', qTe: 'ఇన్‌లెట్ 4 గం లో నింపుతుంది, అవుట్‌లెట్ 12 గం లో ఖాళీ చేస్తుంది. రెండూ తెరిస్తే:', opts: ['3 hours', '6 hours', '8 hours', '16 hours'], ans: 1 }
+  },
+  {
+    id: 10,
+    titleEn: 'Chapter 11: Inlet, Outlet & Leakage Problems',
+    titleTe: 'అధ్యాయం 11: ఇన్‌లెట్, అవుట్‌లెట్ & లీకేజీ సమస్యలు',
+    introEn: 'Master multi-pipe systems, hidden tank leaks, sequential opening/closing, and partially filled tanks.',
+    introTe: 'బహుళ పైపులు, ట్యాంక్ లీకేజీ, వరుసగా పైపులు తెరవడం/మూయడం మరియు పాక్షికంగా నిండిన ట్యాంకుల సమస్యలను నేర్చుకోండి.',
+    prereqEn: 'Chapter 10 Net Rate concept and Stage-wise calculation.',
+    prereqTe: 'అధ్యాయం 10 నికర వేగం మరియు దశలవారీ లెక్కింపు.',
+    formula: 'Net Rate = Σ(Inlet Rates) - Σ(Outlet Rates)   |   Leak Rate = Inlet Rate - Net Filling Rate',
+    derivationEn: 'Leakage Shortcut: If an inlet alone fills in 8 hrs, but due to a leak it takes 12 hrs: LCM = 24L. Inlet = +3 L/h. Net (Inlet - Leak) = 24/12 = +2 L/h. Therefore Leak = 3 - 2 = 1 L/h -> Leak empties full tank in 24/1 = 24 hours!',
+    derivationTe: 'లీకేజీ షార్ట్‌కట్: ఇన్‌లెట్ 8 గం, లీక్‌తో 12 గం. LCM=24L. ఇన్‌లెట్=+3, నికర=+2. లీక్ = 3-2 = 1 L/h -> లీక్ పూర్తి ట్యాంక్‌ను 24 గంటల్లో ఖాళీ చేస్తుంది.',
+    tradVsShort: {
+      trad: '1/Leak = 1/8 - 1/12 = 1/24 -> 24 hours.',
+      short: 'LCM=24. 3 - 2 = 1 -> 24 hours. Or (8×12)/(12-8) = 96/4 = 24 hours.'
+    },
+    examples: [
+      { qEn: 'Two inlets (10h, 15h) and one outlet (30h) opened together. Time to fill?', qTe: 'రెండు ఇన్‌లెట్లు (10గం, 15గం), ఒక అవుట్‌లెట్ (30గం) తెరిస్తే?', solEn: 'LCM=30L. Net = +3 + 2 - 1 = +4 L/h. Time = 30/4 = 7.5 hours.', solTe: 'LCM=30. నికర = 3+2-1 = 4. సమయం = 30/4 = 7.5 గంటలు.' }
+    ],
+    mistakeEn: 'Applying full-tank capacity when the tank is already half full.',
+    mistakeTe: 'సగం నిండిన ట్యాంకుకు మొత్తం ట్యాంక్ సామర్థ్యాన్ని వాడటం.',
+    quiz: { qEn: 'A pipe fills a tank in 6h, but with a leak it takes 9h. The leak alone empties a full tank in:', qTe: 'ఒక పైపు 6 గం లో నింపుతుంది, లీక్ వల్ల 9 గం పట్టింది. లీక్ ఒక్కటే ఖాళీ చేసే సమయం:', opts: ['12 h', '15 h', '18 h', '24 h'], ans: 2 }
+  },
+  {
+    id: 11,
+    titleEn: 'Chapter 12: Work-Based Partnership Problems',
+    titleTe: 'అధ్యాయం 12: పని ఆధారిత భాగస్వామ్యం (Work Partnership)',
+    introEn: 'Unlike capital partnership (Investment × Time), work-based partnership distributes contract revenue strictly by Work Contribution (Efficiency × Time).',
+    introTe: 'మూలధన భాగస్వామ్యం (పెట్టుబడి × కాలం) కాకుండా, పని ఆధారిత భాగస్వామ్యంలో కాంట్రాక్ట్ డబ్బును పని వాటా (సామర్థ్యం × సమయం) ప్రకారం పంచుతారు.',
+    prereqEn: 'Work & Wages ratio distribution.',
+    prereqTe: 'పని మరియు కూలి నిష్పత్తి.',
+    formula: 'Partner Share = Total Contract Payment × (Eᵢ × Tᵢ) / Σ(E × T)',
+    derivationEn: 'If Partner A contributes 40 units and Partner B contributes 60 units on a ₹50,000 contract, ratio = 40:60 = 2:3. A gets ₹20,000 and B gets ₹30,000.',
+    derivationTe: 'A 40 యూనిట్లు, B 60 యూనిట్లు చేస్తే నిష్పత్తి 2:3. ₹50,000 లో A కు ₹20,000, B కు ₹30,000 వస్తాయి.',
+    tradVsShort: {
+      trad: 'Calculate percentage of project done by each partner, then multiply by contract value.',
+      short: 'Compute E×T for each partner, simplify ratio, and divide total payment.'
+    },
+    examples: [
+      { qEn: 'A, B, C work on a ₹36,000 contract. A does 1/3, B does 1/4, C does the rest. C’s payment?', qTe: '₹36,000 కాంట్రాక్ట్‌లో A 1/3, B 1/4, మిగిలినది C చేస్తే C వాటా ఎంత?', solEn: 'C’s work = 1 - (1/3 + 1/4) = 5/12. C’s share = (5/12) × 36,000 = ₹15,000.', solTe: 'C పని = 5/12. C వాటా = (5/12)×36,000 = ₹15,000.' }
+    ],
+    mistakeEn: 'Confusing work-based partnership with capital investment partnership.',
+    mistakeTe: 'పని ఆధారిత భాగస్వామ్యాన్ని మూలధన భాగస్వామ్యంతో కలపడం.',
+    quiz: { qEn: 'A contributes 30 units and B contributes 70 units for a ₹10,000 project. B receives:', qTe: '₹10,000 ప్రాజెక్టులో A 30 యూనిట్లు, B 70 యూనిట్లు చేస్తే B వాటా:', opts: ['₹3,000', '₹5,000', '₹7,000', '₹6,000'], ans: 2 }
+  },
+  {
+    id: 12,
+    titleEn: 'Chapter 13: Advanced Competitive Exam Applications',
+    titleTe: 'అధ్యాయం 13: అధునాతన పోటీ పరీక్షల సమస్యలు',
+    introEn: 'Combines multiple concepts: leaving X days BEFORE completion, 3-worker alternate schedules, and deadline-based workforce scaling.',
+    introTe: 'పని పూర్తవడానికి X రోజుల ముందు వెళ్లిపోవడం, ముగ్గురు మార్చి మార్చి పని చేయడం మరియు గడువు లోపల అదనపు కార్మికులను నియమించడం.',
+    prereqEn: 'All Chapters 1–12.',
+    prereqTe: 'అధ్యాయాలు 1–12 అన్నీ.',
+    formula: 'Leaving k days BEFORE end Trick: Add (k × Leaver’s Efficiency) to Total Work & divide by Combined Efficiency!',
+    derivationEn: 'Classic SSC CGL Trick: A=10d, B=15d. Both start, A leaves 2 days BEFORE completion. LCM=30 (A=3, B=2). Imagine A did NOT leave: A would do 2×3 = 6 extra units. New Total = 30 + 6 = 36 units. Combined rate = 5. Total days = 36 / 5 = 7.2 days!',
+    derivationTe: 'SSC CGL ట్రిక్: A=10, B=15. పని పూర్తవడానికి 2 రోజుల ముందు A వెళ్లిపోయాడు. LCM=30 (A=3, B=2). A వెళ్లకపోతే చేసే పని = 2×3=6. కొత్త మొత్తం = 36. మొత్తం రోజులు = 36/5 = 7.2 రోజులు!',
+    tradVsShort: {
+      trad: 'Let total days be x. (x-2)/10 + x/15 = 1 -> solve linear equation -> x = 7.2 days.',
+      short: 'Add leaver’s missed work (30 + 6 = 36) and divide by (3+2) = 7.2 days in 5 seconds!'
+    },
+    examples: [
+      { qEn: 'A=12d, B=15d. A leaves 3 days before completion. Total days?', qTe: 'A=12, B=15. పూర్తవడానికి 3 రోజుల ముందు A వెళ్లిపోతే మొత్తం రోజులు?', solEn: 'LCM=60 (A=5, B=4). Add A’s 3 days = 15 -> 75 / 9 = 8.33 days.', solTe: 'LCM=60. 60 + 15 = 75. 75/9 = 8.33 రోజులు.' }
+    ],
+    mistakeEn: 'Subtracting instead of adding when a worker leaves BEFORE completion.',
+    mistakeTe: 'ముందు వెళ్లిపోయినప్పుడు పనిని కూడటానికి బదులు తీసివేయడం.',
+    quiz: { qEn: 'A(10d) & B(15d) start together. A leaves 2 days before completion. Total time is:', qTe: 'A(10రో), B(15రో) కలిసి ప్రారంభించారు. 2 రోజుల ముందు A వెళ్లిపోతే మొత్తం సమయం:', opts: ['6 days', '7.2 days', '8 days', '6.5 days'], ans: 1 }
+  }
+];
+
+/* ==========================================================================
+   5. NAVIGATION & UI RENDERING
+   ========================================================================== */
+function navigateTo(view) {
+  stopSimInterval();
+  if (typeof speedTimer !== 'undefined' && speedTimer) { clearInterval(speedTimer); speedTimer = null; }
+  if (typeof examTimer !== 'undefined' && examTimer) { clearInterval(examTimer); examTimer = null; }
+  APP_STATE.currentView = view;
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('view-' + view);
+  if (target) target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (view === 'dashboard') renderDashboard();
+  if (view === 'theory') renderTheory();
+  if (view === 'simulators') renderSimulator();
+  if (view === 'calculators') renderCalculator();
+  if (view === 'shortcuts') renderShortcuts();
+  if (view === 'practice') renderPractice();
+  if (view === 'speed') renderSpeedArena();
+  if (view === 'exam') renderExamSetup();
+  if (view === 'formulas') renderFormulaBook();
+  if (view === 'analytics') renderAnalytics();
+}
+
+function openTheoryChapter(idx) {
+  APP_STATE.currentChapter = idx;
+  navigateTo('theory');
+}
+
+function applyI18n() {
+  const dict = I18N[APP_STATE.lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.getElementById('langToggleBtn').textContent = APP_STATE.lang === 'en' ? '🌐 తెలుగు' : '🌐 English';
+}
+
+function toggleLanguage() {
+  APP_STATE.lang = APP_STATE.lang === 'en' ? 'te' : 'en';
+  localStorage.setItem('u8_lang', APP_STATE.lang);
+  applyI18n();
+  // Re-render current view without losing position or active question
+  const v = APP_STATE.currentView;
+  if (v === 'dashboard') renderDashboard();
+  else if (v === 'theory') renderTheory();
+  else if (v === 'simulators') renderSimulator();
+  else if (v === 'calculators') renderCalculator();
+  else if (v === 'shortcuts') renderShortcuts();
+  else if (v === 'practice') renderPractice(true);
+  else if (v === 'formulas') renderFormulaBook();
+  else if (v === 'analytics') renderAnalytics();
+  showToast(APP_STATE.lang === 'te' ? 'భాష తెలుగులోకి మార్చబడింది' : 'Language switched to English');
+}
+
+function toggleTheme() {
+  APP_STATE.theme = APP_STATE.theme === 'light' ? 'dark' : 'light';
+  localStorage.setItem('u8_theme', APP_STATE.theme);
+  document.documentElement.setAttribute('data-theme', APP_STATE.theme);
+  document.getElementById('themeToggleBtn').textContent = APP_STATE.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+function adjustFont(delta) {
+  APP_STATE.fontSize = Math.min(24, Math.max(13, APP_STATE.fontSize + delta));
+  localStorage.setItem('u8_font', APP_STATE.fontSize);
+  document.documentElement.style.setProperty('--read-size', APP_STATE.fontSize + 'px');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+}
+
+let _confirmCallback = null;
+function openConfirmModal(msg, cb) {
+  document.getElementById('confirmModalMsg').textContent = msg;
+  _confirmCallback = cb;
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeConfirmModal() {
+  document.getElementById('confirmModal').classList.remove('open');
+  _confirmCallback = null;
+}
+document.getElementById('confirmModalYes').onclick = () => {
+  if (_confirmCallback) _confirmCallback();
+  closeConfirmModal();
+};
+
+function copyText(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast(t('Copied to clipboard!', 'క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది!'));
+}
+
+/* ==========================================================================
+   6. DASHBOARD RENDERING
+   ========================================================================== */
+function updateDashboardStats() {
+  const d = APP_STATE.userData;
+  document.getElementById('dashChaptersDone').textContent = `${d.completedChapters.length}/13`;
+  const acc = d.practiceStats.attempted > 0 ? Math.round((d.practiceStats.correct / d.practiceStats.attempted) * 100) : 0;
+  document.getElementById('dashAccuracy').textContent = `${acc}%`;
+  document.getElementById('dashSolved').textContent = d.practiceStats.attempted;
+}
+
+function renderDashboard() {
+  updateDashboardStats();
+  const grid = document.getElementById('dashboardGrid');
+  grid.innerHTML = MODULES.map(m => `
+    <div class="module-card" onclick="MODULES[${m.id - 1}].action()">
+      <div>
+        <span class="module-num">#${m.id}</span>
+        <h3 style="margin-top:0.4rem;">${t(m.en, m.te)}</h3>
+        <p style="margin-top:0.25rem;">${t(m.descEn, m.descTe)}</p>
+      </div>
+      <div style="font-size:0.78rem;color:var(--primary);font-weight:700;margin-top:0.5rem;">
+        ${t('Open Module →', 'తెరవండి →')}
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ==========================================================================
+   7. THEORY & READING ROOM
+   ========================================================================== */
+function renderTheory() {
+  const ch = CHAPTERS[APP_STATE.currentChapter];
+  const d = APP_STATE.userData;
+  const isDone = d.completedChapters.includes(ch.id);
+  const isBm = d.bookmarkedChapters.includes(ch.id);
+
+  // TOC
+  filterTheoryTOC();
+
+  // Toolbar buttons
+  document.getElementById('btnCompleteCh').textContent = isDone ? '✔ Completed' : '✔ Mark Completed';
+  document.getElementById('btnBookmarkCh').textContent = isBm ? '🔖 Bookmarked' : '🔖 Bookmark';
+  document.getElementById('theoryProgressFill').style.width = `${Math.round((d.completedChapters.length / CHAPTERS.length) * 100)}%`;
+
+  // Content
+  document.getElementById('chapterContent').innerHTML = `
+    <h2 style="margin-bottom:0.5rem;">${t(ch.titleEn, ch.titleTe)}</h2>
+    <div style="margin-bottom:1rem;">
+      <span class="badge">${t('Chapter', 'అధ్యాయం')} ${ch.id + 1} / 13</span>
+      ${isDone ? `<span class="badge badge-success">${t('Completed', 'పూర్తయింది')}</span>` : ''}
+      ${isBm ? `<span class="badge badge-warn">${t('Bookmarked', 'బుక్‌మార్క్')}</span>` : ''}
+    </div>
+
+    <div class="theory-section-block">
+      <h3>1. ${t('Introduction & Prerequisites', 'పరిచయం & ప్రాథమిక అంశాలు')}</h3>
+      <p>${t(ch.introEn, ch.introTe)}</p>
+      <p style="margin-top:0.5rem;color:var(--text-muted);"><strong>${t('Prerequisite:', 'ముందస్తు జ్ఞానం:')}</strong> ${t(ch.prereqEn, ch.prereqTe)}</p>
+    </div>
+
+    <div class="notebook-card">
+      <h4>📐 ${t('Handwritten Formula & Derivation Notes', 'చేతివ్రాత సూత్రం & వివరణ')}</h4>
+      <div class="formula-box">${ch.formula}</div>
+      <p style="margin-top:0.4rem;">${t(ch.derivationEn, ch.derivationTe)}</p>
+    </div>
+
+    <div class="theory-section-block">
+      <h3>2. ${t('Traditional vs Shortcut (LCM) Method', 'సాంప్రదాయ vs షార్ట్‌కట్ (LCM) పద్ధతి')}</h3>
+      <div class="compare-grid">
+        <div class="compare-box">
+          <strong>📘 ${t('Traditional Method', 'సాంప్రదాయ పద్ధతి')}</strong>
+          <p style="margin-top:0.35rem;font-size:0.92em;">${ch.tradVsShort.trad}</p>
+        </div>
+        <div class="compare-box" style="border-color:var(--accent);">
+          <strong>⚡ ${t('Exam Shortcut Method', 'పరీక్షా షార్ట్‌కట్ పద్ధతి')}</strong>
+          <p style="margin-top:0.35rem;font-size:0.92em;">${ch.tradVsShort.short}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="theory-section-block">
+      <h3>3. ${t('Step-by-Step Solved Examples', 'దశలవారీగా పరిష్కరించిన ఉదాహరణలు')}</h3>
+      ${ch.examples.map((ex, i) => `
+        <div class="card" style="margin-bottom:0.75rem;background:var(--surface-alt);">
+          <strong>Q${i + 1}:</strong> ${t(ex.qEn, ex.qTe)}
+          <div style="margin-top:0.4rem;color:var(--primary);font-weight:600;">
+            ${t('Solution:', 'సమాధానం:')} ${t(ex.solEn, ex.solTe)}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="theory-section-block">
+      <h3>4. ${t('Common Exam Mistake to Avoid', 'నివారించాల్సిన సాధారణ తప్పు')}</h3>
+      <div class="result-box" style="border-left-color:var(--danger);background:var(--danger-soft);">
+        ⚠️ ${t(ch.mistakeEn, ch.mistakeTe)}
+      </div>
+    </div>
+
+    <div class="theory-section-block no-print">
+      <h3>5. ${t('Quick Self-Assessment Check', 'స్వీయ-మూల్యాంకన ప్రశ్న')}</h3>
+      <div class="card" style="background:var(--surface-alt);">
+        <p style="font-weight:700;margin-bottom:0.65rem;">${t(ch.quiz.qEn, ch.quiz.qTe)}</p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          ${ch.quiz.opts.map((opt, idx) => `<button class="btn btn-sm" onclick="checkChapterQuiz(${idx}, ${ch.quiz.ans})">${opt}</button>`).join('')}
+        </div>
+        <div id="chQuizFeedback" style="margin-top:0.6rem;font-weight:700;"></div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('chapterNotesInput').value = d.notes[ch.id] || '';
+}
+
+function filterTheoryTOC() {
+  const q = (document.getElementById('theorySearch').value || '').toLowerCase();
+  const d = APP_STATE.userData;
+  document.getElementById('tocList').innerHTML = CHAPTERS.filter(c =>
+    c.titleEn.toLowerCase().includes(q) || c.titleTe.toLowerCase().includes(q)
+  ).map(c => `
+    <div class="toc-item ${c.id === APP_STATE.currentChapter ? 'active' : ''}" onclick="openTheoryChapter(${c.id})">
+      <span>${t(c.titleEn, c.titleTe)}</span>
+      <span>${d.completedChapters.includes(c.id) ? '✔' : ''}</span>
+    </div>
+  `).join('');
+}
+
+function prevChapter() { if (APP_STATE.currentChapter > 0) openTheoryChapter(APP_STATE.currentChapter - 1); }
+function nextChapter() { if (APP_STATE.currentChapter < CHAPTERS.length - 1) openTheoryChapter(APP_STATE.currentChapter + 1); }
+
+function toggleCompleteChapter() {
+  const id = APP_STATE.currentChapter;
+  const arr = APP_STATE.userData.completedChapters;
+  const idx = arr.indexOf(id);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
+  saveUserData();
+  renderTheory();
+}
+
+function toggleBookmarkChapter() {
+  const id = APP_STATE.currentChapter;
+  const arr = APP_STATE.userData.bookmarkedChapters;
+  const idx = arr.indexOf(id);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
+  saveUserData();
+  renderTheory();
+}
+
+function saveChapterNote() {
+  APP_STATE.userData.notes[APP_STATE.currentChapter] = document.getElementById('chapterNotesInput').value;
+  saveUserData();
+  showToast(t('Chapter note saved offline!', 'నోట్ ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది!'));
+}
+
+function checkChapterQuiz(sel, ans) {
+  const fb = document.getElementById('chQuizFeedback');
+  if (sel === ans) {
+    fb.style.color = 'var(--success)';
+    fb.textContent = t('✅ Correct! Great conceptual understanding.', '✅ సరైన సమాధానం! అద్భుతం.');
+  } else {
+    fb.style.color = 'var(--danger)';
+    fb.textContent = t('❌ Incorrect. Review the formula note above and try again.', '❌ తప్పు. పై సూత్రాన్ని మళ్లీ చదివి ప్రయత్నించండి.');
+  }
+}
+
+/* ==========================================================================
+   8. INTERACTIVE VISUAL SIMULATION LAB (ALL 5+ FEATURED SIMULATORS)
+   ========================================================================== */
+let simInterval = null;
+function stopSimInterval() { if (simInterval) { clearInterval(simInterval); simInterval = null; } }
+
+function openSimTab(tab, btnEl) {
+  stopSimInterval();
+  APP_STATE.currentSim = tab;
+  if (btnEl) {
+    document.querySelectorAll('#simTabs .btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+  renderSimulator();
+}
+
+function renderSimulator() {
+  stopSimInterval();
+  const box = document.getElementById('simContainer');
+  const tab = APP_STATE.currentSim;
+
+  if (tab === 'race') {
+    box.innerHTML = `
+      <h3>🏁 ${t('Worker Race Simulator', 'వర్కర్ రేస్ సిమ్యులేటర్')}</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem;">${t('Slide worker completion days, adjust playback speed, or scrub manually through the race.', 'కార్మికుల పని రోజులు, వేగం లేదా రోజు స్క్రబ్బర్ స్లైడర్లను కదిపి రేసును గమనించండి.')}</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Worker A (Days)', 'వర్కర్ A (రోజులు)')}</label><span class="slider-val-badge" id="raceAVal">10 d</span></div>
+          <input type="range" id="raceA" min="2" max="40" step="1" value="10" oninput="resetWorkerRace()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Worker B (Days)', 'వర్కర్ B (రోజులు)')}</label><span class="slider-val-badge" id="raceBVal">15 d</span></div>
+          <input type="range" id="raceB" min="2" max="40" step="1" value="15" oninput="resetWorkerRace()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Worker C (Days)', 'వర్కర్ C (రోజులు)')}</label><span class="slider-val-badge" id="raceCVal">20 d</span></div>
+          <input type="range" id="raceC" min="2" max="40" step="1" value="20" oninput="resetWorkerRace()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Playback Speed', 'ప్లేబ్యాక్ వేగం')}</label><span class="slider-val-badge" id="raceSpeedVal">1.0x</span></div>
+          <input type="range" id="raceSpeed" min="0.5" max="5" step="0.5" value="1" oninput="document.getElementById('raceSpeedVal').textContent=Number(this.value).toFixed(1)+'x'">
+        </div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+        <button class="btn btn-primary" onclick="startWorkerRace()">▶ ${t('Start Race', 'రేస్ ప్రారంభించు')}</button>
+        <button class="btn" onclick="stopSimInterval()">⏸ ${t('Pause', 'ఆపు')}</button>
+        <button class="btn" onclick="resetWorkerRace()">↺ ${t('Reset', 'రీసెట్')}</button>
+      </div>
+      <div class="sim-stage" id="raceStage">
+        <div class="slider-header">
+          <strong>${t('Manual Day Scrubber', 'రోజు స్క్రబ్బర్')}:</strong>
+          <span class="slider-val-badge" id="raceDay">Day 0.0</span>
+        </div>
+        <input type="range" id="raceScrubber" min="0" max="20" step="0.25" value="0" oninput="scrubWorkerRace(this.value)" style="margin-bottom:1rem;">
+        <div id="raceBars"></div>
+      </div>
+      <div class="result-box" id="raceMath"></div>
+    `;
+    window._raceDay = 0;
+    updateRaceVisual(0);
+  }
+  else if (tab === 'construction') {
+    box.innerHTML = `
+      <h3>🏗️ ${t('Construction Site Simulator', 'కన్‌స్ట్రక్షన్ సైట్ సిమ్యులేటర్')}</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem;">${t('Slide project units, workforce count, daily hours, and worker efficiency to see completion time update live.', 'ప్రాజెక్ట్ యూనిట్లు, కార్మికుల సంఖ్య, రోజువారీ గంటలు మరియు సామర్థ్యం స్లైడర్లను మార్చి సమయాన్ని చూడండి.')}</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Total Project Units', 'మొత్తం ప్రాజెక్ట్ యూనిట్లు')}</label><span class="slider-val-badge" id="csWorkVal">1200 u</span></div>
+          <input type="range" id="csWork" min="100" max="5000" step="50" value="1200" oninput="updateConstructionSim()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Number of Workers', 'కార్మికుల సంఖ్య')}</label><span class="slider-val-badge" id="csWVal">10</span></div>
+          <input type="range" id="csWorkers" min="1" max="50" step="1" value="10" oninput="updateConstructionSim()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Working Hours / Day', 'రోజుకు పని గంటలు')}</label><span class="slider-val-badge" id="csHVal">8 hrs</span></div>
+          <input type="range" id="csHours" min="1" max="16" step="1" value="8" oninput="updateConstructionSim()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Efficiency / Worker', 'ఒక్కో కార్మికుడి సామర్థ్యం')}</label><span class="slider-val-badge" id="csEVal">1.0 u/hr</span></div>
+          <input type="range" id="csEff" min="0.5" max="3" step="0.25" value="1" oninput="updateConstructionSim()">
+        </div>
+      </div>
+      <div class="sim-stage" id="csVisual"></div>
+    `;
+    updateConstructionSim();
+  }
+  else if (tab === 'alternate') {
+    box.innerHTML = `
+      <h3>🔄 ${t('Alternate-Day Challenge', 'మార్చి మార్చి పని ఛాలెంజ్')}</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem;">${t('Slide Worker A and B days to preview the LCM Total Work & 2-day cycle live, then predict the exact completion day!', 'వర్కర్ A, B రోజుల స్లైడర్లను మార్చి LCM మొత్తం పనిని చూసి, ఖచ్చితమైన పూర్తి రోజును అంచనా వేయండి!')}</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Worker A (Days)', 'వర్కర్ A (రోజులు)')}</label><span class="slider-val-badge" id="altSimAVal">12 d</span></div>
+          <input type="range" id="altSimA" min="2" max="30" step="1" value="12" oninput="updateAltPreview()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Worker B (Days)', 'వర్కర్ B (రోజులు)')}</label><span class="slider-val-badge" id="altSimBVal">15 d</span></div>
+          <input type="range" id="altSimB" min="2" max="30" step="1" value="15" oninput="updateAltPreview()">
+        </div>
+        <div class="form-group">
+          <label>${t('Who Starts Day 1?', 'మొదటి రోజు ఎవరు?')}</label>
+          <select id="altSimStart" onchange="updateAltPreview()"><option value="A">A Starts</option><option value="B">B Starts</option></select>
+        </div>
+        <div class="form-group">
+          <label>${t('Your Prediction (Decimal or Fraction)', 'మీ అంచనా (ఉదా: 13.25 లేదా 13 1/4)')}</label>
+          <input type="text" id="altSimGuess" placeholder="e.g., 13.25 or 13 1/4">
+        </div>
+      </div>
+      <div class="sim-stage" id="altLivePreview"></div>
+      <button class="btn btn-primary" onclick="runAlternateChallenge()">✔ ${t('Check Prediction & Reveal Full Schedule', 'అంచనాను తనిఖీ చేసి పూర్తి షెడ్యూల్ చూడండి')}</button>
+      <div id="altChallengeOut" style="margin-top:1rem;"></div>
+    `;
+    updateAltPreview();
+  }
+  else if (tab === 'tank') {
+    box.innerHTML = `
+      <h3>🚰 ${t('Interactive Water Tank Laboratory', 'ఇంటరాక్టివ్ వాటర్ ట్యాంక్ ల్యాబొరేటరీ')}</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem;">${t('Slide tank capacity, inlet/outlet/leak rates, initial water level, and simulation speed to observe real-time flow.', 'ట్యాంక్ సామర్థ్యం, ఇన్‌లెట్/అవుట్‌లెట్/లీక్ వేగాలు, ప్రారంభ నీటి మట్టం మరియు సిమ్యులేషన్ వేగాన్ని స్లైడ్ చేసి చూడండి.')}</p>
+      <div class="tank-container">
+        <div class="sim-stage" style="text-align:center;">
+          <svg width="260" height="240" viewBox="0 0 260 240">
+            <rect x="40" y="30" width="180" height="180" rx="8" fill="none" stroke="var(--text)" stroke-width="3"/>
+            <rect id="svgWater" x="42" y="208" width="176" height="0" fill="#3b82f6" opacity="0.75"/>
+            <rect x="10" y="45" width="35" height="12" fill="#16a34a"/>
+            <line id="svgIn1Stream" x1="48" y1="51" x2="48" y2="205" stroke="#3b82f6" stroke-width="4" stroke-dasharray="6,4" opacity="0"/>
+            <text x="12" y="40" font-size="11" fill="var(--text)" font-weight="bold">In1</text>
+            <rect x="215" y="45" width="35" height="12" fill="#16a34a"/>
+            <line id="svgIn2Stream" x1="212" y1="51" x2="212" y2="205" stroke="#3b82f6" stroke-width="4" stroke-dasharray="6,4" opacity="0"/>
+            <text x="220" y="40" font-size="11" fill="var(--text)" font-weight="bold">In2</text>
+            <rect x="215" y="185" width="35" height="12" fill="#dc2626"/>
+            <text x="218" y="180" font-size="11" fill="var(--text)" font-weight="bold">Out</text>
+            <circle id="svgLeakDot" cx="130" cy="212" r="5" fill="#f59e0b" opacity="0"/>
+            <text id="svgWaterPct" x="130" y="120" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text)">0%</text>
+            <text id="svgWaterLiters" x="130" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-muted)">0 / 120 L</text>
+          </svg>
+          <div style="margin-top:0.5rem;">
+            <button class="btn btn-primary btn-sm" onclick="startTankSim()">▶ ${t('Start', 'ప్రారంభించు')}</button>
+            <button class="btn btn-sm" onclick="stopSimInterval()">⏸ ${t('Pause', 'ఆపు')}</button>
+            <button class="btn btn-sm" onclick="resetTankSim()">↺ ${t('Reset', 'రీసెట్')}</button>
+          </div>
+        </div>
+        <div>
+          <div class="form-grid">
+            <div class="form-group">
+              <div class="slider-header"><label>${t('Tank Capacity', 'ట్యాంక్ సామర్థ్యం')}</label><span class="slider-val-badge" id="tkCapVal">120 L</span></div>
+              <input type="range" id="tkCap" min="60" max="1200" step="60" value="120" oninput="updateTankInfo()">
+            </div>
+            <div class="form-group">
+              <div class="slider-header"><label><input type="checkbox" id="tkIn1On" checked onchange="updateTankInfo()"> ${t('Inlet 1 (hrs)', 'ఇన్‌లెట్ 1 (గం)')}</label><span class="slider-val-badge" id="tkIn1Val">6 h</span></div>
+              <input type="range" id="tkIn1" min="2" max="30" step="1" value="6" oninput="updateTankInfo()">
+            </div>
+            <div class="form-group">
+              <div class="slider-header"><label><input type="checkbox" id="tkIn2On" onchange="updateTankInfo()"> ${t('Inlet 2 (hrs)', 'ఇన్‌లెట్ 2 (గం)')}</label><span class="slider-val-badge" id="tkIn2Val">10 h</span></div>
+              <input type="range" id="tkIn2" min="2" max="30" step="1" value="10" oninput="updateTankInfo()">
+            </div>
+            <div class="form-group">
+              <div class="slider-header"><label><input type="checkbox" id="tkOutOn" checked onchange="updateTankInfo()"> ${t('Outlet (hrs)', 'అవుట్‌లెట్ (గం)')}</label><span class="slider-val-badge" id="tkOutVal">12 h</span></div>
+              <input type="range" id="tkOut" min="2" max="40" step="1" value="12" oninput="updateTankInfo()">
+            </div>
+            <div class="form-group">
+              <div class="slider-header"><label><input type="checkbox" id="tkLeakOn" onchange="updateTankInfo()"> ${t('Leakage (hrs)', 'లీకేజీ (గం)')}</label><span class="slider-val-badge" id="tkLeakVal">24 h</span></div>
+              <input type="range" id="tkLeak" min="4" max="60" step="1" value="24" oninput="updateTankInfo()">
+            </div>
+            <div class="form-group">
+              <div class="slider-header"><label>${t('Initial Water Level', 'ప్రారంభ నీటి మట్టం')}</label><span class="slider-val-badge" id="tkInitVal">0%</span></div>
+              <input type="range" id="tkInitSlider" min="0" max="100" step="1" value="0" oninput="setTankLevelManual(this.value)">
+            </div>
+            <div class="form-group">
+              <div class="slider-header"><label>${t('Simulation Speed', 'సిమ్యులేషన్ వేగం')}</label><span class="slider-val-badge" id="tkSpeedVal">1.0x</span></div>
+              <input type="range" id="tkSpeed" min="0.5" max="5" step="0.5" value="1" oninput="document.getElementById('tkSpeedVal').textContent=Number(this.value).toFixed(1)+'x'">
+            </div>
+          </div>
+          <div class="result-box" id="tankMathInfo"></div>
+        </div>
+      </div>
+    `;
+    window._tankLevel = 0;
+    window._tankTime = 0;
+    updateTankInfo();
+  }
+  else if (tab === 'wages') {
+    box.innerHTML = `
+      <h3>💰 ${t('Wage Distribution Challenge', 'కూలి పంపిణీ ఛాలెంజ్')}</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem;">${t('Slide total wages, efficiencies, and days worked for A, B, and C. Observe live work ratios and test your calculation for A’s share!', 'మొత్తం కూలి మరియు A, B, C ల సామర్థ్యం & రోజుల స్లైడర్లను మార్చి లైవ్ నిష్పత్తిని గమనించండి.')}</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Total Wages (₹)', 'మొత్తం కూలి (₹)')}</label><span class="slider-val-badge" id="wcTotalVal">₹6000</span></div>
+          <input type="range" id="wcTotal" min="1000" max="50000" step="500" value="6000" oninput="updateWagePreview()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('A: Efficiency & Days', 'A: సామర్థ్యం & రోజులు')}</label><span class="slider-val-badge" id="wcAVal">3 u/d × 4 d</span></div>
+          <input type="range" id="wcEA" min="1" max="10" step="1" value="3" oninput="updateWagePreview()">
+          <input type="range" id="wcDA" min="1" max="20" step="1" value="4" oninput="updateWagePreview()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('B: Efficiency & Days', 'B: సామర్థ్యం & రోజులు')}</label><span class="slider-val-badge" id="wcBVal">2 u/d × 6 d</span></div>
+          <input type="range" id="wcEB" min="1" max="10" step="1" value="2" oninput="updateWagePreview()">
+          <input type="range" id="wcDB" min="1" max="20" step="1" value="6" oninput="updateWagePreview()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('C: Efficiency & Days (0d = off)', 'C: సామర్థ్యం & రోజులు')}</label><span class="slider-val-badge" id="wcCVal">2 u/d × 3 d</span></div>
+          <input type="range" id="wcEC" min="1" max="10" step="1" value="2" oninput="updateWagePreview()">
+          <input type="range" id="wcDC" min="0" max="20" step="1" value="3" oninput="updateWagePreview()">
+        </div>
+      </div>
+      <div class="sim-stage" id="wcLivePreview"></div>
+      <div class="form-grid" style="margin-top:0.75rem;">
+        <div class="form-group"><label>${t('Challenge: Predict A’s Share (₹)', 'ఛాలెంజ్: A వాటాను అంచనా వేయండి (₹)')}</label><input type="number" id="wcGuess" placeholder="e.g., 2400"></div>
+      </div>
+      <button class="btn btn-primary" onclick="checkWageChallenge()">✔ ${t('Verify A’s Wage Share', 'A కూలి వాటాను తనిఖీ చేయండి')}</button>
+      <div id="wcResult" style="margin-top:1rem;"></div>
+    `;
+    updateWagePreview();
+  }
+  else if (tab === 'timeline') {
+    box.innerHTML = `
+      <h3>📊 ${t('Work Completion Timeline & Efficiency Visualizer', 'పని కాలక్రమం & సామర్థ్యం విజువలైజర్')}</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem;">${t('Slide Worker A’s days, Worker B’s days, and the day B joins to dynamically redraw the staged timeline bar.', 'వర్కర్ A, B రోజులు మరియు B చేరే రోజు స్లైడర్లను కదిపి స్టేజ్ టైమ్‌లైన్‌ను చూడండి.')}</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Worker A Alone (Days)', 'వర్కర్ A ఒక్కడే (రోజులు)')}</label><span class="slider-val-badge" id="tlAVal">12 d</span></div>
+          <input type="range" id="tlA" min="2" max="40" step="1" value="12" oninput="renderTimelineVis()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Worker B Alone (Days)', 'వర్కర్ B ఒక్కడే (రోజులు)')}</label><span class="slider-val-badge" id="tlBVal">18 d</span></div>
+          <input type="range" id="tlB" min="2" max="40" step="1" value="18" oninput="renderTimelineVis()">
+        </div>
+        <div class="form-group">
+          <div class="slider-header"><label>${t('Day Worker B Joins', 'B చేరే రోజు')}</label><span class="slider-val-badge" id="tlAloneVal">Day 4</span></div>
+          <input type="range" id="tlAlone" min="0" max="20" step="1" value="4" oninput="renderTimelineVis()">
+        </div>
+      </div>
+      <div class="sim-stage" id="tlVisual"></div>
+    `;
+    renderTimelineVis();
+  }
+}
+
+/* Simulator Helpers */
+function updateRaceVisual(day) {
+  const a = Math.max(1, Number(document.getElementById('raceA').value) || 10);
+  const b = Math.max(1, Number(document.getElementById('raceB').value) || 15);
+  const c = Math.max(1, Number(document.getElementById('raceC').value) || 20);
+  const maxD = Math.max(a, b, c);
+  document.getElementById('raceAVal').textContent = a + ' d';
+  document.getElementById('raceBVal').textContent = b + ' d';
+  document.getElementById('raceCVal').textContent = c + ' d';
+  const scrub = document.getElementById('raceScrubber');
+  if (scrub) {
+    scrub.max = maxD;
+    scrub.value = Math.min(maxD, day);
+  }
+  const lcm = MathEngine.lcmArray([a, b, c]);
+  const workers = [
+    { name: 'Worker A', days: a, eff: lcm / a, color: '#2563eb' },
+    { name: 'Worker B', days: b, eff: lcm / b, color: '#0d9488' },
+    { name: 'Worker C', days: c, eff: lcm / c, color: '#d97706' }
+  ];
+  document.getElementById('raceDay').textContent = `Day ${day.toFixed(1)}`;
+  document.getElementById('raceBars').innerHTML = workers.map(w => {
+    const pct = Math.min(100, Math.max(0, (day / w.days) * 100));
+    const finished = day >= w.days - 1e-6;
+    return `
+      <div style="margin-bottom:0.75rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;">
+          <span>${w.name} (Finish: ${w.days}d | Rate: ${MathEngine.round(w.eff, 2)} u/d)</span>
+          <span>${pct.toFixed(1)}% ${finished ? '🏆 DONE at Day ' + w.days : ''}</span>
+        </div>
+        <div class="progress-bar-wrap" style="height:16px;">
+          <div style="width:${pct}%;height:100%;background:${w.color};transition:width 0.06s;"></div>
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('raceMath').innerHTML = `
+    <strong>LCM Total Work = ${lcm} units.</strong><br>
+    Efficiency Ratio A : B : C = ${MathEngine.round(lcm/a,2)} : ${MathEngine.round(lcm/b,2)} : ${MathEngine.round(lcm/c,2)}
+  `;
+}
+
+function scrubWorkerRace(val) {
+  stopSimInterval();
+  window._raceDay = Number(val) || 0;
+  updateRaceVisual(window._raceDay);
+}
+
+function resetWorkerRace() {
+  stopSimInterval();
+  window._raceDay = 0;
+  updateRaceVisual(0);
+}
+
+function startWorkerRace() {
+  stopSimInterval();
+  const maxD = Math.max(
+    Number(document.getElementById('raceA').value) || 10,
+    Number(document.getElementById('raceB').value) || 15,
+    Number(document.getElementById('raceC').value) || 20
+  );
+  if ((window._raceDay || 0) >= maxD) window._raceDay = 0;
+  simInterval = setInterval(() => {
+    const speed = Number(document.getElementById('raceSpeed')?.value) || 1;
+    window._raceDay = Math.min(maxD, (window._raceDay || 0) + 0.2 * speed);
+    updateRaceVisual(window._raceDay);
+    if (window._raceDay >= maxD) stopSimInterval();
+  }, 80);
+}
+
+function updateConstructionSim() {
+  const work = Number(document.getElementById('csWork').value);
+  const workers = Number(document.getElementById('csWorkers').value);
+  const hours = Number(document.getElementById('csHours').value);
+  const eff = Number(document.getElementById('csEff').value);
+  document.getElementById('csWorkVal').textContent = work + ' u';
+  document.getElementById('csWVal').textContent = workers;
+  document.getElementById('csHVal').textContent = hours + ' hrs';
+  document.getElementById('csEVal').textContent = eff.toFixed(2) + ' u/hr';
+  const dailyOutput = workers * hours * eff;
+  const days = work / dailyOutput;
+  const dailyPct = Math.min(100, (dailyOutput / work) * 100);
+  document.getElementById('csVisual').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.85rem;">
+      ${Array.from({ length: Math.min(workers, 30) }, () => '<span style="font-size:1.25rem;">👷</span>').join('')}
+      ${workers > 30 ? `<span class="badge">+${workers - 30} more</span>` : ''}
+    </div>
+    <div style="font-size:0.84rem;font-weight:700;margin-bottom:0.25rem;">${t('1-Day Project Progress', '1 రోజు ప్రాజెక్ట్ పురోగతి')}: ${dailyPct.toFixed(1)}% (${MathEngine.round(dailyOutput, 1)} / ${work} units)</div>
+    <div class="progress-bar-wrap" style="height:14px;margin-bottom:0.85rem;">
+      <div class="progress-bar-fill" style="width:${dailyPct}%"></div>
+    </div>
+    <div class="notebook-card">
+      <h4>Construction Schedule Formula</h4>
+      <div class="formula-box">Days = Total Units / (Workers × Hours/Day × Efficiency)</div><br>
+      Daily Output = ${workers} × ${hours} × ${eff} = <strong>${MathEngine.round(dailyOutput, 2)} units/day</strong><br>
+      Estimated Completion Time = ${work} / ${MathEngine.round(dailyOutput, 2)} = <strong>${MathEngine.round(days, 2)} Days</strong>
+    </div>
+  `;
+}
+
+function updateAltPreview() {
+  const a = Number(document.getElementById('altSimA').value);
+  const b = Number(document.getElementById('altSimB').value);
+  const start = document.getElementById('altSimStart').value;
+  document.getElementById('altSimAVal').textContent = a + ' d';
+  document.getElementById('altSimBVal').textContent = b + ' d';
+  const lcm = MathEngine.lcm(a, b);
+  const eA = MathEngine.round(lcm / a, 2);
+  const eB = MathEngine.round(lcm / b, 2);
+  const first = start === 'A' ? `Day 1: A (+${eA})` : `Day 1: B (+${eB})`;
+  const second = start === 'A' ? `Day 2: B (+${eB})` : `Day 2: A (+${eA})`;
+  document.getElementById('altLivePreview').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;font-size:0.88rem;">
+      <span class="badge">LCM Total Work = ${lcm} units</span>
+      <span class="badge badge-accent">${first}</span>
+      <span class="badge badge-warn">${second}</span>
+      <span class="badge badge-success">2-Day Cycle = ${MathEngine.round(eA + eB, 2)} units</span>
+    </div>
+  `;
+}
+
+function runAlternateChallenge() {
+  try {
+    const a = Number(document.getElementById('altSimA').value);
+    const b = Number(document.getElementById('altSimB').value);
+    const start = document.getElementById('altSimStart').value;
+    const guessStr = document.getElementById('altSimGuess').value.trim();
+    const guess = guessStr ? MathEngine.parseFractionOrNumber(guessStr) : NaN;
+    const res = MathEngine.alternateDays(a, b, start);
+    const hasGuess = guessStr.length > 0 && Number.isFinite(guess);
+    const isCorrect = hasGuess && Math.abs(guess - res.totalDays) <= 0.05;
+    document.getElementById('altChallengeOut').innerHTML = `
+      <div class="result-box" style="border-left-color:${isCorrect ? 'var(--success)' : 'var(--warn)'}">
+        <strong>${hasGuess ? (isCorrect ? `✅ Spot on! Your prediction (${guessStr}) matches ${res.totalDays} days (${res.exactMixed} days)!` : `❌ You predicted ${guessStr}. Exact answer is ${res.totalDays} days (${res.exactMixed} days).`) : `Exact Answer: ${res.totalDays} days (${res.exactMixed} days)`}</strong>
+        <div class="notebook-card" style="margin-top:0.75rem;">
+          <h4>Cycle-by-Cycle Breakdown (${start} starts)</h4>
+          Total Work = <strong>${res.totalWork} units</strong><br>
+          A = ${res.effA} u/d, B = ${res.effB} u/d → 2-Day Cycle = <strong>${res.cycleWork} units</strong><br>
+          Complete Cycles = ${res.fullCycles} cycles (${res.fullCycles * 2} days) = ${MathEngine.round(res.fullCycles * res.cycleWork, 2)} units<br>
+          ${res.tailLog.length ? res.tailLog.map(l => `Day ${l.day}: Worker ${l.worker} completes ${l.work} units (${l.fraction < 1 ? MathEngine.toMixedFraction(l.fraction) + ' day' : 'full day'})`).join('<br>') + '<br>' : 'Remaining work after full cycles = 0 units (exact cycle finish!).<br>'}
+          Final Completion = <strong>${res.totalDays} days (${res.exactMixed} days)</strong> — Finished by Worker ${res.finishingWorker}
+        </div>
+      </div>
+    `;
+  } catch (e) { showToast(e.message); }
+}
+
+function setTankLevelManual(val) {
+  window._tankLevel = Math.max(0, Math.min(100, Number(val) || 0));
+  document.getElementById('tkInitVal').textContent = Math.round(window._tankLevel) + '%';
+  renderTankSVG();
+  updateTankInfo();
+}
+
+function renderTankSVG() {
+  const lvl = Math.max(0, Math.min(100, window._tankLevel || 0));
+  const cap = Number(document.getElementById('tkCap')?.value) || 120;
+  const h = (lvl / 100) * 176;
+  const wEl = document.getElementById('svgWater');
+  if (wEl) {
+    wEl.setAttribute('y', 208 - h);
+    wEl.setAttribute('height', h);
+  }
+  const pEl = document.getElementById('svgWaterPct');
+  if (pEl) pEl.textContent = Math.round(lvl) + '%';
+  const lEl = document.getElementById('svgWaterLiters');
+  if (lEl) lEl.textContent = `${MathEngine.round((lvl / 100) * cap, 1)} / ${cap} L`;
+}
+
+function getTankRates() {
+  const ins = [], outs = [];
+  if (document.getElementById('tkIn1On')?.checked) ins.push(Number(document.getElementById('tkIn1').value));
+  if (document.getElementById('tkIn2On')?.checked) ins.push(Number(document.getElementById('tkIn2').value));
+  if (document.getElementById('tkOutOn')?.checked) outs.push(Number(document.getElementById('tkOut').value));
+  if (document.getElementById('tkLeakOn')?.checked) outs.push(Number(document.getElementById('tkLeak').value));
+  return MathEngine.pipesNet(ins, outs);
+}
+
+function updateTankInfo() {
+  const cap = Number(document.getElementById('tkCap')?.value) || 120;
+  if (document.getElementById('tkCapVal')) document.getElementById('tkCapVal').textContent = cap + ' L';
+  if (document.getElementById('tkIn1Val')) document.getElementById('tkIn1Val').textContent = document.getElementById('tkIn1').value + ' h';
+  if (document.getElementById('tkIn2Val')) document.getElementById('tkIn2Val').textContent = document.getElementById('tkIn2').value + ' h';
+  if (document.getElementById('tkOutVal')) document.getElementById('tkOutVal').textContent = document.getElementById('tkOut').value + ' h';
+  if (document.getElementById('tkLeakVal')) document.getElementById('tkLeakVal').textContent = document.getElementById('tkLeak').value + ' h';
+
+  const r = getTankRates();
+  const in1On = document.getElementById('tkIn1On')?.checked;
+  const in2On = document.getElementById('tkIn2On')?.checked;
+  const leakOn = document.getElementById('tkLeakOn')?.checked;
+  document.getElementById('svgIn1Stream')?.setAttribute('opacity', in1On ? '0.85' : '0');
+  document.getElementById('svgIn2Stream')?.setAttribute('opacity', in2On ? '0.85' : '0');
+  document.getElementById('svgLeakDot')?.setAttribute('opacity', leakOn ? '1' : '0');
+  renderTankSVG();
+
+  const netLph = MathEngine.round(r.netRate * cap, 2);
+  const status = r.canFill
+    ? `<span class="badge badge-success">Filling (+${netLph} L/hr)</span> Time from empty: <strong>${MathEngine.round(r.timeToFill, 2)} hrs</strong>`
+    : (r.netRate < -1e-9
+      ? `<span class="badge badge-danger">Emptying (${netLph} L/hr)</span> Cannot fill from empty.`
+      : `<span class="badge badge-warn">Stagnant (0 L/hr)</span> Level stays constant.`);
+  document.getElementById('tankMathInfo').innerHTML = `
+    <strong>Net Pipe Rate:</strong> ${MathEngine.round(r.netRate * 100, 2)}% of tank/hr (${netLph} L/hr)<br>
+    Inlet: +${MathEngine.round(r.inRate * cap, 2)} L/hr | Outlet+Leak: -${MathEngine.round(r.outRate * cap, 2)} L/hr<br>
+    Status: ${status}<br>
+    Elapsed Time: <strong id="tkElapsed">${(window._tankTime || 0).toFixed(1)} hrs</strong>
+  `;
+}
+
+function startTankSim() {
+  stopSimInterval();
+  simInterval = setInterval(() => {
+    const r = getTankRates();
+    const spd = Number(document.getElementById('tkSpeed')?.value) || 1;
+    const dt = 0.1 * spd;
+    window._tankTime += dt;
+    window._tankLevel = Math.max(0, Math.min(100, window._tankLevel + r.netRate * dt * 100));
+    const slider = document.getElementById('tkInitSlider');
+    if (slider) slider.value = Math.round(window._tankLevel);
+    document.getElementById('tkInitVal').textContent = Math.round(window._tankLevel) + '%';
+    renderTankSVG();
+    const el = document.getElementById('tkElapsed');
+    if (el) el.textContent = window._tankTime.toFixed(1) + ' hrs';
+    if (window._tankLevel >= 100 || (window._tankLevel <= 0 && r.netRate <= 0)) stopSimInterval();
+  }, 100);
+}
+
+function resetTankSim() {
+  stopSimInterval();
+  window._tankLevel = 0;
+  window._tankTime = 0;
+  const slider = document.getElementById('tkInitSlider');
+  if (slider) slider.value = 0;
+  document.getElementById('tkInitVal').textContent = '0%';
+  renderTankSVG();
+  updateTankInfo();
+}
+
+function updateWagePreview() {
+  const W = Number(document.getElementById('wcTotal').value);
+  const eA = Number(document.getElementById('wcEA').value), dA = Number(document.getElementById('wcDA').value);
+  const eB = Number(document.getElementById('wcEB').value), dB = Number(document.getElementById('wcDB').value);
+  const eC = Number(document.getElementById('wcEC').value), dC = Number(document.getElementById('wcDC').value);
+  document.getElementById('wcTotalVal').textContent = '₹' + W;
+  document.getElementById('wcAVal').textContent = `${eA} u/d × ${dA} d`;
+  document.getElementById('wcBVal').textContent = `${eB} u/d × ${dB} d`;
+  document.getElementById('wcCVal').textContent = `${eC} u/d × ${dC} d`;
+  const workers = [{ name: 'A', eff: eA, days: dA }, { name: 'B', eff: eB, days: dB }];
+  if (dC > 0) workers.push({ name: 'C', eff: eC, days: dC });
+  const res = MathEngine.wageDistribution(W, workers);
+  const ratioStr = res.map(r => r.ratioPart).join(' : ');
+  document.getElementById('wcLivePreview').innerHTML = `
+    <div style="font-size:0.88rem;font-weight:700;margin-bottom:0.5rem;">
+      ${t('Live Work Contribution Ratio', 'లైవ్ పని వాటా నిష్పత్తి')} (${res.map(r => r.name).join(' : ')}) = <span class="badge">${ratioStr}</span>
+    </div>
+    <div style="display:flex;height:28px;border-radius:8px;overflow:hidden;color:#fff;font-size:0.78rem;font-weight:700;">
+      ${res.map((r, i) => `<div style="width:${r.pct}%;background:${['#2563eb','#0d9488','#d97706'][i]};display:grid;place-items:center;">${r.name}: ${r.pct}%</div>`).join('')}
+    </div>
+  `;
+}
+
+function checkWageChallenge() {
+  try {
+    const W = Number(document.getElementById('wcTotal').value);
+    const workers = [
+      { name: 'A', eff: Number(document.getElementById('wcEA').value), days: Number(document.getElementById('wcDA').value) },
+      { name: 'B', eff: Number(document.getElementById('wcEB').value), days: Number(document.getElementById('wcDB').value) }
+    ];
+    const dC = Number(document.getElementById('wcDC').value);
+    if (dC > 0) workers.push({ name: 'C', eff: Number(document.getElementById('wcEC').value), days: dC });
+    const res = MathEngine.wageDistribution(W, workers);
+    const guess = Number(document.getElementById('wcGuess').value);
+    const ok = Math.abs(guess - res[0].share) < 1;
+    document.getElementById('wcResult').innerHTML = `
+      <div class="result-box" style="border-left-color:${ok ? 'var(--success)' : 'var(--warn)'}">
+        <strong>${ok ? '✅ Correct!' : `Exact Share for A is ₹${res[0].share}`}</strong><br>
+        ${res.map(r => `${r.name}’s Work = ${r.contrib} u (${r.pct}%) → <strong>₹${r.share}</strong>`).join('<br>')}<br>
+        Verification Sum = ₹${MathEngine.round(res.reduce((s, r) => s + r.share, 0), 2)}
+      </div>
+    `;
+  } catch (e) { showToast(e.message); }
+}
+
+function renderTimelineVis() {
+  const a = Math.max(1, Number(document.getElementById('tlA').value) || 12);
+  const b = Math.max(1, Number(document.getElementById('tlB').value) || 18);
+  const aloneSlider = document.getElementById('tlAlone');
+  if (aloneSlider) aloneSlider.max = Math.max(a, 20);
+  const alone = Math.max(0, Number(aloneSlider?.value) || 0);
+  document.getElementById('tlAVal').textContent = a + ' d';
+  document.getElementById('tlBVal').textContent = b + ' d';
+  document.getElementById('tlAloneVal').textContent = 'Day ' + alone;
+
+  const lcm = MathEngine.lcm(a, b);
+  const eA = lcm / a, eB = lcm / b;
+  const finishedBeforeJoin = alone >= a;
+  const actualStage1Days = Math.min(alone, a);
+  const s1Work = Math.min(lcm, actualStage1Days * eA);
+  const rem = Math.max(0, lcm - s1Work);
+  const s2Days = rem / (eA + eB);
+  const p1 = (s1Work / lcm) * 100;
+  const p2 = 100 - p1;
+  document.getElementById('tlVisual').innerHTML = `
+    <div style="display:flex;height:36px;border-radius:8px;overflow:hidden;margin-bottom:0.75rem;font-size:0.8rem;font-weight:700;color:#fff;">
+      ${p1 > 0 ? `<div style="width:${p1}%;background:#2563eb;display:grid;place-items:center;">Stage 1: A (${Math.round(p1)}%)</div>` : ''}
+      ${p2 > 0 ? `<div style="width:${p2}%;background:#0d9488;display:grid;place-items:center;">Stage 2: A+B (${Math.round(p2)}%)</div>` : ''}
+    </div>
+    <p>Total Work = LCM(${a}, ${b}) = <strong>${lcm} units</strong> (A=${eA}/d, B=${eB}/d).<br>
+    ${finishedBeforeJoin
+      ? `<strong>Notice:</strong> A finishes 100% of the job alone in <strong>${a} days</strong> before Day ${alone} (B never needed to join!).`
+      : `Stage 1 (${actualStage1Days} days): A completes <strong>${MathEngine.round(s1Work,2)} units</strong>. Remaining = <strong>${MathEngine.round(rem,2)} units</strong>.<br>
+         Stage 2 (A+B at ${eA + eB}/d): <strong>${MathEngine.round(s2Days, 2)} days</strong>. Total Completion Time = <strong>${MathEngine.round(actualStage1Days + s2Days, 2)} days</strong>.`}</p>
+  `;
+}
+
+/* ==========================================================================
+   9. INTERACTIVE WORK CALCULATOR CENTRE
+   ========================================================================== */
+function openCalcTab(tab, btnEl) {
+  APP_STATE.currentCalc = tab;
+  if (btnEl) {
+    document.querySelectorAll('#calcTabs .btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+  renderCalculator();
+}
+
+function renderCalculator() {
+  const box = document.getElementById('calcContainer');
+  const tab = APP_STATE.currentCalc;
+
+  if (tab === 'individual') {
+    box.innerHTML = `
+      <div class="form-grid">
+        <div class="form-group"><label>Days to Complete Full Job (x)</label><input type="number" id="cIndX" value="15" min="0.1"></div>
+        <div class="form-group"><label>Days Worked (t)</label><input type="number" id="cIndT" value="6" min="0"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcIndividual()">Calculate</button>
+      <div id="calcOut"></div>
+    `;
+    calcIndividual();
+  }
+  else if (tab === 'combined') {
+    box.innerHTML = `
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.5rem;">Enter completion days for 2 to 10 workers (comma-separated, e.g., 10, 15, 30):</p>
+      <div class="form-grid">
+        <div class="form-group"><label>Worker Completion Times (Days)</label><input type="text" id="cCombList" value="10, 15, 30"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcCombined()">Calculate Combined Time</button>
+      <div id="calcOut"></div>
+    `;
+    calcCombined();
+  }
+  else if (tab === 'stages') {
+    box.innerHTML = `
+      <div class="form-grid">
+        <div class="form-group"><label>A Alone (Days)</label><input type="number" id="cStA" value="12"></div>
+        <div class="form-group"><label>B Alone (Days)</label><input type="number" id="cStB" value="18"></div>
+        <div class="form-group"><label>A Works Alone First (Days)</label><input type="number" id="cStT" value="4"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcStages()">Calculate Total Time</button>
+      <div id="calcOut"></div>
+    `;
+    calcStages();
+  }
+  else if (tab === 'efficiency') {
+    box.innerHTML = `
+      <div class="form-grid">
+        <div class="form-group"><label>Worker A Time (Days)</label><input type="number" id="cEffA" value="12"></div>
+        <div class="form-group"><label>Worker B Time (Days)</label><input type="number" id="cEffB" value="18"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcEfficiency()">Compare Efficiency</button>
+      <div id="calcOut"></div>
+    `;
+    calcEfficiency();
+  }
+  else if (tab === 'wages') {
+    box.innerHTML = `
+      <div class="form-grid">
+        <div class="form-group"><label>Total Wages (₹)</label><input type="number" id="cWgTot" value="5000"></div>
+        <div class="form-group"><label>A Efficiency & Days (e.g., 3, 4)</label><input type="text" id="cWgA" value="3, 4"></div>
+        <div class="form-group"><label>B Efficiency & Days (e.g., 2, 6)</label><input type="text" id="cWgB" value="2, 6"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcWages()">Distribute Wages</button>
+      <div id="calcOut"></div>
+    `;
+    calcWages();
+  }
+  else if (tab === 'alternate') {
+    box.innerHTML = `
+      <div class="form-grid">
+        <div class="form-group"><label>A Alone (Days)</label><input type="number" id="cAltA" value="10"></div>
+        <div class="form-group"><label>B Alone (Days)</label><input type="number" id="cAltB" value="15"></div>
+        <div class="form-group"><label>Starting Worker</label><select id="cAltS"><option value="A">A Starts</option><option value="B">B Starts</option></select></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcAlternate()">Calculate Alternate Schedule</button>
+      <div id="calcOut"></div>
+    `;
+    calcAlternate();
+  }
+  else if (tab === 'mwc') {
+    box.innerHTML = `
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.5rem;">Enter problem-supplied relative efficiencies (no stereotypes assumed).</p>
+      <div class="form-grid">
+        <div class="form-group"><label>Men Count & Supplied Eff</label><div style="display:flex;gap:0.4rem;"><input type="number" id="cMwcMC" value="4"><input type="number" id="cMwcME" value="3"></div></div>
+        <div class="form-group"><label>Women Count & Supplied Eff</label><div style="display:flex;gap:0.4rem;"><input type="number" id="cMwcWC" value="6"><input type="number" id="cMwcWE" value="2"></div></div>
+        <div class="form-group"><label>Total Work (Units)</label><input type="number" id="cMwcW" value="240"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcMWC()">Calculate Workforce Time</button>
+      <div id="calcOut"></div>
+    `;
+    calcMWC();
+  }
+  else if (tab === 'pipes') {
+    box.innerHTML = `
+      <div class="form-grid">
+        <div class="form-group"><label>Inlet Pipe Times (hrs, comma-sep)</label><input type="text" id="cPipIn" value="10, 15"></div>
+        <div class="form-group"><label>Outlet/Leak Times (hrs, comma-sep)</label><input type="text" id="cPipOut" value="30"></div>
+        <div class="form-group"><label>Initial Tank Filled (%)</label><input type="number" id="cPipInit" value="0" min="0" max="99"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcPipes()">Calculate Net Pipe Time</button>
+      <div id="calcOut"></div>
+    `;
+    calcPipes();
+  }
+  else if (tab === 'partnership') {
+    box.innerHTML = `
+      <div class="form-grid">
+        <div class="form-group"><label>Total Contract Payment (₹)</label><input type="number" id="cPartTot" value="50000"></div>
+        <div class="form-group"><label>Partner A Work Units</label><input type="number" id="cPartA" value="40"></div>
+        <div class="form-group"><label>Partner B Work Units</label><input type="number" id="cPartB" value="60"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcPartnership()">Calculate Contract Share</button>
+      <div id="calcOut"></div>
+    `;
+    calcPartnership();
+  }
+}
+
+function showCalcResult(title, formula, steps, finalAns) {
+  document.getElementById('calcOut').innerHTML = `
+    <div class="result-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h4>${title}</h4>
+        <button class="btn btn-sm" onclick="copyText('${finalAns.replace(/'/g, '')}')">📋 Copy Result</button>
+      </div>
+      <div class="notebook-card" style="margin:0.65rem 0;">
+        <div class="formula-box">${formula}</div><br>
+        ${steps}
+      </div>
+      <div style="font-size:1.1rem;font-weight:800;color:var(--primary);">✅ ${finalAns}</div>
+    </div>
+  `;
+}
+
+function calcIndividual() {
+  try {
+    const x = MathEngine.validatePositive(document.getElementById('cIndX').value, 'Days');
+    const t = MathEngine.validateNonNegative(document.getElementById('cIndT').value, 'Days worked');
+    const done = Math.min(1, t / x);
+    const rem = Math.max(0, 1 - done);
+    showCalcResult('Individual Work', 'Work Done = t / x  |  Remaining = 1 - t/x',
+      `1-day work = 1/${x} (${MathEngine.round(100/x,2)}%/day)<br>Work in ${t} days = ${t}/${x} = ${MathEngine.round(done*100,2)}%<br>Remaining Work = ${MathEngine.round(rem*100,2)}%`,
+      `Completed: ${MathEngine.round(done*100,2)}% | Remaining: ${MathEngine.round(rem*100,2)}%`);
+  } catch (e) { showToast(e.message); }
+}
+
+function calcCombined() {
+  try {
+    const arr = document.getElementById('cCombList').value.split(',').map(s => Number(s.trim())).filter(n => !isNaN(n) && n > 0);
+    const res = MathEngine.combinedTime(arr);
+    const lcm = MathEngine.lcmArray(arr);
+    const rates = arr.map(d => MathEngine.round(lcm / d, 2));
+    showCalcResult('Combined Work (LCM Method)', 'Total Time = LCM / Sum of Daily Efficiencies',
+      `Assumed Total Work = LCM(${arr.join(', ')}) = ${lcm} units<br>Individual Rates = ${rates.join(' + ')} = ${MathEngine.round(rates.reduce((a,b)=>a+b,0),2)} units/day`,
+      `Combined Completion Time = ${MathEngine.round(res.time, 2)} Days`);
+  } catch (e) { showToast(e.message); }
+}
+
+function calcStages() {
+  try {
+    const a = MathEngine.validatePositive(document.getElementById('cStA').value, 'A');
+    const b = MathEngine.validatePositive(document.getElementById('cStB').value, 'B');
+    const t1 = MathEngine.validateNonNegative(document.getElementById('cStT').value, 'Stage 1 days');
+    const lcm = MathEngine.lcm(a, b);
+    const eA = lcm/a, eB = lcm/b;
+    const rem = Math.max(0, lcm - eA*t1);
+    const t2 = rem / (eA + eB);
+    showCalcResult('Joining / Leaving Stages', 'Total Time = t₁ + (Remaining Work / Combined Rate)',
+      `Total Work = ${lcm} u (A=${eA}/d, B=${eB}/d)<br>Stage 1: A completes ${eA*t1} u. Remaining = ${rem} u.<br>Stage 2 (A+B): ${rem} / ${eA+eB} = ${MathEngine.round(t2,2)} days.`,
+      `Total Completion Time = ${MathEngine.round(t1 + t2, 2)} Days`);
+  } catch (e) { showToast(e.message); }
+}
+
+function calcEfficiency() {
+  try {
+    const a = MathEngine.validatePositive(document.getElementById('cEffA').value, 'A');
+    const b = MathEngine.validatePositive(document.getElementById('cEffB').value, 'B');
+    const g = MathEngine.gcd(a, b);
+    const eA = b / g, eB = a / g;
+    const pct = MathEngine.round(((eA - eB) / eB) * 100, 2);
+    showCalcResult('Efficiency Comparison', 'Efficiency(A:B) = Time(B:A)',
+      `Time Ratio A:B = ${a}:${b} → Efficiency Ratio A:B = ${eA}:${eB}<br>Percentage difference (A vs B) = ${pct}%`,
+      `Efficiency Ratio A:B = ${eA} : ${eB} (A is ${pct >= 0 ? pct + '% more' : Math.abs(pct) + '% less'} efficient than B)`);
+  } catch (e) { showToast(e.message); }
+}
+
+function calcWages() {
+  try {
+    const tot = Number(document.getElementById('cWgTot').value);
+    const [eA, dA] = document.getElementById('cWgA').value.split(',').map(Number);
+    const [eB, dB] = document.getElementById('cWgB').value.split(',').map(Number);
+    const res = MathEngine.wageDistribution(tot, [{ name: 'A', eff: eA, days: dA }, { name: 'B', eff: eB, days: dB }]);
+    showCalcResult('Work & Wages Distribution', 'Wage Share = Total ₹ × (EᵢTᵢ / ΣET)',
+      `A Contribution = ${res[0].contrib} u (${res[0].pct}%)<br>B Contribution = ${res[1].contrib} u (${res[1].pct}%)`,
+      `A = ₹${res[0].share}  |  B = ₹${res[1].share}`);
+  } catch (e) { showToast(e.message); }
+}
+
+function calcAlternate() {
+  try {
+    const a = Number(document.getElementById('cAltA').value);
+    const b = Number(document.getElementById('cAltB').value);
+    const s = document.getElementById('cAltS').value;
+    const res = MathEngine.alternateDays(a, b, s);
+    showCalcResult('Alternate-Day Working', '1 Cycle (2 days) = E_A + E_B',
+      `Total Work = ${res.totalWork} u (A=${res.effA}, B=${res.effB}). 2-day cycle = ${res.cycleWork} u.<br>Full cycles = ${res.fullCycles} (${res.fullCycles*2} days). Finished by ${res.finishingWorker}.`,
+      `Completion Time = ${res.totalDays} Days`);
+  } catch (e) { showToast(e.message); }
+}
+
+function calcMWC() {
+  try {
+    const mc = MathEngine.validateNonNegative(document.getElementById('cMwcMC').value);
+    const me = MathEngine.validatePositive(document.getElementById('cMwcME').value);
+    const wc = MathEngine.validateNonNegative(document.getElementById('cMwcWC').value);
+    const we = MathEngine.validatePositive(document.getElementById('cMwcWE').value);
+    const W = MathEngine.validatePositive(document.getElementById('cMwcW').value);
+    const comb = mc * me + wc * we;
+    if (comb <= 0) throw new Error('At least one worker required.');
+    showCalcResult('Mixed Workforce', 'Total Rate = (N₁×E₁) + (N₂×E₂)',
+      `Combined Daily Output = (${mc}×${me}) + (${wc}×${we}) = ${comb} units/day`,
+      `Completion Time = ${MathEngine.round(W / comb, 2)} Days`);
+  } catch (e) { showToast(e.message); }
+}
+
+function calcPipes() {
+  try {
+    const ins = document.getElementById('cPipIn').value.split(',').map(s => Number(s.trim())).filter(n => n > 0);
+    const outs = document.getElementById('cPipOut').value.split(',').map(s => Number(s.trim())).filter(n => n > 0);
+    const init = MathEngine.validateNonNegative(document.getElementById('cPipInit').value);
+    const r = MathEngine.pipesNet(ins, outs);
+    const remFrac = (100 - Math.min(99, init)) / 100;
+    const ans = r.canFill ? `Tank fills remaining ${Math.round(remFrac*100)}% in ${MathEngine.round(remFrac / r.netRate, 2)} Hours` : 'Warning: Net rate ≤ 0. Tank cannot fill!';
+    showCalcResult('Pipes, Outlets & Leakage', 'Net Rate = Σ(Inlets) - Σ(Outlets)',
+      `Inlet Rate = +${MathEngine.round(r.inRate, 4)}/hr | Outlet Rate = -${MathEngine.round(r.outRate, 4)}/hr<br>Net Rate = ${MathEngine.round(r.netRate, 4)} tank/hr`,
+      ans);
+  } catch (e) { showToast(e.message); }
+}
+
+function calcPartnership() {
+  try {
+    const tot = MathEngine.validatePositive(document.getElementById('cPartTot').value);
+    const a = MathEngine.validatePositive(document.getElementById('cPartA').value);
+    const b = MathEngine.validatePositive(document.getElementById('cPartB').value);
+    const sum = a + b;
+    showCalcResult('Work-Based Partnership', 'Share = Total Payment × (Partner Work / Total Work)',
+      `Ratio A:B = ${a}:${b} (Total = ${sum} units)`,
+      `Partner A = ₹${MathEngine.round(tot*a/sum, 2)}  |  Partner B = ₹${MathEngine.round(tot*b/sum, 2)}`);
+  } catch (e) { showToast(e.message); }
+}
+
+/* ==========================================================================
+   10. SHORTCUT COMMAND CENTRE
+   ========================================================================== */
+const SHORTCUTS = [
+  { title: '1. LCM Total-Work Method (Master Shortcut)', cond: 'Always works when individual completion times are given.', formula: 'Total Work = LCM(Times) → Rate = Total Work / Time', ex: 'A=12d, B=18d → LCM=36 → A=3, B=2 → Combined = 36/5 = 7.2 days. Eliminates all fractions!' },
+  { title: '2. Two-Person Combined Shortcut', cond: 'Valid ONLY when two workers do the exact same full job independently.', formula: 'T = (x × y) / (x + y)', ex: 'A=10d, B=15d → (10×15)/(10+15) = 150/25 = 6 days.' },
+  { title: '3. Efficiency Ratio Inversion', cond: 'Valid when both workers complete the same quantity of work.', formula: 'Time(A:B) = x:y ⇔ Efficiency(A:B) = y:x', ex: 'A takes 20% less time (Time 4:5) → Efficiency is 5:4 (25% more efficient).' },
+  { title: '4. Leaving k Days BEFORE Completion', cond: 'When a worker leaves k days before the job finishes.', formula: 'Total Days = (Total Work + k × Leaver Rate) / Combined Rate', ex: 'A=10d, B=15d, A leaves 2d before end → (30 + 2×3) / (3+2) = 36/5 = 7.2 days.' },
+  { title: '5. Alternate-Day Cycle Method', cond: 'When workers rotate in a fixed daily sequence.', formula: 'Full Cycles = floor(Total Work / Cycle Work); then solve remainder day-by-day', ex: 'A=12, B=15 (LCM=60, cycle=9). 6 cycles (12d)=54u. Day 13 A does 5u. Day 14 B does 1/4d → 13.25d.' },
+  { title: '6. Pipe Leakage Shortcut', cond: 'Inlet alone takes x hrs; with leak takes y hrs (y > x).', formula: 'Leak Emptying Time = (x × y) / (y - x)', ex: 'Inlet=8h, with leak=12h → (8×12)/(12-8) = 96/4 = 24 hours.' }
+];
+
+function renderShortcuts() {
+  document.getElementById('shortcutsContainer').innerHTML = SHORTCUTS.map(s => `
+    <div class="notebook-card">
+      <h4>${s.title}</h4>
+      <div class="formula-box">${s.formula}</div><br>
+      <strong>Condition:</strong> ${s.cond}<br>
+      <strong>Example:</strong> ${s.ex}
+    </div>
+  `).join('');
+}
+
+/* ==========================================================================
+   11. DYNAMIC VALIDATED QUESTION GENERATOR & PRACTICE BANK
+   ========================================================================== */
+function generateQuestion(level = 1) {
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  let qEn, qTe, ans, unit, solEn, solTe, chIdx;
+
+  if (level === 1) {
+    const pairs = [[6, 12], [10, 15], [12, 24], [15, 30], [20, 30], [8, 24]];
+    const [a, b] = pick(pairs);
+    const res = MathEngine.combinedTime([a, b]);
+    ans = MathEngine.round(res.time, 2);
+    unit = 'days'; chIdx = 3;
+    qEn = `A can complete a job in ${a} days and B in ${b} days. Working together, in how many days will they finish the job?`;
+    qTe = `A ఒక పనిని ${a} రోజుల్లో, B ${b} రోజుల్లో పూర్తి చేస్తారు. ఇద్దరూ కలిసి ఎన్ని రోజుల్లో పూర్తి చేస్తారు?`;
+    solEn = `LCM(${a}, ${b}) = ${MathEngine.lcm(a,b)}. Combined time = (${a}×${b})/(${a}+${b}) = ${ans} days.`;
+    solTe = `LCM(${a}, ${b}) = ${MathEngine.lcm(a,b)}. కలిపి సమయం = (${a}×${b})/(${a}+${b}) = ${ans} రోజులు.`;
+  } else if (level === 2) {
+    const [a, b] = pick([[10, 15], [12, 18], [15, 20], [8, 12]]);
+    const totW = pick([3000, 4500, 5000, 6000, 7500]);
+    const shareA = MathEngine.round((totW * b) / (a + b), 0);
+    ans = shareA; unit = '₹'; chIdx = 6;
+    qEn = `A can do a work in ${a} days and B in ${b} days. They work together for a total wage of ₹${totW}. What is A’s share (in ₹)?`;
+    qTe = `A ${a} రోజుల్లో, B ${b} రోజుల్లో ఒక పనిని చేస్తారు. మొత్తం కూలి ₹${totW} లో A వాటా ఎంత?`;
+    solEn = `Efficiency ratio A:B = ${b}:${a}. A’s share = (${b}/${a+b}) × ${totW} = ₹${shareA}.`;
+    solTe = `సామర్థ్యం నిష్పత్తి A:B = ${b}:${a}. A వాటా = (${b}/${a+b}) × ${totW} = ₹${shareA}.`;
+  } else if (level === 3) {
+    const [a, b] = pick([[6, 12], [8, 12], [10, 15], [12, 24]]);
+    const leakT = MathEngine.round((a * b) / (b - a), 2);
+    ans = leakT; unit = 'hours'; chIdx = 10;
+    qEn = `An inlet pipe fills a tank in ${a} hours. Due to a leak, it takes ${b} hours to fill. In how many hours will the leak alone empty a full tank?`;
+    qTe = `ఒక ఇన్‌లెట్ పైపు ట్యాంక్‌ను ${a} గంటల్లో నింపుతుంది. లీక్ వల్ల ${b} గంటలు పట్టింది. లీక్ ఒక్కటే పూర్తి ట్యాంక్‌ను ఎన్ని గంటల్లో ఖాళీ చేస్తుంది?`;
+    solEn = `Leak Time = (${a}×${b})/(${b}-${a}) = ${leakT} hours.`;
+    solTe = `లీక్ సమయం = (${a}×${b})/(${b}-${a}) = ${leakT} గంటలు.`;
+  } else {
+    const [a, b] = pick([[10, 15], [12, 15], [10, 20], [15, 20]]);
+    const res = MathEngine.alternateDays(a, b, 'A');
+    ans = MathEngine.round(res.totalDays, 2);
+    unit = 'days'; chIdx = 7;
+    qEn = `A finishes a job in ${a} days and B in ${b} days. If they work on alternate days starting with A, in how many days is the work completed?`;
+    qTe = `A ${a} రోజుల్లో, B ${b} రోజుల్లో పని చేస్తారు. A తో ప్రారంభించి మార్చి మార్చి పని చేస్తే ఎన్ని రోజుల్లో పూర్తవుతుంది?`;
+    solEn = `LCM=${res.totalWork} (A=${res.effA}, B=${res.effB}). 2-day cycle=${res.cycleWork}. Total = ${ans} days.`;
+    solTe = `LCM=${res.totalWork}. 2 రోజుల చక్రం=${res.cycleWork}. మొత్తం = ${ans} రోజులు.`;
+  }
+
+  // Generate 4 unique MCQ options
+  const optsSet = new Set([ans]);
+  while (optsSet.size < 4) {
+    const offset = pick([-3, -2, -1, 1, 2, 3, 4, 5, 100, -100, 200]);
+    const cand = MathEngine.round(Math.max(1, ans + (unit === '₹' ? offset * 10 : offset)), 2);
+    if (cand !== ans) optsSet.add(cand);
+  }
+  const opts = Array.from(optsSet).sort(() => Math.random() - 0.5);
+  return { qEn, qTe, ans, unit, opts, solEn, solTe, chIdx };
+}
+
+const COMMON_MISTAKES = [
+  '1. Confusing efficiency with time taken (fewer days = higher efficiency).',
+  '2. Adding individual completion times instead of work rates.',
+  '3. Forgetting to use reciprocal values (1/x) for daily work.',
+  '4. Using xy/(x+y) when workers do NOT perform the same full job.',
+  '5. Dividing full work by combined rate when one worker started earlier.',
+  '6. Forgetting work already completed before another worker joins.',
+  '7. Ignoring remaining work after Stage 1.',
+  '8. Reversing efficiency ratios and time ratios.',
+  '9. Assuming alternate-day work starts with A when the question says B starts.',
+  '10. Ignoring the final partial working day in alternate-day schedules.',
+  '11. Assigning stereotypical efficiencies to men, women, and children.',
+  '12. Using worker count without accounting for different efficiencies.',
+  '13. Dividing wages based only on days when efficiencies differ.',
+  '14. Adding outlet rates instead of subtracting them.',
+  '15. Subtracting inlet rates from outlet rates in the wrong order.',
+  '16. Ignoring negative net pipe flow (tank cannot fill from empty).',
+  '17. Applying full-tank formula to a partially filled tank.',
+  '18. Forgetting the time at which an inlet or outlet is opened.',
+  '19. Confusing work-based partnership with capital-based partnership.',
+  '20. Rounding work fractions too early (always use exact LCM units!).'
+];
+
+let currentPracticeQ = null;
+function switchPracticeMode(mode) {
+  APP_STATE.practiceMode = mode;
+  document.getElementById('tabPracticeBank').classList.toggle('active', mode === 'bank');
+  document.getElementById('tabCommonMistakes').classList.toggle('active', mode === 'mistakes');
+  document.getElementById('tabMistakeNotebook').classList.toggle('active', mode === 'notebook');
+  renderPractice();
+}
+
+function renderPractice(preserveQuestion = false) {
+  const box = document.getElementById('practiceContainer');
+  if (APP_STATE.practiceMode === 'mistakes') {
+    box.innerHTML = `
+      <h3 style="margin-bottom:0.75rem;">⚠️ 20 Classic Time & Work Traps to Avoid</h3>
+      <div style="display:grid;gap:0.5rem;">
+        ${COMMON_MISTAKES.map(m => `<div class="card" style="padding:0.75rem;background:var(--surface-alt);">${m}</div>`).join('')}
+      </div>
+    `;
+    return;
+  }
+  if (APP_STATE.practiceMode === 'notebook') {
+    const ms = APP_STATE.userData.mistakes;
+    box.innerHTML = `
+      <h3 style="margin-bottom:0.75rem;">📓 My Mistake Notebook (${ms.length} logged)</h3>
+      ${ms.length === 0 ? '<p style="color:var(--text-muted);">No mistakes logged yet! Incorrect practice answers are automatically saved here for revision.</p>' :
+        ms.map((m, i) => `
+          <div class="card" style="margin-bottom:0.75rem;border-left:4px solid var(--danger);">
+            <strong>Q:</strong> ${t(m.qEn, m.qTe)}<br>
+            <span style="color:var(--success);font-weight:700;">Correct: ${m.ans} ${m.unit}</span> | <span>${t(m.solEn, m.solTe)}</span>
+            <button class="btn btn-sm" style="float:right;" onclick="removeMistake(${i})">✔ Mastered</button>
+          </div>
+        `).join('')}
+    `;
+    return;
+  }
+
+  // Practice Bank
+  const prevLvl = document.getElementById('pracLevel')?.value || '1';
+  box.innerHTML = `
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center;">
+      <label style="font-weight:700;">Difficulty:</label>
+      <select id="pracLevel" style="width:200px;" onchange="loadNextPracticeQ()">
+        <option value="1" ${prevLvl === '1' ? 'selected' : ''}>Level 1 – Beginner (Combined)</option>
+        <option value="2" ${prevLvl === '2' ? 'selected' : ''}>Level 2 – Intermediate (Wages)</option>
+        <option value="3" ${prevLvl === '3' ? 'selected' : ''}>Level 3 – Advanced (Pipes/Leak)</option>
+        <option value="4" ${prevLvl === '4' ? 'selected' : ''}>Level 4 – Competitive (Alternate)</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="loadNextPracticeQ()">🔄 New Question</button>
+    </div>
+    <div id="pracQBox"></div>
+  `;
+  if (preserveQuestion && currentPracticeQ) renderCurrentPracticeQ();
+  else loadNextPracticeQ();
+}
+
+function renderCurrentPracticeQ() {
+  document.getElementById('pracQBox').innerHTML = `
+    <div class="card" style="background:var(--surface-alt);">
+      <p style="font-size:1.05rem;font-weight:700;margin-bottom:1rem;">${t(currentPracticeQ.qEn, currentPracticeQ.qTe)}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.65rem;">
+        ${currentPracticeQ.opts.map(o => `<button class="btn" onclick="submitPracticeAns(${o})">${currentPracticeQ.unit === '₹' ? '₹' + o : o + ' ' + currentPracticeQ.unit}</button>`).join('')}
+      </div>
+      <div id="pracFeedback" style="margin-top:1rem;"></div>
+    </div>
+  `;
+}
+
+function loadNextPracticeQ() {
+  const lvl = Number(document.getElementById('pracLevel')?.value || 1);
+  currentPracticeQ = generateQuestion(lvl);
+  renderCurrentPracticeQ();
+}
+
+function submitPracticeAns(val) {
+  const q = currentPracticeQ;
+  const ok = Math.abs(val - q.ans) < 0.05;
+  APP_STATE.userData.practiceStats.attempted++;
+  if (ok) APP_STATE.userData.practiceStats.correct++;
+  else APP_STATE.userData.mistakes.unshift(q);
+  saveUserData();
+
+  document.getElementById('pracFeedback').innerHTML = `
+    <div class="result-box" style="border-left-color:${ok ? 'var(--success)' : 'var(--danger)'}">
+      <strong>${ok ? '✅ Correct!' : `❌ Incorrect! Correct Answer: ${q.ans} ${q.unit} (Added to Mistake Notebook)`}</strong><br>
+      <div style="margin-top:0.4rem;">${t(q.solEn, q.solTe)}</div>
+    </div>
+  `;
+}
+
+function removeMistake(idx) {
+  APP_STATE.userData.mistakes.splice(idx, 1);
+  saveUserData();
+  renderPractice();
+}
+
+/* ==========================================================================
+   12. SPEED CALCULATION ARENA
+   ========================================================================== */
+let speedTimer = null;
+function renderSpeedArena() {
+  clearInterval(speedTimer);
+  document.getElementById('speedContainer').innerHTML = `
+    <div class="form-grid">
+      <div class="form-group"><label>Challenge Duration</label>
+        <select id="spdDur">
+          <option value="30">30 Seconds</option>
+          <option value="60" selected>60 Seconds</option>
+          <option value="120">2 Minutes</option>
+          <option value="300">5 Minutes</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Difficulty</label>
+        <select id="spdLvl">
+          <option value="1">Beginner</option>
+          <option value="2">Intermediate</option>
+          <option value="3">Advanced</option>
+          <option value="4">Competitive Mixed</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="startSpeedSession()">🚀 Start Speed Challenge</button>
+    <div id="speedStage" style="margin-top:1rem;"></div>
+  `;
+}
+
+function startSpeedSession() {
+  clearInterval(speedTimer);
+  let timeLeft = Number(document.getElementById('spdDur').value);
+  const totalDur = timeLeft;
+  const lvl = Number(document.getElementById('spdLvl').value);
+  let attempted = 0, correct = 0, streak = 0;
+
+  function nextSpdQ() {
+    const q = generateQuestion(lvl === 4 ? Math.floor(Math.random()*4)+1 : lvl);
+    window._spdQ = q;
+    document.getElementById('speedStage').innerHTML = `
+      <div class="card" style="background:var(--surface-alt);">
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:0.75rem;">
+          <span>⏱ Time Left: <span id="spdClock" style="color:var(--danger);">${timeLeft}s</span></span>
+          <span>Score: ${correct}/${attempted} | 🔥 Streak: ${streak}</span>
+        </div>
+        <p style="font-weight:700;margin-bottom:0.85rem;">${t(q.qEn, q.qTe)}</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.5rem;">
+          ${q.opts.map(o => `<button class="btn" onclick="answerSpeedQ(${o})">${q.unit === '₹' ? '₹'+o : o+' '+q.unit}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window.answerSpeedQ = (val) => {
+    attempted++;
+    if (Math.abs(val - window._spdQ.ans) < 0.05) { correct++; streak++; } else streak = 0;
+    nextSpdQ();
+  };
+
+  nextSpdQ();
+  speedTimer = setInterval(() => {
+    timeLeft--;
+    const clk = document.getElementById('spdClock');
+    if (clk) clk.textContent = timeLeft + 's';
+    if (timeLeft <= 0) {
+      clearInterval(speedTimer);
+      const acc = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+      const qpm = MathEngine.round((attempted / totalDur) * 60, 1);
+      document.getElementById('speedStage').innerHTML = `
+        <div class="result-box">
+          <h3>🏁 Speed Session Complete!</h3>
+          <p>Attempted: <strong>${attempted}</strong> | Correct: <strong>${correct}</strong> | Accuracy: <strong>${acc}%</strong> | Speed: <strong>${qpm} Q/min</strong></p>
+        </div>
+      `;
+    }
+  }, 1000);
+}
+
+/* ==========================================================================
+   13. COMPETITIVE EXAMINATION SIMULATOR
+   ========================================================================== */
+let examTimer = null;
+let examState = null;
+
+function renderExamSetup() {
+  clearInterval(examTimer);
+  document.getElementById('examContainer').innerHTML = `
+    <div class="form-grid">
+      <div class="form-group"><label>Number of Questions</label><select id="exCount"><option value="5">5 Questions</option><option value="10" selected>10 Questions</option><option value="20">20 Questions</option></select></div>
+      <div class="form-group"><label>Duration (Minutes)</label><select id="exDur"><option value="5">5 Min</option><option value="10" selected>10 Min</option><option value="20">20 Min</option></select></div>
+      <div class="form-group"><label>Negative Marking</label><select id="exNeg"><option value="0">None (0)</option><option value="0.25" selected>-0.25 (SSC/Bank)</option><option value="0.33">-0.33 (RRB/CSAT)</option></select></div>
+    </div>
+    <button class="btn btn-primary" onclick="startMockExam()">📝 Start Examination</button>
+  `;
+}
+
+function startMockExam() {
+  const count = Number(document.getElementById('exCount').value);
+  const mins = Number(document.getElementById('exDur').value);
+  const neg = Number(document.getElementById('exNeg').value);
+  const qs = Array.from({ length: count }, (_, i) => generateQuestion((i % 4) + 1));
+  examState = { qs, answers: Array(count).fill(null), marked: Array(count).fill(false), cur: 0, timeLeft: mins * 60, neg };
+
+  renderExamQuestion();
+  clearInterval(examTimer);
+  examTimer = setInterval(() => {
+    examState.timeLeft--;
+    const el = document.getElementById('examClock');
+    if (el) {
+      const m = Math.floor(examState.timeLeft / 60);
+      const s = examState.timeLeft % 60;
+      el.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+    if (examState.timeLeft <= 0) finishMockExam();
+  }, 1000);
+}
+
+function renderExamQuestion() {
+  const st = examState;
+  const q = st.qs[st.cur];
+  const m = Math.floor(st.timeLeft / 60), s = st.timeLeft % 60;
+  document.getElementById('examContainer').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+      <strong>Question ${st.cur + 1} of ${st.qs.length}</strong>
+      <span class="badge badge-danger" style="font-size:0.95rem;">⏱ <span id="examClock">${m}:${s < 10 ? '0' : ''}${s}</span></span>
+      <button class="btn btn-danger btn-sm" onclick="openConfirmModal('Submit examination now?', finishMockExam)">Submit Exam</button>
+    </div>
+    <div class="card" style="background:var(--surface-alt);margin-bottom:1rem;">
+      <p style="font-weight:700;margin-bottom:0.85rem;">${t(q.qEn, q.qTe)}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.5rem;">
+        ${q.opts.map(o => `<button class="btn ${st.answers[st.cur] === o ? 'active' : ''}" onclick="selectExamAns(${o})">${q.unit === '₹' ? '₹'+o : o+' '+q.unit}</button>`).join('')}
+      </div>
+      <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="if(examState.cur>0){examState.cur--;renderExamQuestion();}">⬅ Prev</button>
+        <button class="btn btn-sm" onclick="examState.marked[examState.cur]=!examState.marked[examState.cur];renderExamQuestion();">🚩 Mark for Review</button>
+        <button class="btn btn-sm btn-primary" onclick="if(examState.cur<examState.qs.length-1){examState.cur++;renderExamQuestion();}">Next ➡</button>
+      </div>
+    </div>
+    <div class="palette-grid">
+      ${st.qs.map((_, i) => `<button class="palette-btn ${st.answers[i] !== null ? 'answered' : ''} ${st.marked[i] ? 'marked' : ''} ${i === st.cur ? 'current' : ''}" onclick="examState.cur=${i};renderExamQuestion();">${i+1}</button>`).join('')}
+    </div>
+  `;
+}
+
+function selectExamAns(val) {
+  examState.answers[examState.cur] = val;
+  renderExamQuestion();
+}
+
+function finishMockExam() {
+  clearInterval(examTimer);
+  const st = examState;
+  let correct = 0, wrong = 0, unatt = 0;
+  st.qs.forEach((q, i) => {
+    if (st.answers[i] === null) unatt++;
+    else if (Math.abs(st.answers[i] - q.ans) < 0.05) correct++;
+    else wrong++;
+  });
+  const score = MathEngine.round(correct - wrong * st.neg, 2);
+  const acc = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+
+  APP_STATE.userData.examHistory.unshift({ date: new Date().toLocaleDateString(), total: st.qs.length, correct, wrong, score, acc });
+  saveUserData();
+
+  document.getElementById('examContainer').innerHTML = `
+    <div class="result-box" style="margin-bottom:1rem;">
+      <h3>🏆 Examination Result</h3>
+      <p>Score: <strong>${score} / ${st.qs.length}</strong> | Correct: <strong>${correct}</strong> | Wrong: <strong>${wrong}</strong> | Unattempted: <strong>${unatt}</strong> | Accuracy: <strong>${acc}%</strong></p>
+      <button class="btn btn-primary btn-sm" style="margin-top:0.5rem;" onclick="renderExamSetup()">Take Another Exam</button>
+    </div>
+    ${st.qs.map((q, i) => `
+      <div class="card" style="margin-bottom:0.6rem;border-left:4px solid ${st.answers[i] === null ? 'var(--border)' : (Math.abs(st.answers[i]-q.ans)<0.05 ? 'var(--success)' : 'var(--danger)')}">
+        <strong>Q${i+1}:</strong> ${t(q.qEn, q.qTe)}<br>
+        Your Answer: <strong>${st.answers[i] ?? 'Unattempted'}</strong> | Correct: <strong>${q.ans} ${q.unit}</strong><br>
+        <small>${t(q.solEn, q.solTe)}</small>
+      </div>
+    `).join('')}
+  `;
+}
+
+/* ==========================================================================
+   14. HANDWRITTEN FORMULA BOOK
+   ========================================================================== */
+const FORMULAS = [
+  { topic: 'Basic Work', f: 'Work = Rate × Time', cond: 'Constant work rate', ex: '5 u/d × 6 d = 30 units' },
+  { topic: 'One-Day Work', f: '1-Day Work = 1 / x', cond: 'Completes full job in x days', ex: 'x = 12 → 1/12 per day' },
+  { topic: 'Two-Person Combined', f: 'T = (x × y) / (x + y)', cond: 'Both do same full job', ex: '10d & 15d → 150/25 = 6d' },
+  { topic: 'Efficiency Ratio', f: 'E(A:B) = Time(B:A)', cond: 'Fixed total work', ex: 'Time 2:3 → Efficiency 3:2' },
+  { topic: 'Work & Wages', f: 'Share = Total ₹ × (EᵢTᵢ / ΣET)', cond: 'Paid by work done', ex: '3×4 : 2×6 = 1:1' },
+  { topic: 'Alternate Days', f: '1 Cycle = E_A + E_B', cond: 'Fixed daily rotation', ex: 'LCM=30, cycle=5 → 6 cycles = 12d' },
+  { topic: 'MDH Chain Rule', f: '(M₁D₁H₁)/W₁ = (M₂D₂H₂)/W₂', cond: 'Equal individual efficiency', ex: '12×15 = 20×D → D=9' },
+  { topic: 'Net Pipe Rate', f: 'Net = Σ(Inlets) - Σ(Outlets)', cond: 'Must be > 0 to fill from empty', ex: '1/6 - 1/12 = +1/12 (12h)' },
+  { topic: 'Leakage Time', f: 'Leak = (x × y) / (y - x)', cond: 'x = inlet alone, y = with leak', ex: '8h & 12h → 96/4 = 24h' },
+  { topic: 'Work Partnership', f: 'Payment Ratio = E₁T₁ : E₂T₂ : E₃T₃', cond: 'Work-based contract', ex: '40u : 60u = 2:3' }
+];
+
+function toggleFlashcardMode() {
+  APP_STATE.flashcardMode = !APP_STATE.flashcardMode;
+  document.getElementById('btnFlashcard').textContent = APP_STATE.flashcardMode ? '📖 List View' : '🃏 Quick Revision Mode';
+  renderFormulaBook();
+}
+
+function renderFormulaBook() {
+  const q = (document.getElementById('formulaSearch')?.value || '').toLowerCase();
+  const list = FORMULAS.filter(item => item.topic.toLowerCase().includes(q) || item.f.toLowerCase().includes(q));
+  document.getElementById('formulaContainer').innerHTML = list.map((item, i) => `
+    <div class="notebook-card">
+      <h4>${item.topic}</h4>
+      <div class="formula-box" ${APP_STATE.flashcardMode ? `onclick="this.style.filter='none'" style="filter:blur(6px);cursor:pointer;" title="Click to reveal"` : ''}>${item.f}</div><br>
+      <small><strong>Condition:</strong> ${item.cond} | <strong>Example:</strong> ${item.ex}</small>
+    </div>
+  `).join('');
+}
+
+/* ==========================================================================
+   15. ANALYTICS, BACKUP & AUTOMATED MATH SELF-TEST SUITE
+   ========================================================================== */
+function renderAnalytics() {
+  const d = APP_STATE.userData;
+  const acc = d.practiceStats.attempted > 0 ? Math.round((d.practiceStats.correct / d.practiceStats.attempted) * 100) : 0;
+  document.getElementById('analyticsContainer').innerHTML = `
+    <div class="form-grid">
+      <div class="card" style="background:var(--surface-alt);"><strong>Chapters Completed</strong><div style="font-size:1.5rem;font-weight:800;color:var(--primary);">${d.completedChapters.length} / 13</div></div>
+      <div class="card" style="background:var(--surface-alt);"><strong>Practice Accuracy</strong><div style="font-size:1.5rem;font-weight:800;color:var(--accent);">${acc}% (${d.practiceStats.correct}/${d.practiceStats.attempted})</div></div>
+      <div class="card" style="background:var(--surface-alt);"><strong>Logged Mistakes</strong><div style="font-size:1.5rem;font-weight:800;color:var(--danger);">${d.mistakes.length}</div></div>
+      <div class="card" style="background:var(--surface-alt);"><strong>Mock Exams Taken</strong><div style="font-size:1.5rem;font-weight:800;">${d.examHistory.length}</div></div>
+    </div>
+    <h4 style="margin:1rem 0 0.5rem;">Recent Mock Exam History</h4>
+    ${d.examHistory.length === 0 ? '<p style="color:var(--text-muted);">No exams taken yet.</p>' :
+      d.examHistory.slice(0, 5).map(e => `<div class="card" style="padding:0.6rem;margin-bottom:0.4rem;">📅 ${e.date} — Score: <strong>${e.score}/${e.total}</strong> | Accuracy: <strong>${e.acc}%</strong></div>`).join('')}
+  `;
+}
+
+function exportProgressJSON() {
+  const blob = new Blob([JSON.stringify(APP_STATE.userData, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'unit8_time_and_work_backup.json';
+  a.click();
+  showToast('Progress exported as JSON!');
+}
+
+function importProgressJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      APP_STATE.userData = { ...APP_STATE.userData, ...data };
+      saveUserData();
+      renderAnalytics();
+      showToast('Backup imported successfully!');
+    } catch { showToast('Invalid JSON file.'); }
+  };
+  reader.readAsText(file);
+}
+
+function exportExamCSV() {
+  const rows = [['Date', 'Total', 'Correct', 'Wrong', 'Score', 'Accuracy%']];
+  APP_STATE.userData.examHistory.forEach(e => rows.push([e.date, e.total, e.correct, e.wrong, e.score, e.acc]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'unit8_exam_results.csv';
+  a.click();
+  showToast('Exam results exported as CSV!');
+}
+
+function resetAllProgress() {
+  APP_STATE.userData = {
+    completedChapters: [], bookmarkedChapters: [], bookmarkedFormulas: [],
+    notes: {}, mistakes: [], practiceStats: { attempted: 0, correct: 0, totalTime: 0, byChapter: {} }, examHistory: []
+  };
+  saveUserData();
+  renderAnalytics();
+  showToast('All local progress has been reset.');
+}
+
+function runMathSelfTests() {
+  const tests = [
+    { name: 'LCM(12, 18) === 36', run: () => MathEngine.lcm(12, 18) === 36 },
+    { name: '1 Worker: combinedTime([15]) === 15d', run: () => Math.abs(MathEngine.combinedTime([15]).time - 15) < 1e-6 },
+    { name: '2 Workers: combinedTime([10, 15]) === 6d', run: () => Math.abs(MathEngine.combinedTime([10, 15]).time - 6) < 1e-6 },
+    { name: '3 Workers: combinedTime([10, 15, 30]) === 5d', run: () => Math.abs(MathEngine.combinedTime([10, 15, 30]).time - 5) < 1e-6 },
+    { name: 'Alternate Days (0 remainder): A=10, B=15, A starts === 12d', run: () => MathEngine.alternateDays(10, 15, 'A').totalDays === 12 },
+    { name: 'Alternate Days (partial day): A=12, B=15, A starts === 13.25d (13 1/4)', run: () => { const r = MathEngine.alternateDays(12, 15, 'A'); return Math.abs(r.totalDays - 13.25) < 1e-4 && r.exactMixed === '13 1/4'; } },
+    { name: 'Alternate Days (B starts): A=12, B=15, B starts === 13.4d', run: () => Math.abs(MathEngine.alternateDays(12, 15, 'B').totalDays - 13.4) < 1e-4 },
+    { name: 'Fraction Parser: "36/5" === 7.2 and "13 1/4" === 13.25', run: () => MathEngine.parseFractionOrNumber('36/5') === 7.2 && MathEngine.parseFractionOrNumber('13 1/4') === 13.25 },
+    { name: 'Wages: Equal contribution (3×4 vs 2×6) splits ₹4000 equally with 1:1 ratio', run: () => { const w = MathEngine.wageDistribution(4000, [{eff:3,days:4},{eff:2,days:6}]); return w[0].share === 2000 && w[0].ratioPart === 1 && w[1].ratioPart === 1; } },
+    { name: 'Wages Sum Reconciliation: ₹1000 split 1:2 sums to exact ₹1000', run: () => { const w = MathEngine.wageDistribution(1000, [{eff:1,days:1},{eff:2,days:1}]); return MathEngine.round(w[0].share + w[1].share, 2) === 1000; } },
+    { name: 'Pipes (1 Inlet + 1 Outlet): In 6h, Out 12h === 12h', run: () => Math.abs(MathEngine.pipesNet([6], [12]).timeToFill - 12) < 1e-6 },
+    { name: 'Pipes (Multi Inlets + Leak): In 10h,15h & Out 30h === 7.5h', run: () => Math.abs(MathEngine.pipesNet([10, 15], [30]).timeToFill - 7.5) < 1e-6 },
+    { name: 'Pipes (Zero Net Flow): In 10h, Out 10h -> isZero === true', run: () => MathEngine.pipesNet([10], [10]).isZero === true },
+    { name: 'Pipes (Negative Net Flow): In 12h, Out 6h -> canFill === false & timeToEmpty === 12h', run: () => { const p = MathEngine.pipesNet([12], [6]); return p.canFill === false && Math.abs(p.timeToEmpty - 12) < 1e-6; } },
+    { name: 'Boundary Validation: Rejects 0, negative, and empty inputs', run: () => {
+      try { MathEngine.validatePositive(0); return false; } catch {}
+      try { MathEngine.validatePositive(-5); return false; } catch {}
+      try { MathEngine.validatePositive(''); return false; } catch { return true; }
+    }}
+  ];
+  let passed = 0;
+  const html = tests.map(t => {
+    let ok = false;
+    try { ok = Boolean(t.run()); } catch { ok = false; }
+    if (ok) passed++;
+    return `<div style="padding:0.35rem 0;border-bottom:1px solid var(--border);font-size:0.88rem;">${ok ? '✅ PASS' : '❌ FAIL'} — ${t.name}</div>`;
+  }).join('');
+  document.getElementById('selfTestResults').innerHTML = `
+    <div class="badge ${passed === tests.length ? 'badge-success' : 'badge-danger'}" style="margin-bottom:0.5rem;">${passed} / ${tests.length} Tests Passed</div>
+    ${html}
+  `;
+}
+
+/* ==========================================================================
+   16. INITIALIZATION
+   ========================================================================== */
+window.onload = async () => {
+  document.documentElement.setAttribute('data-theme', APP_STATE.theme);
+  document.getElementById('themeToggleBtn').textContent = APP_STATE.theme === 'light' ? '🌙 Dark' : '☀️ Light';
+  document.documentElement.style.setProperty('--read-size', APP_STATE.fontSize + 'px');
+  await initDB();
+  applyI18n();
+  renderDashboard();
+};
+</script>
+
+<a href="index.html" style="position:fixed;bottom:16px;right:16px;background:#2563eb;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(37,99,235,0.3);z-index:9999;">&larr; Back to Portal</a>
+</body>
+</html>
